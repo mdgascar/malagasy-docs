@@ -36,7 +36,7 @@ test('header links to docs, playground and spec', async ({ page, isMobile }) => 
   await expect(page).toHaveURL(/\/docs\/spec\/$/);
 });
 
-for (const module of ['words', 'phone', 'ariary', 'date']) {
+for (const module of ['number-words', 'phone-number', 'ariary', 'date-time']) {
   test(`${module}: usage page, rules page and JS reference`, async ({ page }) => {
     await page.goto(`docs/${module}/`);
     await expect(page.locator('.mg-kicker')).toHaveText('Modules');

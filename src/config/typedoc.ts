@@ -3,7 +3,7 @@
  */
 import starlightTypeDoc from 'starlight-typedoc';
 
-const MODULES = ['words', 'phone', 'ariary', 'date'];
+const MODULES = ['number-words', 'phone-number', 'ariary', 'date-time'];
 
 export const typeDocPlugin = starlightTypeDoc({
   entryPoints: MODULES.map((module) => `./ports/js/packages/${module}/src/index.ts`),

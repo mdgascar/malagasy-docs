@@ -12,7 +12,7 @@ import {
   type Runner,
 } from '../types.ts';
 
-const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z]+\2/g;
+const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z-]+\2/g;
 
 function bundleUrl(): string {
   return new URL(`${import.meta.env.BASE_URL}js/malagasy-intl.js`, location.href).href;
