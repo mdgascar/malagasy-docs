@@ -8,7 +8,7 @@ import { Converter, ReflectionKind } from 'typedoc';
 export function load(app) {
   app.converter.on(Converter.EVENT_RESOLVE_BEGIN, (context) => {
     for (const reflection of context.project.getReflectionsByKind(ReflectionKind.Module)) {
-      const folder = /^(\w+)\/src$/.exec(reflection.name);
+      const folder = /^([\w-]+)\/src$/.exec(reflection.name);
       if (folder?.[1] !== undefined) reflection.name = folder[1];
     }
   });

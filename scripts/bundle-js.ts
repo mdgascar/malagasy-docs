@@ -21,7 +21,7 @@ await build({
     {
       name: 'workspace-packages',
       setup(builder) {
-        builder.onResolve({ filter: /^@mdgascar\/[a-z]+$/ }, (args) => ({
+        builder.onResolve({ filter: /^@mdgascar\/[a-z-]+$/ }, (args) => ({
           path: `${PACKAGES}/${args.path.split('/')[1] ?? ''}/src/index.ts`,
         }));
       },
