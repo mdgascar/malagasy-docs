@@ -6,8 +6,8 @@ kicker: Getting started
 
 ## What a version number tells you
 
-- **Spec version** — the behaviour: data, rules and test vectors. Each package README says `Implements spec x.y.z`, and its CI fails if that claim does not match the vectors it passed.
-- **Package version** — the code you install. All `@mdgascar/*` packages share one version: `words` 0.3.0 always goes with `utils` 0.3.0. The PHP package `mdgascar/mdg-utils` uses the same number: PHP 0.8.0 behaves exactly like npm 0.8.0. The Laravel and Symfony packages have their own version numbers, and each says which `mdgascar/mdg-utils` versions it works with.
+- **Spec version**: the behaviour: data, rules and test vectors. Each package README says `Implements spec x.y.z`, and its CI fails if that claim does not match the vectors it passed.
+- **Package version**: the code you install. All `@mdgascar/*` packages share one version: `words` 0.3.0 always goes with `utils` 0.3.0. The PHP package `mdgascar/mdg-utils` uses the same number: PHP 0.8.0 behaves exactly like npm 0.8.0. The Laravel and Symfony packages have their own version numbers, and each says which `mdgascar/mdg-utils` versions it works with.
 
 | Change                               | Spec  | Package |
 | ------------------------------------ | ----- | ------- |
@@ -15,8 +15,8 @@ kicker: Getting started
 | New data (operator, prefix, word)    | minor | minor   |
 | New helper function                  | minor | minor   |
 | Output changes for an existing input | major | major   |
-| Function renamed or removed          | —     | major   |
-| Minimum language version raised      | —     | major   |
+| Function renamed or removed          | none     | major   |
+| Minimum language version raised      | none     | major   |
 
 Before 1.0.0, a major change bumps the minor version instead.
 
