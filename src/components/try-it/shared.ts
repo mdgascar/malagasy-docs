@@ -1,4 +1,4 @@
-// Helpers shared by the module definitions of the Try it widget.
+/** Helpers shared by the module definitions of the Try it widget. */
 
 /** A playground snippet that logs one call to @mdgascar/utils. */
 export const snippet = (names: string, call: string): string =>

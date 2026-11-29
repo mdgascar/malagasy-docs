@@ -1,4 +1,4 @@
-// UI strings outside Starlight's own translations (header, footer, playground), per locale.
+/** UI strings outside Starlight's own translations (header, footer, playground), per locale. */
 import { en, type UiKey } from './strings/en.ts';
 import { fr } from './strings/fr.ts';
 

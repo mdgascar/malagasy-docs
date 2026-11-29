@@ -1,5 +1,7 @@
-// Left sidebar: grouped like tailwindcss.com/docs. Group labels double as the page kicker
-// (see components/PageTitle.astro). French labels are drafts pending native review.
+/**
+ * Left sidebar: grouped like tailwindcss.com/docs. Group labels double as the page kicker
+ * (see components/PageTitle.astro). French labels are drafts pending native review.
+ */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;

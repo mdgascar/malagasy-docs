@@ -1,5 +1,7 @@
-// Runs one JavaScript snippet as an ES module. console output is sent back line by line.
-/// <reference lib="webworker" />
+/**
+ * Runs one JavaScript snippet as an ES module. console output is sent back line by line.
+ * / <reference lib="webworker" />
+ */
 
 interface RunMessage {
   readonly code: string;

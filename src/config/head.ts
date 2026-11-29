@@ -1,4 +1,4 @@
-// Extra <head> tags from the Mdgascar brand kit: icons, theme colour, link previews.
+/** Extra <head> tags from the Mdgascar brand kit: icons, theme colour, link previews. */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 
 const SITE = 'https://mdgascar.github.io/mdg-utils-docs';

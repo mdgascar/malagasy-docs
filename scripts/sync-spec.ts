@@ -1,8 +1,10 @@
-// Generates pages from the spec submodule, so module rules and Public API tables are never
-// copied by hand:
-//   src/content/docs/docs/<module>/rules.md   rules, sources and recorded decisions
-//   src/generated/api/<module>.json           rows of the module's Public API table
-// Runs before `astro dev`, `astro build` and `astro check`; the output is gitignored.
+/**
+ * Generates pages from the spec submodule, so module rules and Public API tables are never
+ * copied by hand:
+ *   src/content/docs/docs/<module>/rules.md   rules, sources and recorded decisions
+ *   src/generated/api/<module>.json           rows of the module's Public API table
+ * Runs before `astro dev`, `astro build` and `astro check`; the output is gitignored.
+ */
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

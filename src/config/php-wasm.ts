@@ -1,6 +1,8 @@
-// Vite settings for php-wasm (the playground's PHP runner). Only PHP 8.4 ships: every other
-// version is ~40 MB of WebAssembly the bundler would otherwise emit, so those imports and the
-// unused intl assets point at stubs.
+/**
+ * Vite settings for php-wasm (the playground's PHP runner). Only PHP 8.4 ships: every other
+ * version is ~40 MB of WebAssembly the bundler would otherwise emit, so those imports and the
+ * unused intl assets point at stubs.
+ */
 import { fileURLToPath } from 'node:url';
 import type { AstroUserConfig } from 'astro';
 

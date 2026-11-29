@@ -1,4 +1,4 @@
-// Follows the docs' theme: Starlight sets data-theme on <html>.
+/** Follows the docs' theme: Starlight sets data-theme on <html>. */
 import { useEffect, useState } from 'react';
 
 const read = () => document.documentElement.dataset['theme'] === 'dark';

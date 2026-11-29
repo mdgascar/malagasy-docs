@@ -1,5 +1,7 @@
-// Packs the PHP port's sources (ports/php/src/**/*.php) into public/php/mdg-utils.json, a map
-// of relative path → source that the playground's PHP runner writes into php-wasm's filesystem.
+/**
+ * Packs the PHP port's sources (every .php file under ports/php/src) into public/php/mdg-utils.json, a map
+ * of relative path → source that the playground's PHP runner writes into php-wasm's filesystem.
+ */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,4 @@
-// English UI strings. Every key here must exist in the other languages.
+/** English UI strings. Every key here must exist in the other languages. */
 export const en = {
   'nav.docs': 'Docs',
   'nav.play': 'Play',

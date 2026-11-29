@@ -1,5 +1,7 @@
-// Runs PHP 8.4 (php-wasm) with the mdg-utils PHP port loaded through a PSR-4 autoloader.
-/// <reference lib="webworker" />
+/**
+ * Runs PHP 8.4 (php-wasm) with the mdg-utils PHP port loaded through a PSR-4 autoloader.
+ * / <reference lib="webworker" />
+ */
 import { PHP, setPhpIniEntries } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
@@ -8,7 +10,7 @@ const PRELUDE = `${LIBRARY_ROOT}/prelude.php`;
 /** Marks the line the exception handler writes to stderr, so the runner can find it. */
 const ERROR_MARKER = '__MDG_UTILS_ERROR__';
 
-// Runs before every snippet (auto_prepend_file): autoload the port, report uncaught errors.
+/** Runs before every snippet (auto_prepend_file): autoload the port, report uncaught errors. */
 const preludeSource = `<?php
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Mdgascar\\\\MdgUtils\\\\';
@@ -19,7 +21,6 @@ spl_autoload_register(static function (string $class): void {
 });
 set_exception_handler(static function (Throwable $error): void {
     $code = $error instanceof Mdgascar\\MdgUtils\\MdgUtilsException ? $error->errorCode->value : null;
-    // php-wasm runs a web SAPI, where the STDERR constant does not exist.
     file_put_contents('php://stderr', '${ERROR_MARKER}' . json_encode([
         'code' => $code,
         'message' => (new ReflectionClass($error))->getShortName() . ': ' . $error->getMessage(),

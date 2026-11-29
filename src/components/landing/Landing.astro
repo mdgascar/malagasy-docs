@@ -1,8 +1,10 @@
 ---
-// Landing page: headline, then an editor that types a receipt in TypeScript or PHP while a
-// preview fills in, then where it runs and the modules. Framework examples and use cases live in
-// the docs Guides. The page renders complete without JavaScript (and with reduced motion); the
-// script only replays it as typing. Every result shown is computed at build time (demo.ts).
+/**
+ * Landing page: headline, then an editor that types a receipt in TypeScript or PHP while a
+ * preview fills in, then where it runs and the modules. Framework examples and use cases live in
+ * the docs Guides. The page renders complete without JavaScript (and with reduced motion); the
+ * script only replays it as typing. Every result shown is computed at build time (demo.ts).
+ */
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
 import {
   fields,
@@ -322,9 +324,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
           button.textContent = button.dataset.done ?? '';
           setTimeout(() => (button.textContent = button.dataset.label ?? ''), COPIED_MS);
         },
-        () => {
-          // Clipboard blocked (permissions, insecure context): the command stays selectable.
-        },
+        () => {},
       );
     });
   }
