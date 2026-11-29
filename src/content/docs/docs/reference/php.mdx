@@ -12,7 +12,7 @@ Everything is under the `Mdgascar\MdgUtils` namespace. Errors throw `MdgUtilsExc
 | ------------------------------------------------------------------- | ------------------------------ | --------------------------------------- |
 | `Words\NumberWords::spell(int\|float\|string $n, NumberSystem)`     | `string`                       | `OUT_OF_RANGE`, `INVALID_FORMAT`        |
 | `Words\NumberWords::spellOrdinal(int\|string $n, NumberSystem)`     | `string`                       | `OUT_OF_RANGE`, `INVALID_FORMAT`        |
-| `Words\NumberWords::parse(string $words)`                           | `ExactNumber`                  | `INVALID_FORMAT`, `AMBIGUOUS`           |
+| `Words\NumberWords::parse(string $words)`                           | `ExactNumber`                  | `INVALID_FORMAT`, `OUT_OF_RANGE`         |
 | `Words\NumberWords::safeParse(mixed $words)`                        | `SafeParseResult<ExactNumber>` | never                                   |
 | `Words\NumberWords::tryParse(mixed $words)`                         | `?ExactNumber`                 | never                                   |
 | `ExactNumber->value()`                                              | `int\|float`                   | `PRECISION_LOSS`                        |
@@ -64,9 +64,11 @@ Enums: `Grouping` (`Space`, `Dot`, `Comma`), `DecimalSeparator` (`Comma`, `Dot`)
 | `Date\MalagasyDate::fromString(string $isoDate)`             | `MalagasyDate`                 | `INVALID_FORMAT`, `OUT_OF_RANGE`                |
 | `Date\MalagasyDate::fromParts(int $year, int $month, int $day)` | `MalagasyDate`              | `OUT_OF_RANGE`                                  |
 | `Date\MalagasyDate::fromDateTime(DateTimeInterface $date)`   | `MalagasyDate`                 | `OUT_OF_RANGE`                                  |
-| `Date\MalagasyDate::parse(string $text, ?DateStyle)`         | `MalagasyDate`                 | `INVALID_FORMAT`, `OUT_OF_RANGE`, `AMBIGUOUS`   |
+| `Date\MalagasyDate::parse(string $text, ?DateStyle)`         | `MalagasyDate`                 | `INVALID_FORMAT`, `OUT_OF_RANGE`   |
 | `Date\MalagasyDate::safeParse(mixed $text, ?DateStyle)`      | `SafeParseResult<MalagasyDate>` | never                                          |
 | `Date\MalagasyDate::tryParse(mixed $text, ?DateStyle)`       | `?MalagasyDate`                | never                                           |
+| `Date\MalagasyDateTime::fromString(string $dateTime)`         | `MalagasyDateTime`             | `INVALID_FORMAT`, `OUT_OF_RANGE`                |
+| `$dateTime->spell(DateStyle $style)`                         | `string`                       | never                                           |
 | `$date->format(DateStyle $style)`                            | `string`                       | never                                           |
 | `Date\MalagasyDate::monthName(int $month, NameWidth)`        | `string`                       | `OUT_OF_RANGE`                                  |
 | `Date\MalagasyDate::weekdayName(int $isoWeekday, NameWidth)` | `string`                       | `OUT_OF_RANGE`                                  |
@@ -80,7 +82,7 @@ Enums: `DateStyle` (`Long`, `Full`, `Medium`, `Short`, `Numeric`), `NameWidth` (
 | Class               | Purpose                                                                                       |
 | ------------------- | --------------------------------------------------------------------------------------------- |
 | `MdgUtilsException` | Thrown on bad input; `->errorCode` is an `ErrorCode`                                          |
-| `ErrorCode`         | `InvalidType`, `OutOfRange`, `InvalidFormat`, `UnknownOperator`, `PrecisionLoss`, `Ambiguous` |
+| `ErrorCode`         | `InvalidType`, `OutOfRange`, `InvalidFormat`, `UnknownOperator`, `PrecisionLoss` |
 | `SafeParseResult`   | `->success`, `->data`, `->error` from every `safeParse()`                                     |
 | `ExactNumber`       | A number read from text: `->digits`, and `value()` when an int or float holds it exactly      |
 | `Spec::VERSION`     | The spec version this package implements                                                      |

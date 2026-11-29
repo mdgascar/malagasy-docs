@@ -73,6 +73,60 @@ import TryItBox from '../../../../../components/TryItBox.astro';
   </TabItem>
 </Tabs>
 
+## Dire l'heure
+
+`spellTime` dit une heure en malgache : l'heure sur 12 heures, les minutes, puis le moment de la journée. `parseTime` la relit.
+
+<TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseTime, spellTime } from '@mdgascar/date';
+
+    spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
+    spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
+    spellTime('17:45'); // "amin'ny enina latsaka fahefany hariva"
+    parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MdgUtils\Date\MalagasyTime;
+
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy fahefany maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy sasany tolakandro"
+    MalagasyTime::parse("amin'ny roa sy sasany tolakandro")->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
+## Date et heure
+
+`spellDateTime` écrit la date dans un style, puis l'heure en lettres.
+
+<TryItBox module="date" variant="spellDateTime" examples={['2026-11-23T14:30', '2026-06-26T10:00', '2026-12-25T07:15']} />
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { spellDateTime } from '@mdgascar/date';
+
+    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MdgUtils\Date\DateStyle;
+    use Mdgascar\MdgUtils\Date\MalagasyDateTime;
+
+    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
+    ```
+  </TabItem>
+</Tabs>
+
 ## Noms des mois et des jours
 
 Les jours utilisent la numérotation ISO : lundi vaut 1, dimanche 7.
