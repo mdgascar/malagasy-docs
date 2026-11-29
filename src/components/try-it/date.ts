@@ -2,7 +2,7 @@ import { formatDate } from '../../../ports/js/packages/date/src/index.ts';
 import { attempt, quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 
-// Style option → PHP enum case. The first style shown is the widget's default.
+/** Style option → PHP enum case. The first style shown is the widget's default. */
 const STYLES = {
   full: 'Full',
   long: 'Long',

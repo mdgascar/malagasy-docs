@@ -1,4 +1,4 @@
-// Top bar: brand, module picker, language switch and the Reset, Run, Share and Docs actions.
+/** Top bar: brand, module picker, language switch and the Reset, Run, Share and Docs actions. */
 import { isAvailable, LANGUAGES } from '../runners/index.ts';
 import type { PlaygroundText } from '../text.ts';
 import { MODULES, type LanguageId, type ModuleId } from '../types.ts';

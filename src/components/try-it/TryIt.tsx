@@ -1,5 +1,7 @@
-// Inline "Try it" widget for a module page: edit the input, see the result from the real JS
-// port, the same call in JavaScript and PHP, and a link that opens it in the playground.
+/**
+ * Inline "Try it" widget for a module page: edit the input, see the result from the real JS
+ * port, the same call in JavaScript and PHP, and a link that opens it in the playground.
+ */
 import { useMemo, useState } from 'react';
 import { toHash } from '../../playground/share.ts';
 import type { ModuleId } from '../../playground/types.ts';

@@ -1,5 +1,7 @@
 // @ts-check
-// TypeDoc names modules after their folders ("phone/src"); show the module name ("phone") instead.
+/**
+ * TypeDoc names modules after their folders ("phone/src"); show the module name ("phone") instead.
+ */
 import { Converter, ReflectionKind } from 'typedoc';
 
 /** @param {import('typedoc').Application} app */

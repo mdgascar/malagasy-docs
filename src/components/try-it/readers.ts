@@ -1,5 +1,7 @@
-// Try it widgets for the newer calls of the words and date modules: ordinals, words read back
-// into numbers, and dates read back into calendar fields.
+/**
+ * Try it widgets for the newer calls of the words and date modules: ordinals, words read back
+ * into numbers, and dates read back into calendar fields.
+ */
 import { parseDate } from '../../../ports/js/packages/date/src/index.ts';
 import {
   parseWords,
@@ -9,7 +11,7 @@ import {
 import { attempt, quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 
-// System option → PHP enum case. The first system shown is the widget's default.
+/** System option → PHP enum case. The first system shown is the widget's default. */
 const SYSTEMS = {
   standard: 'Standard',
   traditional: 'Traditional',

@@ -1,4 +1,4 @@
-// Registry of runners. Adding a language = adding a runner here (and its starters).
+/** Registry of runners. Adding a language = adding a runner here (and its starters). */
 import type { LanguageId, Runner } from '../types.ts';
 import { createJsRunner } from './js.ts';
 import { createPhpRunner } from './php.ts';

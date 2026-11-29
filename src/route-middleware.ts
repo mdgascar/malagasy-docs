@@ -1,4 +1,4 @@
-// Adjusts Starlight route data before each page renders.
+/** Adjusts Starlight route data before each page renders. */
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 
@@ -20,7 +20,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const path = context.url.pathname;
   markInstallation(route.sidebar, path);
 
-  // Generated JS reference pages are titled after the folder ("phone"); show the npm name.
+  /** Generated JS reference pages are titled after the folder ("phone"); show the npm name. */
   const module = JS_REFERENCE.exec(path)?.[1];
   if (module !== undefined) {
     const title = `@mdgascar/${module}`;

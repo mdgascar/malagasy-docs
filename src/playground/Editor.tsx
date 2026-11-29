@@ -1,4 +1,4 @@
-// CodeMirror 6 editor: language and theme can change without losing the text or cursor.
+/** CodeMirror 6 editor: language and theme can change without losing the text or cursor. */
 import { javascript } from '@codemirror/lang-javascript';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -68,7 +68,6 @@ export default function Editor({ value, language, dark, onChange, onRun }: Props
     return () => {
       editor.destroy();
     };
-    // The editor is created once; later changes go through the effects below.
   }, []);
 
   useEffect(() => {

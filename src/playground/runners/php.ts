@@ -1,4 +1,4 @@
-// PHP runner: php-wasm in a Web Worker, booted once (about 8 MB, cached by the browser).
+/** PHP runner: php-wasm in a Web Worker, booted once (about 8 MB, cached by the browser). */
 import {
   RUN_TIMEOUT_MS,
   type LogLine,
@@ -74,7 +74,6 @@ export function createPhpRunner(): Runner {
       }
       const reply = await ask(worker, { type: 'run', code }, RUN_TIMEOUT_MS);
       if (reply === undefined) {
-        // Runaway code: drop this PHP instance and boot a fresh one next time.
         worker.terminate();
         worker = newWorker();
         booting = undefined;

@@ -25,7 +25,7 @@ test('runs the JavaScript starter for every module', async ({ page }) => {
 
 test('a share link restores the code', async ({ page, context }) => {
   await page.goto('play/');
-  // Wait for the first run, so the app is hydrated before the module changes.
+  /** Wait for the first run, so the app is hydrated before the module changes. */
   await expect(page.getByTestId('output')).toContainText('iraika amby roapolo');
   await page.selectOption('#play-module', 'date');
   await expect(page.getByTestId('output')).toContainText('Jona');
@@ -58,7 +58,7 @@ test('a run does not see timers left by the previous run', async ({ page }) => {
 });
 
 test('shows the spec error code of an uncaught error', async ({ page }) => {
-  // A dot is not a decimal point by default, so '1.5' is rejected.
+  /** A dot is not a decimal point by default, so '1.5' is rejected. */
   const code = "import { parseAriary } from '@mdgascar/ariary';\n\nparseAriary('1.5');\n";
   await page.goto(playUrl('js', 'ariary', code));
   await page.getByRole('button', { name: 'Run' }).click();
@@ -85,7 +85,7 @@ test('accessible names follow the page language', async ({ page }) => {
 
 test('a Try it widget updates and opens the playground', async ({ page }) => {
   await page.goto('docs/ariary/');
-  // The page has a Try it box per section; use the first one.
+  /** The page has a Try it box per section; use the first one. */
   const result = page.getByTestId('try-result').first();
   const input = page.getByRole('textbox', { name: 'Input' }).first();
   await input.fill('1.5');
@@ -96,8 +96,10 @@ test('a Try it widget updates and opens the playground', async ({ page }) => {
     .getByRole('link', { name: /Open in the playground/ })
     .first()
     .click();
-  // The playground may not be hydrated yet when the page opens, and a click before that is
-  // lost: click Run again until the output appears.
+  /**
+   * The playground may not be hydrated yet when the page opens, and a click before that is
+   * lost: click Run again until the output appears.
+   */
   await expect(async () => {
     await page.getByRole('button', { name: 'Run' }).click();
     await expect(page.getByTestId('output')).toContainText('Ar 1 500', { timeout: 1_000 });
@@ -105,7 +107,7 @@ test('a Try it widget updates and opens the playground', async ({ page }) => {
 });
 
 test.describe('PHP', () => {
-  // The first PHP run downloads the runtime (~8 MB).
+  /** The first PHP run downloads the runtime (~8 MB). */
   test.setTimeout(120_000);
 
   test('prints the same results as JavaScript for every module', async ({ page }) => {

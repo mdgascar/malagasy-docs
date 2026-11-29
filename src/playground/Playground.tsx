@@ -1,6 +1,8 @@
-// The /play app, laid out like play.tailwindcss.com: a top bar, the editor on the left and
-// the output on the right (stacked on small screens). Runs automatically as you type.
-// Code from a share link is someone else's code: it waits for an explicit Run first.
+/**
+ * The /play app, laid out like play.tailwindcss.com: a top bar, the editor on the left and
+ * the output on the right (stacked on small screens). Runs automatically as you type.
+ * Code from a share link is someone else's code: it waits for an explicit Run first.
+ */
 import { useEffect, useRef, useState } from 'react';
 import Editor from './Editor.tsx';
 import { useDarkMode } from './hooks/useDarkMode.ts';
@@ -39,11 +41,13 @@ export default function Playground({ text, homeHref, docsHref, logo }: Props) {
   const [copied, setCopied] = useState(false);
   const dark = useDarkMode();
   const { result, busy, run, clear } = useRunner();
-  // Off for shared code until the visitor presses Run; on for our own starters.
+  /** Off for shared code until the visitor presses Run; on for our own starters. */
   const autoRun = useRef(true);
 
-  // A share link is applied after hydration: the prerendered HTML always shows the starter, and
-  // React does not patch a <select> value that differs at hydration.
+  /**
+   * A share link is applied after hydration: the prerendered HTML always shows the starter, and
+   * React does not patch a <select> value that differs at hydration.
+   */
   useEffect(() => {
     const shared = sharedSnapshot();
     if (shared === undefined) return;
@@ -81,9 +85,7 @@ export default function Playground({ text, homeHref, docsHref, logo }: Props) {
           setCopied(false);
         }, COPIED_NOTICE_MS);
       },
-      () => {
-        // Clipboard blocked (permissions, insecure context): the link stays in the address bar.
-      },
+      () => {},
     );
   };
 

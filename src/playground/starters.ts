@@ -1,4 +1,4 @@
-// Starter code per module and language. Both languages print the same results.
+/** Starter code per module and language. Both languages print the same results. */
 import type { LanguageId, ModuleId } from './types.ts';
 
 const js: Record<ModuleId, string> = {

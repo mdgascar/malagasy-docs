@@ -6,7 +6,7 @@ import {
 import { quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 
-// Format option → PHP enum case.
+/** Format option → PHP enum case. */
 const FORMATS = { international: 'International', national: 'National', e164: 'E164' } as const;
 type Format = keyof typeof FORMATS;
 
