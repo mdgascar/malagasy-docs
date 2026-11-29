@@ -4,9 +4,24 @@ description: What changed in each version of the spec, the behaviour every packa
 kicker: Getting started
 ---
 
-Each entry is a spec version: the rules, data and test vectors every package implements. Package releases (npm, Packagist) follow it and list their own changes in their `CHANGELOG.md`. See [Versioning](/mdg-utils-docs/docs/versioning/) for what each kind of number means.
+Each entry is a spec version: the rules, data and test vectors every package implements. Package releases (npm, Packagist) follow it and list their own changes in their `CHANGELOG.md`. See [Versioning](/malagasy-intl-docs/docs/versioning/) for what each kind of number means.
 
 **Breaking** marks an output that changes for an input that worked before.
+
+## 0.12.0 (2026-11-29)
+
+- **Breaking**: every package has a name that says what it does. No behaviour changes; functions, classes and methods keep their names.
+
+| Before | Now |
+| --- | --- |
+| npm `@mdgascar/utils` | `@mdgascar/malagasy-intl` |
+| npm `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar/date` | `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/date-time` |
+| Composer `mdgascar/mdg-utils` | `mdgascar/malagasy-intl` |
+| Composer `mdgascar/mdg-utils-laravel` | `mdgascar/malagasy-intl-laravel` |
+| Composer `mdgascar/mdg-utils-bundle` | `mdgascar/malagasy-intl-symfony` |
+| PHP `Mdgascar\MdgUtils\Words`, `Phone`, `Date` | `Mdgascar\MalagasyIntl\NumberWords`, `PhoneNumber`, `DateTime` |
+| `MdgError`, `MdgUtilsException` | `MalagasyIntlError`, `MalagasyIntlException` |
+| modules `words`, `phone`, `date` | `number-words`, `phone-number`, `date-time` |
 
 ## 0.11.0 (2026-11-29)
 
@@ -29,7 +44,7 @@ Each entry is a spec version: the rules, data and test vectors every package imp
 - `date`: New `parseDate`, `safeParseDate`, `tryParseDate`: every style back into `{ year, month, day }`.
 - New error codes `PRECISION_LOSS` and `AMBIGUOUS`.
 
-Known bugs fixed in 0.9.0: two numbers with the same words (`words`), silent rounding when reading or converting (`ariary`), formatted amounts too long to read back (`ariary`), and `036` and fixed lines rejected (`phone`). Still open: a few phrases from one million billion up name two numbers (the reader answers `AMBIGUOUS`), and `5 Mey 12` reads as two dates because `Mey` is both the name and the abbreviation of May (`parseDate` answers `AMBIGUOUS` unless you pass the style). The full list is in the [spec README](https://github.com/mdgascar/mdg-utils-spec#known-bugs).
+Known bugs fixed in 0.9.0: two numbers with the same words (`words`), silent rounding when reading or converting (`ariary`), formatted amounts too long to read back (`ariary`), and `036` and fixed lines rejected (`phone`). Still open: a few phrases from one million billion up name two numbers (the reader answers `AMBIGUOUS`), and `5 Mey 12` reads as two dates because `Mey` is both the name and the abbreviation of May (`parseDate` answers `AMBIGUOUS` unless you pass the style). The full list is in the [spec README](https://github.com/mdgascar/malagasy-intl-spec#known-bugs).
 
 ## 0.8.0 (2026-11-27)
 

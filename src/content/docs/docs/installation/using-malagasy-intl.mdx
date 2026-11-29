@@ -1,13 +1,13 @@
 ---
 title: Every module in one package
-description: '@mdgascar/utils re-exports every module (words, phone, ariary and date) with one MdgError class, so you install and import from one place.'
+description: '@mdgascar/malagasy-intl re-exports every module (words, phone, ariary and date) with one MalagasyIntlError class, so you install and import from one place.'
 kicker: Installation
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import InstallMethods from '../../../../components/InstallMethods.astro';
 
-<InstallMethods current="using-utils-bundle" />
+<InstallMethods current="using-malagasy-intl" />
 
 ## Installing the utils bundle
 
@@ -18,13 +18,13 @@ Choose this when an app uses several modules. Bundlers keep only the functions y
 1. ### Install the bundle
 
    ```sh title="Terminal"
-   npm install @mdgascar/utils
+   npm install @mdgascar/malagasy-intl
    ```
 
 2. ### Import from one place
 
    ```ts title="invoice.ts"
-   import { spellAriary, formatAriary, formatDate, spell } from '@mdgascar/utils';
+   import { spellAriary, formatAriary, formatDate, spell } from '@mdgascar/malagasy-intl';
 
    formatAriary(1500); // 'Ar 1 500'
    spellAriary(1500); // 'dimanjato sy arivo ariary'
@@ -34,20 +34,20 @@ Choose this when an app uses several modules. Bundlers keep only the functions y
 
 3. ### Catch errors from every module the same way
 
-   Every module throws the same `MdgError`, so one `catch` covers them all.
+   Every module throws the same `MalagasyIntlError`, so one `catch` covers them all.
 
    ```ts title="invoice.ts"
-   import { MdgError, parseAriary } from '@mdgascar/utils';
+   import { MalagasyIntlError, parseAriary } from '@mdgascar/malagasy-intl';
 
    try {
      parseAriary('1,500');
    } catch (error) {
-     if (error instanceof MdgError) console.log(error.code); // 'INVALID_FORMAT'
+     if (error instanceof MalagasyIntlError) console.log(error.code); // 'INVALID_FORMAT'
    }
    ```
 
 </Steps>
 
 <Aside type="tip" title="Are you stuck?">
-  Try every function live, in JavaScript and PHP, in the [playground](/mdg-utils-docs/play/).
+  Try every function live, in JavaScript and PHP, in the [playground](/malagasy-intl-docs/play/).
 </Aside>

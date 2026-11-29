@@ -1,6 +1,6 @@
 ---
-title: Get started with mdg-utils
-description: mdg-utils gives you Malagasy number words, Madagascar phone numbers, Ariary amounts and dates. Install only the modules you need, each one is a small package with zero dependencies, ESM + CommonJS + types.
+title: Get started with malagasy-intl
+description: malagasy-intl gives you Malagasy number words, Madagascar phone numbers, Ariary amounts and dates. Install only the modules you need, each one is a small package with zero dependencies, ESM + CommonJS + types.
 kicker: Installation
 ---
 
@@ -21,7 +21,7 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 
 ## Installing a module with npm
 
-Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar/ariary` and `@mdgascar/date`. They run in Node.js 22.18+, Deno, Bun and every modern browser.
+Each module is its own package: `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/ariary` and `@mdgascar/date-time`. They run in Node.js 22.18+, Deno, Bun and every modern browser.
 
 <Steps>
 
@@ -30,7 +30,7 @@ Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar
    Add the module you need. This example uses phone numbers.
 
    ```sh title="Terminal"
-   npm install @mdgascar/phone
+   npm install @mdgascar/phone-number
    ```
 
 2. ### Import a function
@@ -38,7 +38,7 @@ Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar
    Every module exports plain functions. Read a number written in any common way and format it.
 
    ```ts title="signup.ts"
-   import { formatPhone, parsePhone } from '@mdgascar/phone';
+   import { formatPhone, parsePhone } from '@mdgascar/phone-number';
 
    const phone = parsePhone('034 12 345 67');
    phone.operator; // 'yas'
@@ -48,10 +48,10 @@ Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar
 
 3. ### Handle bad input
 
-   `parse…` functions throw an `MdgError`. Use `safeParse…` to get the error code without throwing, or `tryParse…` to get `undefined`.
+   `parse…` functions throw an `MalagasyIntlError`. Use `safeParse…` to get the error code without throwing, or `tryParse…` to get `undefined`.
 
    ```ts title="signup.ts"
-   import { safeParsePhone, tryParsePhone } from '@mdgascar/phone';
+   import { safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
 
    const result = safeParsePhone('031 12 345 67');
    if (!result.success) result.error.code; // 'UNKNOWN_OPERATOR'
@@ -64,12 +64,12 @@ Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar
    Error codes are the same in every language, so a form can show the same message whether the check ran in the browser or on a PHP server.
 
    ```ts title="signup.ts"
-   import { MdgError, parsePhone } from '@mdgascar/phone';
+   import { MalagasyIntlError, parsePhone } from '@mdgascar/phone-number';
 
    try {
      parsePhone(userInput);
    } catch (error) {
-     if (error instanceof MdgError) console.log(error.code); // 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | …
+     if (error instanceof MalagasyIntlError) console.log(error.code); // 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | …
    }
    ```
 
@@ -80,9 +80,9 @@ Each module is its own package: `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar
 Every option, format and error code is a type, so the editor completes them and a typo fails to compile.
 
 ```ts title="signup.ts"
-import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone';
-import { spell, type SpellOptions } from '@mdgascar/words';
-import type { ErrorCode } from '@mdgascar/phone';
+import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone-number';
+import { spell, type SpellOptions } from '@mdgascar/number-words';
+import type { ErrorCode } from '@mdgascar/phone-number';
 
 function phoneOrError(input: string): PhoneNumber | ErrorCode {
   const result = safeParsePhone(input);
@@ -96,5 +96,5 @@ spell(30_000_000, options); // 'telo safatsiroa'
 
 
 <Aside type="tip" title="Are you stuck?">
-  Try every function live, in JavaScript and PHP, in the [playground](/mdg-utils-docs/play/).
+  Try every function live, in JavaScript and PHP, in the [playground](/malagasy-intl-docs/play/).
 </Aside>

@@ -1,13 +1,13 @@
 ---
 title: Tous les modules dans un seul paquet
-description: '@mdgascar/utils réexporte tous les modules (words, phone, ariary et date) avec une seule classe MdgError : une installation, un seul import.'
+description: '@mdgascar/malagasy-intl réexporte tous les modules (words, phone, ariary et date) avec une seule classe MalagasyIntlError : une installation, un seul import.'
 kicker: Installation
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import InstallMethods from '../../../../../components/InstallMethods.astro';
 
-<InstallMethods current="using-utils-bundle" />
+<InstallMethods current="using-malagasy-intl" />
 
 ## Installer le paquet utils
 
@@ -18,13 +18,13 @@ Choisissez-le quand une application utilise plusieurs modules. Les bundlers ne g
 1. ### Installer le paquet
 
    ```sh title="Terminal"
-   npm install @mdgascar/utils
+   npm install @mdgascar/malagasy-intl
    ```
 
 2. ### Importer depuis un seul endroit
 
    ```ts title="invoice.ts"
-   import { spellAriary, formatAriary, formatDate, spell } from '@mdgascar/utils';
+   import { spellAriary, formatAriary, formatDate, spell } from '@mdgascar/malagasy-intl';
 
    formatAriary(1500); // 'Ar 1 500'
    spellAriary(1500); // 'dimanjato sy arivo ariary'
@@ -34,20 +34,20 @@ Choisissez-le quand une application utilise plusieurs modules. Les bundlers ne g
 
 3. ### Intercepter les erreurs de tous les modules de la même façon
 
-   Tous les modules lèvent la même `MdgError` : un seul `catch` suffit.
+   Tous les modules lèvent la même `MalagasyIntlError` : un seul `catch` suffit.
 
    ```ts title="invoice.ts"
-   import { MdgError, parseAriary } from '@mdgascar/utils';
+   import { MalagasyIntlError, parseAriary } from '@mdgascar/malagasy-intl';
 
    try {
      parseAriary('1,500');
    } catch (error) {
-     if (error instanceof MdgError) console.log(error.code); // 'INVALID_FORMAT'
+     if (error instanceof MalagasyIntlError) console.log(error.code); // 'INVALID_FORMAT'
    }
    ```
 
 </Steps>
 
 <Aside type="tip" title="Vous êtes bloqué ?">
-  Essayez chaque fonction en direct, en JavaScript et en PHP, dans le [bac à sable](/mdg-utils-docs/fr/play/).
+  Essayez chaque fonction en direct, en JavaScript et en PHP, dans le [bac à sable](/malagasy-intl-docs/fr/play/).
 </Aside>

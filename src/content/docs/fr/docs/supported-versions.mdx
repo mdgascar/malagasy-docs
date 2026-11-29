@@ -1,6 +1,6 @@
 ---
 title: Versions prises en charge
-description: Chaque environnement et framework pris en charge par mdg-utils, du plus ancien au plus récent, et ceux que la CI teste à chaque changement.
+description: Chaque environnement et framework pris en charge par malagasy-intl, du plus ancien au plus récent, et ceux que la CI teste à chaque changement.
 kicker: Prise en main
 ---
 
@@ -8,7 +8,7 @@ Les versions vont de la plus ancienne prise en charge à la plus récente (novem
 
 ## JavaScript et TypeScript
 
-`@mdgascar/words`, `phone`, `ariary`, `date` et `utils` : ESM et CommonJS, types TypeScript inclus, aucune dépendance. Le code cible ES2022.
+`@mdgascar/number-words`, `phone`, `ariary`, `date` et `utils` : ESM et CommonJS, types TypeScript inclus, aucune dépendance. Le code cible ES2022.
 
 | Environnement | Versions | Testé |
 | --- | --- | --- |
@@ -17,16 +17,16 @@ Les versions vont de la plus ancienne prise en charge à la plus récente (novem
 | Deno | 2.x (imports npm:) | Non (même code ES2022) |
 | Navigateurs | Chrome et Edge 94+, Firefox 93+, Safari 16.4+ | Non (le bac à sable tourne dans le navigateur) |
 
-Les paquets sont de simples fonctions sans code de framework : ils marchent dans tout framework qui tourne sur ces environnements, comme React, Vue, Angular, Svelte, Next.js, Nuxt ou Astro. Voir [Frameworks](/mdg-utils-docs/fr/docs/guides/frameworks/).
+Les paquets sont de simples fonctions sans code de framework : ils marchent dans tout framework qui tourne sur ces environnements, comme React, Vue, Angular, Svelte, Next.js, Nuxt ou Astro. Voir [Frameworks](/malagasy-intl-docs/fr/docs/guides/frameworks/).
 
 ## PHP
 
 | Paquet | PHP | Framework | Testé |
 | --- | --- | --- | --- |
-| `mdgascar/mdg-utils` | 8.3, 8.4, 8.5 | aucun (tout framework ou PHP seul) | Oui : 8.3, 8.4, 8.5 |
-| `mdgascar/mdg-utils-laravel` | 8.3, 8.4, 8.5 | Laravel 12, 13 | Oui : chaque paire PHP et Laravel |
-| `mdgascar/mdg-utils-bundle` | 8.3, 8.4, 8.5 | Symfony 7.4 LTS ; Symfony 8.x avec PHP 8.4+ | Oui : 7.4 avec PHP 8.3 à 8.5, 8.x avec PHP 8.4 et 8.5 |
+| `mdgascar/malagasy-intl` | 8.3, 8.4, 8.5 | aucun (tout framework ou PHP seul) | Oui : 8.3, 8.4, 8.5 |
+| `mdgascar/malagasy-intl-laravel` | 8.3, 8.4, 8.5 | Laravel 12, 13 | Oui : chaque paire PHP et Laravel |
+| `mdgascar/malagasy-intl-symfony` | 8.3, 8.4, 8.5 | Symfony 7.4 LTS ; Symfony 8.x avec PHP 8.4+ | Oui : 7.4 avec PHP 8.3 à 8.5, 8.x avec PHP 8.4 et 8.5 |
 
 ## Fin de prise en charge
 
-Une version quitte cette liste quand ses mainteneurs arrêtent de la maintenir. En retirer une relève la version minimale, ce qui est une rupture : avant la 1.0, cela augmente la version mineure, et le journal des modifications le dit. Voir [Versions](/mdg-utils-docs/fr/docs/versioning/).
+Une version quitte cette liste quand ses mainteneurs arrêtent de la maintenir. En retirer une relève la version minimale, ce qui est une rupture : avant la 1.0, cela augmente la version mineure, et le journal des modifications le dit. Voir [Versions](/malagasy-intl-docs/fr/docs/versioning/).

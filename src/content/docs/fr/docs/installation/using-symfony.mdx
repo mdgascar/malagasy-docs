@@ -1,6 +1,6 @@
 ---
-title: Bien démarrer avec mdg-utils pour Symfony
-description: mdgascar/mdg-utils-bundle ajoute des contraintes de validation, des filtres Twig et des types Doctrine au paquet PHP. Symfony 7.4 LTS et 8, PHP 8.3+.
+title: Bien démarrer avec malagasy-intl pour Symfony
+description: mdgascar/malagasy-intl-symfony ajoute des contraintes de validation, des filtres Twig et des types Doctrine au paquet PHP. Symfony 7.4 LTS et 8, PHP 8.3+.
 kicker: Installation
 ---
 
@@ -16,19 +16,19 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 1. ### Ajouter le bundle
 
    ```sh title="Terminal"
-   composer require mdgascar/mdg-utils-bundle
+   composer require mdgascar/malagasy-intl-symfony
    ```
 
    Avec Symfony Flex, le bundle est activé pour vous ; sinon, ajoutez
-   `Mdgascar\MdgUtilsBundle\MdgUtilsBundle::class => ['all' => true]` à `config/bundles.php`.
-   Il installe aussi `mdgascar/mdg-utils`, donc toutes les classes de
-   [Avec Composer](/mdg-utils-docs/fr/docs/installation/using-composer/) fonctionnent aussi.
+   `Mdgascar\MalagasyIntlBundle\MalagasyIntlBundle::class => ['all' => true]` à `config/bundles.php`.
+   Il installe aussi `mdgascar/malagasy-intl`, donc toutes les classes de
+   [Avec Composer](/malagasy-intl-docs/fr/docs/installation/using-composer/) fonctionnent aussi.
 
 2. ### Valider les saisies
 
    ```php title="src/Dto/OrderInput.php"
-   use Mdgascar\MdgUtilsBundle\Validator\AriaryAmount;
-   use Mdgascar\MdgUtilsBundle\Validator\MalagasyPhone;
+   use Mdgascar\MalagasyIntlBundle\Validator\AriaryAmount;
+   use Mdgascar\MalagasyIntlBundle\Validator\MalagasyPhone;
    use Symfony\Component\Validator\Constraints as Assert;
 
    final class OrderInput
@@ -49,8 +49,8 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
    ```php title="src/Entity/Order.php"
    use Doctrine\ORM\Mapping as ORM;
-   use Mdgascar\MdgUtils\Ariary\Ariary;
-   use Mdgascar\MdgUtils\Phone\PhoneNumber;
+   use Mdgascar\MalagasyIntl\Ariary\Ariary;
+   use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
 
    #[ORM\Column(type: 'mg_phone')] // stored as +261341234567
    public ?PhoneNumber $phone = null;
@@ -78,8 +78,8 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
 Seuls les montants en ariary ont des options.
 
-```yaml title="config/packages/mdg_utils.yaml"
-mdg_utils:
+```yaml title="config/packages/malagasy_intl.yaml"
+malagasy_intl:
   ariary:
     grouping: space # space, dot or comma
     symbol_position: before # before or after
@@ -90,5 +90,5 @@ Une valeur incorrecte échoue à la construction du conteneur, en nommant l’op
 
 <Aside type="tip" title="Envie d’aller plus loin ?">
   L’API complète, y compris les codes de violation et les types Doctrine, se trouve dans le
-  [README du bundle](https://github.com/mdgascar/mdg-utils-bundle#readme).
+  [README du bundle](https://github.com/mdgascar/malagasy-intl-symfony#readme).
 </Aside>

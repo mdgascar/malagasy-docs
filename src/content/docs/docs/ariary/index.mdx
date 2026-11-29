@@ -37,10 +37,10 @@ Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousan
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Ariary\Ariary;
-    use Mdgascar\MdgUtils\Ariary\CurrencyDisplay;
-    use Mdgascar\MdgUtils\Ariary\Grouping;
-    use Mdgascar\MdgUtils\Ariary\SymbolPosition;
+    use Mdgascar\MalagasyIntl\Ariary\Ariary;
+    use Mdgascar\MalagasyIntl\Ariary\CurrencyDisplay;
+    use Mdgascar\MalagasyIntl\Ariary\Grouping;
+    use Mdgascar\MalagasyIntl\Ariary\SymbolPosition;
 
     Ariary::fromInt(1500)->format(); // 'Ar 1 500'
     Ariary::fromFloat(1500.5)->format(); // 'Ar 1 500,5'
@@ -112,17 +112,17 @@ Every option defaults to the Malagasy way. For text written in another conventio
     formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5'
     parseAriary('1,500.50', { grouping: 'comma', decimal: 'dot' }); // 1500.5
     parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500
-    formatAriary(1500, { grouping: 'comma' }); // throws MdgError INVALID_TYPE: same as the decimal comma
+    formatAriary(1500, { grouping: 'comma' }); // throws MalagasyIntlError INVALID_TYPE: same as the decimal comma
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Ariary\DecimalSeparator;
+    use Mdgascar\MalagasyIntl\Ariary\DecimalSeparator;
 
     Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // 'Ar 1,500.5'
     Ariary::parse('1,500.50', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500.5
     Ariary::parse('1,500', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500
-    Ariary::fromInt(1500)->format(Grouping::Comma); // throws MdgUtilsException, ErrorCode::InvalidType
+    Ariary::fromInt(1500)->format(Grouping::Comma); // throws MalagasyIntlException, ErrorCode::InvalidType
     ```
   </TabItem>
 </Tabs>
@@ -209,4 +209,4 @@ Reading and converting never round. When a number cannot hold the amount exactly
 
 ## Rules and sources
 
-<LinkCard title="Malagasy Ariary amounts: rules and sources" description="Grouping, symbols, decimals, the FMG rate, recorded decisions and points under review." href="/mdg-utils-docs/docs/ariary/rules/" />
+<LinkCard title="Malagasy Ariary amounts: rules and sources" description="Grouping, symbols, decimals, the FMG rate, recorded decisions and points under review." href="/malagasy-intl-docs/docs/ariary/rules/" />

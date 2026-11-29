@@ -1,6 +1,6 @@
 ---
 title: One spec, every language
-description: Every mdg-utils package implements the same specification (data with official sources and shared test vectors) so a function gives the same answer in JavaScript, PHP and every future port.
+description: Every malagasy-intl package implements the same specification (data with official sources and shared test vectors) so a function gives the same answer in JavaScript, PHP and every future port.
 kicker: Spec
 ---
 
@@ -8,12 +8,12 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ## How it works
 
-The [spec repository](https://github.com/mdgascar/mdg-utils-spec) holds, for each module, the rules in plain words, the data with an official source and the date it was checked, and the **test vectors**: inputs with the exact output or error code every port must produce.
+The [spec repository](https://github.com/mdgascar/malagasy-intl-spec) holds, for each module, the rules in plain words, the data with an official source and the date it was checked, and the **test vectors**: inputs with the exact output or error code every port must produce.
 
 ```text
-mdg-utils-spec           data, rules, Public API tables, test vectors
-  ├─ mdg-utils-js        includes the spec, generates its tables, runs every vector
-  └─ mdg-utils-php       includes the spec, generates its tables, runs every vector
+malagasy-intl-spec           data, rules, Public API tables, test vectors
+  ├─ malagasy-intl-js        includes the spec, generates its tables, runs every vector
+  └─ malagasy-intl-php       includes the spec, generates its tables, runs every vector
 ```
 
 <CardGrid>
@@ -33,5 +33,5 @@ mdg-utils-spec           data, rules, Public API tables, test vectors
 
 ## Implementations
 
-<LinkCard title="mdg-utils-js" description="npm packages @mdgascar/*, ESM, CommonJS and types" href="https://github.com/mdgascar/mdg-utils-js" />
-<LinkCard title="mdg-utils-php" description="Composer package mdgascar/mdg-utils, PHP 8.3+" href="https://github.com/mdgascar/mdg-utils-php" />
+<LinkCard title="malagasy-intl-js" description="npm packages @mdgascar/*, ESM, CommonJS and types" href="https://github.com/mdgascar/malagasy-intl-js" />
+<LinkCard title="malagasy-intl-php" description="Composer package mdgascar/malagasy-intl, PHP 8.3+" href="https://github.com/mdgascar/malagasy-intl-php" />
