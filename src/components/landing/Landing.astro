@@ -28,6 +28,27 @@ const INVOICE = {
   paid: 'Voaloa',
   thanks: 'Misaotra!',
 };
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character] ?? character);
+/**
+ * The highlighted lines of a sample as one HTML string: inside <pre>, any whitespace between the
+ * line elements would show as blank lines, so they are joined with nothing in between.
+ */
+const codeHtml = (sample: (typeof samples)[number]) =>
+  sample.lines
+    .map((line) => {
+      const tokens = line.tokens
+        .map((token) => `<span class="tk-${token.kind}">${escapeHtml(token.text)}</span>`)
+        .join('');
+      return `<span class="mg-line">${tokens === '' ? ' ' : tokens}</span>`;
+    })
+    .join('');
 const initial = (id: FieldId) => fields[id];
 const moduleLabel = {
   words: s('play.module.words'),
@@ -112,14 +133,7 @@ const moduleSlug = {
         class="mg-code"
         data-code={sample.id}
         hidden={sample.id !== DEFAULT_SAMPLE.id}
-      ><code>{
-          sample.lines.map((line) => (
-            <span class="mg-line">
-              {line.tokens.map((token) => <span class={`tk-${token.kind}`}>{token.text}</span>)}
-              {line.tokens.length === 0 && ' '}
-            </span>
-          ))
-        }</code></pre>)}
+      ><code set:html={codeHtml(sample)} /></pre>)}
     </div>
 
     <article class="mg-invoice" lang="mg" aria-label={INVOICE.title}>
