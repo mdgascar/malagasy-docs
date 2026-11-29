@@ -46,8 +46,17 @@ function showArgument(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** A result written as it would be printed. */
+/** A safeParse result: `{ success: true, data }` or `{ success: false, error }`. */
+function isSafeResult(
+  value: unknown,
+): value is { success: boolean; data?: unknown; error?: { code?: string } } {
+  return typeof value === 'object' && value !== null && 'success' in value;
+}
+
+/** A result written as it would be printed; a safeParse failure shows its error code. */
 function showResult(value: unknown): string {
+  if (isSafeResult(value))
+    return value.success ? showResult(value.data) : `✗ ${value.error?.code ?? ''}`;
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 

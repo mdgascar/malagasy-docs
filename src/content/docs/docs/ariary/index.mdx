@@ -77,6 +77,20 @@ How amounts are written and read, in one place:
 
 `Ar 1 500`, `1.500 Ar`, `MGA 1500` and `1 500` all read as 1500, and `1 500,50 Ar` as 1500.5. Signs are rejected, and so is a dot used as a decimal point.
 
+### How typed text is read
+
+By default, with no options:
+
+- **Thousands:** spaces (any kind) or a dot, in groups of three digits: `1 500`, `1.500`.
+- **Decimals:** a comma: `1 500,50`, `1,5`.
+- **Anything else is an error, never a guess.** `1.5` is not 1.5 Ar and not 1500 Ar: it is `INVALID_FORMAT`.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
+
+To read other conventions, choose the separators: `grouping` (`'space'`, `'dot'` or `'comma'`) and `decimal` (`'comma'` or `'dot'`). Given a `grouping`, only that character groups thousands.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }]]} />
+
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 
 <Tabs syncKey="language">
@@ -107,7 +121,7 @@ How amounts are written and read, in one place:
   </TabItem>
 </Tabs>
 
-<Aside type="caution">By default `1,500` reads as **1.5**: in Madagascar the comma is the decimal separator. Text written the English way, where `1,500` means fifteen hundred, would be read 1000 times too small. If your input can come in that form, say so with the options below. This default is listed for review in the rules.</Aside>
+<Aside type="caution">By default `1,500` reads as **1.5**: in Madagascar the comma is the decimal separator (a recorded decision in the rules). If your users type the English way, where `1,500` means fifteen hundred, pass `{ grouping: 'comma', decimal: 'dot' }`, or `{ decimal: 'dot' }` to accept `1.5`.</Aside>
 
 ## Other conventions
 

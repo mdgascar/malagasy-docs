@@ -77,6 +77,20 @@ Comment les montants s'écrivent et se lisent, en un seul endroit :
 
 `Ar 1 500`, `1.500 Ar`, `MGA 1500` et `1 500` se lisent tous 1500, et `1 500,50 Ar` se lit 1500.5. Les signes sont refusés, comme le point utilisé comme virgule décimale.
 
+### Comment le texte saisi est lu
+
+Par défaut, sans option :
+
+- **Milliers :** des espaces (de tout type) ou un point, par groupes de trois chiffres : `1 500`, `1.500`.
+- **Décimales :** une virgule : `1 500,50`, `1,5`.
+- **Tout le reste est une erreur, jamais une supposition.** `1.5` n'est ni 1,5 Ar ni 1500 Ar : c'est `INVALID_FORMAT`.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
+
+Pour lire d'autres conventions, choisissez les séparateurs : `grouping` (`'space'`, `'dot'` ou `'comma'`) et `decimal` (`'comma'` ou `'dot'`). Avec un `grouping`, seul ce caractère sépare les milliers.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }]]} />
+
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 
 <Tabs syncKey="language">
@@ -107,7 +121,7 @@ Comment les montants s'écrivent et se lisent, en un seul endroit :
   </TabItem>
 </Tabs>
 
-<Aside type="caution">Par défaut `1,500` se lit **1,5** : à Madagascar, la virgule sépare les décimales. Un texte écrit à l’anglaise, où `1,500` veut dire mille cinq cents, serait lu 1000 fois trop petit. Si vos saisies peuvent avoir cette forme, indiquez-le avec les options ci-dessous. Ce choix par défaut est à revoir, voir les règles.</Aside>
+<Aside type="caution">Par défaut, `1,500` se lit **1,5** : à Madagascar, la virgule est le séparateur décimal (une décision enregistrée dans les règles). Si vos utilisateurs écrivent à l'anglaise, où `1,500` veut dire mille cinq cents, passez `{ grouping: 'comma', decimal: 'dot' }`, ou `{ decimal: 'dot' }` pour accepter `1.5`.</Aside>
 
 ## Autres conventions
 
