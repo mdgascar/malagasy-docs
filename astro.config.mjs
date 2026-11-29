@@ -9,7 +9,7 @@ import { phpWasm } from './src/config/php-wasm.ts';
 import { sidebar } from './src/config/sidebar.ts';
 import { typeDocPlugin } from './src/config/typedoc.ts';
 
-// Served from GitHub Pages under /mdg-utils-docs/. With a custom domain, drop `base`.
+/** Served from GitHub Pages under /mdg-utils-docs/. With a custom domain, drop `base`. */
 export default defineConfig({
   site: 'https://mdgascar.github.io',
   base: '/mdg-utils-docs',
@@ -18,8 +18,7 @@ export default defineConfig({
     starlight({
       title: 'mdg-utils',
       description:
-        'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates — the same in every language.',
-      // Mdgascar brand kit: the MG diamond, ink frame on light, white frame on dark.
+        'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
       logo: {
         light: './src/assets/brand/mark-light.svg',
         dark: './src/assets/brand/mark-dark.svg',
@@ -52,8 +51,6 @@ export default defineConfig({
       editLink: { baseUrl: 'https://github.com/mdgascar/mdg-utils-docs/edit/dev/' },
       plugins: [
         typeDocPlugin,
-        // /play/ is an Astro page, which the validator cannot see; its own e2e tests cover it.
-        // Rules pages exist in English only; translated pages link to their English fallback.
         starlightLinksValidator({
           exclude: ['/mdg-utils-docs/play/', '/mdg-utils-docs/fr/play/'],
           errorOnFallbackPages: false,

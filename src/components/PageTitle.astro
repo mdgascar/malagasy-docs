@@ -1,5 +1,7 @@
 ---
-// Page head like tailwindcss.com/docs: kicker, large title, lead paragraph (the page description).
+/**
+ * Page head like tailwindcss.com/docs: kicker, large title, lead paragraph (the page description).
+ */
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 
 const PAGE_TITLE_ID = '_top'; // Starlight links "Overview" in the table of contents to this id.
@@ -23,7 +25,6 @@ const label = kicker ?? groupOfCurrent(route.sidebar);
 const showHead = template !== 'splash';
 ---
 
-{/* Splash pages (the landing) render their own headline. */}
 {showHead && (
   <>
     {label && <p class="mg-kicker">{label}</p>}

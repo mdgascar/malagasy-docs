@@ -6,7 +6,7 @@ import {
 import { quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 
-// Grouping option → PHP enum case.
+/** Grouping option → PHP enum case. */
 const GROUPINGS = { space: 'Space', dot: 'Dot' } as const;
 type Grouping = keyof typeof GROUPINGS;
 

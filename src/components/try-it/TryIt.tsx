@@ -1,17 +1,19 @@
-// Inline "Try it" widget for a module page: edit the input, see the result from the real JS
-// port, the same call in JavaScript and PHP, and a link that opens it in the playground.
+/**
+ * Inline "Try it" widget for a module page: edit the input, see the result from the real JS
+ * port, the same call in JavaScript and PHP, and a link that opens it in the playground.
+ */
 import { useMemo, useState } from 'react';
 import { toHash } from '../../playground/share.ts';
 import type { ModuleId } from '../../playground/types.ts';
 import { ariary } from './ariary.ts';
 import { date } from './date.ts';
 import { phone } from './phone.ts';
-import { ordinal, readDate, readWords } from './readers.ts';
+import { ordinal, readDate, readWords, spellDateTimeModule, spellTimeModule } from './readers.ts';
 import type { TryModule } from './types.ts';
 import { words } from './words.ts';
 
 /** A widget for another call of the module than its main one. */
-export type TryVariant = 'ordinal' | 'readWords' | 'readDate';
+export type TryVariant = 'ordinal' | 'readWords' | 'readDate' | 'spellTime' | 'spellDateTime';
 
 interface Props {
   readonly module: ModuleId;
@@ -32,7 +34,13 @@ interface Props {
 }
 
 const MODULES: Record<ModuleId, TryModule> = { words, phone, ariary, date };
-const VARIANTS: Record<TryVariant, TryModule> = { ordinal, readWords, readDate };
+const VARIANTS: Record<TryVariant, TryModule> = {
+  ordinal,
+  readWords,
+  readDate,
+  spellTime: spellTimeModule,
+  spellDateTime: spellDateTimeModule,
+};
 
 const fieldClass =
   'rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700';

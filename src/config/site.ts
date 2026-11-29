@@ -1,4 +1,4 @@
-// Facts shown in the header and footer, read from the pinned port submodules.
+/** Facts shown in the header and footer, read from the pinned port submodules. */
 import utilsPackage from '../../ports/js/packages/utils/package.json' with { type: 'json' };
 
 const packageVersion: string = utilsPackage.version;

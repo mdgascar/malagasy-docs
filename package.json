@@ -11,12 +11,13 @@
     "build": "pnpm sync && astro build",
     "preview": "astro preview",
     "check": "pnpm sync && astro check",
-    "lint": "pnpm sync && prettier --check . && eslint . && astro check && knip",
+    "lint": "pnpm sync && prettier --check . && eslint . && astro check && knip && pnpm style-check",
     "format": "prettier --write . && eslint --fix .",
     "test:e2e": "playwright test",
     "hooks": "lefthook install",
     "astro": "astro",
-    "sync": "node scripts/sync-spec.ts && node scripts/bundle-js.ts && node scripts/pack-php.ts"
+    "sync": "node scripts/sync-spec.ts && node scripts/bundle-js.ts && node scripts/pack-php.ts",
+    "style-check": "node tools/style-check/index.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",

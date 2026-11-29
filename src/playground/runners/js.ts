@@ -1,7 +1,9 @@
-// JavaScript and TypeScript runner: strips types with sucrase, points @mdgascar/* imports
-// at the bundled port (public/js/mdg-utils.js), and runs the result in a module Web Worker.
-// Each run gets a fresh worker, terminated when the run ends: timers, globals and console
-// overrides from one run can never leak into the next.
+/**
+ * JavaScript and TypeScript runner: strips types with sucrase, points @mdgascar/* imports
+ * at the bundled port (public/js/mdg-utils.js), and runs the result in a module Web Worker.
+ * Each run gets a fresh worker, terminated when the run ends: timers, globals and console
+ * overrides from one run can never leak into the next.
+ */
 import {
   RUN_TIMEOUT_MS,
   type LogLine,

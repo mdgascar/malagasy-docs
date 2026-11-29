@@ -1,5 +1,7 @@
-// Bundles the JS port from its sources into one browser ES module, public/js/mdg-utils.js.
-// The playground maps every `@mdgascar/*` import to it: `utils` re-exports all modules.
+/**
+ * Bundles the JS port from its sources into one browser ES module, public/js/mdg-utils.js.
+ * The playground maps every `@mdgascar/*` import to it: `utils` re-exports all modules.
+ */
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 

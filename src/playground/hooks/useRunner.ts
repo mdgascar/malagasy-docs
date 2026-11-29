@@ -1,5 +1,7 @@
-// Runs code through the language's runner. Only the latest run updates the result, so a slow
-// earlier run never overwrites a newer one.
+/**
+ * Runs code through the language's runner. Only the latest run updates the result, so a slow
+ * earlier run never overwrites a newer one.
+ */
 import { useCallback, useRef, useState } from 'react';
 import { runnerFor } from '../runners/index.ts';
 import type { LanguageId, RunResult } from '../types.ts';

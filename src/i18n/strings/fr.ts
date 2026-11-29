@@ -1,4 +1,4 @@
-// French UI strings (draft, pending native review).
+/** French UI strings (draft, pending native review). */
 import type { UiKey } from './en.ts';
 
 export const fr: Record<UiKey, string> = {

@@ -1,4 +1,4 @@
-// Output panel: console lines, the error with its spec code, and how long the run took.
+/** Output panel: console lines, the error with its spec code, and how long the run took. */
 import type { PlaygroundText } from '../text.ts';
 import type { LogLine, RunResult } from '../types.ts';
 

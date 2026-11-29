@@ -1,5 +1,7 @@
-// Landing demo data. Every value shown on the landing page is computed here, at build time, by
-// the library itself (the pinned ports/js submodule), so the page can never show a wrong result.
+/**
+ * Landing demo data. Every value shown on the landing page is computed here, at build time, by
+ * the library itself (the pinned ports/js submodule), so the page can never show a wrong result.
+ */
 import {
   fmgToAriary,
   formatAriary,
@@ -57,7 +59,7 @@ const KEYWORDS = new Set([
   'class',
   'if',
 ]);
-// Strings, numbers (with _ separators), PHP variables, words, then any other single character.
+/** Strings, numbers (with _ separators), PHP variables, words, then any other single character. */
 const TOKEN = /('[^']*')|(\b\d[\d_]*\b)|(\$\w+)|([A-Za-z_@]\w*)|(\s+)|(.)/g;
 
 function tokenize(source: string): Token[] {
@@ -101,14 +103,14 @@ export interface Sample {
   lines: Line[];
 }
 
-// A sample from its source; `marks` are the line indexes where each preview field fills in.
+/** A sample from its source; `marks` are the line indexes where each preview field fills in. */
 const sample = (
   base: Omit<Sample, 'source' | 'lines'>,
   source: string,
   marks: Partial<Record<number, FieldId>>,
 ): Sample => ({ ...base, source, lines: lines(source, marks) });
 
-// The same receipt in every framework. Line indexes mark where each preview field fills in.
+/** The same receipt in every framework. Line indexes mark where each preview field fills in. */
 const samples: Sample[] = [
   sample(
     { id: 'ts', label: 'TypeScript', file: 'receipt.ts', lang: 'ts' },
@@ -267,7 +269,7 @@ export const modules = [
 
 const UNKNOWN_OPERATOR_PHONE = '031 12 345 67';
 const signup = safeParsePhone(UNKNOWN_OPERATOR_PHONE);
-const CHEQUE_TEXT = '2000000000000000.9';
+const CHEQUE_AMOUNT = 1_250_000;
 const TYPED_AMOUNT = 'Ar 1.500,50';
 const OLD_FRANCS = 7500;
 const TRADITIONAL_NUMBER = 30_000_000;
@@ -290,9 +292,8 @@ save(result.data.e164, result.data.operator);`,
   },
   {
     id: 'cheque',
-    code: `// Text keeps every digit a number would round away.
-spellAriary('${CHEQUE_TEXT}');`,
-    results: [spellAriary(CHEQUE_TEXT)],
+    code: `spellAriary(${String(CHEQUE_AMOUNT)});`,
+    results: [spellAriary(CHEQUE_AMOUNT)],
   },
   {
     id: 'form',
