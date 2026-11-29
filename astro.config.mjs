@@ -18,7 +18,7 @@ export default defineConfig({
     starlight({
       title: 'mdg-utils',
       description:
-        'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates — the same in every language.',
+        'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
       // Mdgascar brand kit: the MG diamond, ink frame on light, white frame on dark.
       logo: {
         light: './src/assets/brand/mark-light.svg',
