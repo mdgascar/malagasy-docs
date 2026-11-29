@@ -1,0 +1,131 @@
+---
+/**
+ * Calls of the real library and what they return, as cards (a quick look) or a table (to
+ * compare). Every result is computed at build time, never typed by hand.
+ *
+ * @example
+ * <Results fn="spell" calls={[[21], [2026]]} />
+ */
+import * as library from '../../../ports/js/packages/malagasy-intl/src/index.ts';
+import { toLocale } from '../../i18n/ui.ts';
+
+type Layout = 'cards' | 'table';
+
+interface Props {
+  /** A function exported by `@mdgascar/malagasy-intl`. */
+  fn: keyof typeof library;
+  /** The arguments of each call. */
+  calls: readonly (readonly unknown[])[];
+  /** Optional label per call, shown in the table's first column. */
+  labels?: readonly string[];
+  layout?: Layout;
+}
+
+const { fn, calls, labels = [], layout = 'cards' } = Astro.props;
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const text = {
+  en: { case: 'Case', call: 'Call', result: 'Result', caption: 'Results computed by the library' },
+  fr: {
+    case: 'Cas',
+    call: 'Appel',
+    result: 'Résultat',
+    caption: 'Résultats calculés par la bibliothèque',
+  },
+}[locale];
+
+const target = library[fn];
+if (typeof target !== 'function') throw new Error(`Results: ${String(fn)} is not a function`);
+
+/** An argument written as it would be in code. */
+function showArgument(value: unknown): string {
+  return typeof value === 'string' ? `'${value}'` : JSON.stringify(value).replaceAll('"', "'");
+}
+
+/** A result written as it would be printed. */
+function showResult(value: unknown): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+const rows = calls.map((args, index) => ({
+  label: labels[index] ?? '',
+  call: `${String(fn)}(${args.map(showArgument).join(', ')})`,
+  result: showResult((target as (...values: readonly unknown[]) => unknown)(...args)),
+}));
+---
+
+{layout === 'cards' ? (
+  <ul class="mg-results not-content" aria-label={text.caption}>
+    {rows.map((row) => (
+      <li class="mg-result">
+        <code class="mg-result-call">{row.call}</code>
+        <span class="mg-result-arrow" aria-hidden="true">
+          ↓
+        </span>
+        <span class="mg-result-value">{row.result}</span>
+      </li>
+    ))}
+  </ul>
+) : (
+  <table class="mg-results-table">
+    <caption class="sr-only">{text.caption}</caption>
+    <thead>
+      <tr>
+        {labels.length > 0 && <th scope="col">{text.case}</th>}
+        <th scope="col">{text.call}</th>
+        <th scope="col">{text.result}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {labels.length > 0 && <th scope="row">{row.label}</th>}
+          <td>
+            <code>{row.call}</code>
+          </td>
+          <td class="mg-result-value">{row.result}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+<style>
+  .mg-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin-block: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-result {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .mg-result-call {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    background: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .mg-result-arrow {
+    color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .mg-result-value {
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+  .mg-results-table .mg-result-value {
+    font-size: var(--sl-text-base);
+  }
+</style>

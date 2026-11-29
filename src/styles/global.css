@@ -11,13 +11,48 @@
   --sl-content-width: 48rem;
   --sl-nav-height: 3.75rem;
   --sl-text-h1: 2.25rem;
-  --mg-grid-line: color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
-  /* Dark theme: the bright accent, readable on the ink background (7.3:1). */
-  --sl-color-accent: var(--color-accent-500);
+  --mg-grid-line: var(--sl-color-hairline);
 }
 
-:root[data-theme='light'] {
-  --sl-color-accent: var(--color-accent-600);
+/* Colours: GitHub's Primer themes (github.com in dark and light), with Primer's green as the
+   accent. Dark: #3fb950 text on #0d1117 is 7.3:1; light: #1a7f37 on white is 5.1:1 (WCAG AA). */
+:root,
+::backdrop {
+  --sl-color-white: #f0f6fc;
+  --sl-color-gray-1: #d1d7e0;
+  --sl-color-gray-2: #9198a1;
+  --sl-color-gray-3: #8b949e;
+  --sl-color-gray-4: #656c76;
+  --sl-color-gray-5: #3d444d;
+  --sl-color-gray-6: #151b23;
+  --sl-color-black: #0d1117;
+  --sl-color-bg-nav: #010409;
+  --sl-color-bg-sidebar: #0d1117;
+  --sl-color-hairline: #3d444d;
+  --sl-color-hairline-light: #2a313c;
+  --sl-color-accent-low: #0f2d1a;
+  --sl-color-accent: #3fb950;
+  --sl-color-accent-high: #56d364;
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-white: #1f2328;
+  --sl-color-gray-1: #25292e;
+  --sl-color-gray-2: #59636e;
+  --sl-color-gray-3: #6e7781;
+  --sl-color-gray-4: #818b98;
+  --sl-color-gray-5: #d1d9e0;
+  --sl-color-gray-6: #f6f8fa;
+  --sl-color-gray-7: #ffffff;
+  --sl-color-black: #ffffff;
+  --sl-color-bg-nav: #f6f8fa;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-hairline: #d1d9e0;
+  --sl-color-hairline-light: #e1e6eb;
+  --sl-color-accent-low: #dafbe1;
+  --sl-color-accent: #1a7f37;
+  --sl-color-accent-high: #116329;
 }
 
 /* Header: thin bottom border, translucent background (Tailwind docs style). */
@@ -179,4 +214,128 @@ pre,
 
 .content-panel:has(.mg-landing) {
   border-top: 0;
+}
+
+/* Readability: room between blocks, calm line length, clear section breaks. */
+.sl-markdown-content {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.sl-markdown-content :is(p, ul, ol, table, .expressive-code, starlight-tabs, .starlight-aside) {
+  margin-block: 1.5rem;
+}
+
+.sl-markdown-content :is(h2, .sl-heading-wrapper.level-h2) {
+  margin-top: 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  letter-spacing: -0.01em;
+}
+
+.sl-markdown-content > :first-child:is(h2, .sl-heading-wrapper.level-h2) {
+  margin-top: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sl-markdown-content :is(h3, .sl-heading-wrapper.level-h3) {
+  margin-top: 2.75rem;
+}
+
+.sl-markdown-content :is(h2, h3) + p {
+  margin-top: 1rem;
+}
+
+.sl-markdown-content li + li {
+  margin-top: 0.5rem;
+}
+
+/* Tables: readable cells, a header that stands out, zebra rows, scroll instead of overflow. */
+.sl-markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.75rem;
+  font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content :is(th, td) {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  vertical-align: top;
+}
+
+.sl-markdown-content thead th {
+  background: var(--sl-color-gray-6);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sl-markdown-content tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--sl-color-gray-6) 60%, transparent);
+}
+
+.sl-markdown-content tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+/* Inline code: a quiet box, GitHub style. */
+.sl-markdown-content :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 0.375rem;
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-hairline-light);
+  font-size: 0.875em;
+}
+
+/* Links: always underlined in text, so they do not rely on colour alone. */
+.sl-markdown-content a:not(.not-content a, .card a, .sl-link-card a) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Keyboard focus: a visible ring on everything that takes focus. */
+:is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--sl-color-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* Asides and link cards: breathing room. */
+.sl-markdown-content .starlight-aside {
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.sl-markdown-content .sl-link-card {
+  margin-block: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visually hidden text that screen readers still read. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

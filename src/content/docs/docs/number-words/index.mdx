@@ -7,6 +7,12 @@ kicker: Modules
 import { Aside, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../components/ApiTable.astro';
 import TryItBox from '../../../../components/TryItBox.astro';
+import NumberParts from '../../../../components/docs/NumberParts.astro';
+import Results from '../../../../components/docs/Results.astro';
+
+## At a glance
+
+<Results fn="spell" calls={[[21], [2026], [1000000]]} />
 
 ## Try it
 
@@ -19,6 +25,10 @@ import TryItBox from '../../../../components/TryItBox.astro';
 ## Basic usage
 
 Malagasy reads numbers from the smallest part up. The smaller part joins 10 with `ambin'ny`, 20–90 and exactly 100 with `amby`, and 200–900 and every larger group with `sy`.
+
+<NumberParts value={2026} parts={[6, 20, 2000]} />
+
+<NumberParts value={348} parts={[8, 40, 300]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -147,6 +157,8 @@ Malagasy also has a name for every power of ten. It is not used in everyday writ
 | 10⁸ | `tsitamboisa` | 10¹³ | `tsihitanoanoa` | 10¹⁸ | `tsipesimpeseninafaharoa`\* |
 
 \* Derived from the source's rule: `<name>faharoa` ("the second") is that name × 10⁷.
+
+<Results fn="spell" layout="table" labels={['standard', 'traditional']} calls={[[30000000], [30000000, { system: 'traditional' }]]} />
 
 <TryItBox module="words" input="30000000" option="traditional" examples={['30000000', '45000000']} />
 
