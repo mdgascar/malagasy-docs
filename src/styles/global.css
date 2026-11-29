@@ -339,3 +339,9 @@ pre,
   white-space: nowrap;
   border: 0;
 }
+
+/* Site title: the org name in plain text colour, white in dark and black in light, as on GitHub. */
+.site-title {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
