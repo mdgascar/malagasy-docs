@@ -42,3 +42,18 @@
   /* Red of the MG logo and the flag, for errors in examples and the playground. */
   --color-error: #e22b27;
 }
+
+/* Tell the browser which theme is on, so native controls (dropdown lists, scrollbars, date
+   pickers) are drawn dark or light to match the page. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+select option {
+  background-color: Canvas;
+  color: CanvasText;
+}

@@ -43,7 +43,7 @@ const VARIANTS: Record<TryVariant, TryModule> = {
 };
 
 const fieldClass =
-  'rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm dark:border-gray-700';
+  'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100';
 
 export default function TryIt({
   module,
