@@ -27,7 +27,7 @@ Type an amount the way people write it. The result shows it formatted and in wor
 
 Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousands are grouped with a no-break space (or a dot), and decimals follow a comma. A comma is never a thousand separator.
 
-<Results fn="formatAriary" layout="table" labels={['default', 'dot grouping', 'symbol after', 'ISO code', 'English style']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }]]} />
+<Results fn="formatAriary" layout="table" labels={['default', 'dot grouping', 'symbol after', 'ISO code', 'English style', 'no grouping']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -70,6 +70,7 @@ How amounts are written and read, in one place:
 | Thousands | A no-break space by default (`Ar 1 500`), or a dot (`Ar 1.500`) | A space, a no-break space, a narrow no-break space or a dot, the same one throughout; groups of three |
 | Decimals | A comma by default (`Ar 1 500,50`) | A comma by default: `1,500` is 1.5 Ar |
 | Currency | `Ar` before the amount by default, or after it, or the code `MGA` | `Ar`, `MGA` or `Ariary`, before or after, or none |
+| No grouping | Opt-in: `{ grouping: 'none' }` writes `Ar 1500,50` | The same option reads only plain numbers: `1500,50` |
 | English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `Ar 1,500.50` | The same options read `1,500.50` |
 | Rejected | | Signs, leading zeros, other currencies, mixed separators, groups of the wrong size |
 
@@ -87,9 +88,23 @@ By default, with no options:
 
 <Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
 
-To read other conventions, choose the separators: `grouping` (`'space'`, `'dot'` or `'comma'`) and `decimal` (`'comma'` or `'dot'`). Given a `grouping`, only that character groups thousands.
+To read other conventions, choose the separators: `grouping` (`'space'`, `'dot'`, `'comma'` or `'none'`) and `decimal` (`'comma'` or `'dot'`). Given a `grouping`, only that character groups thousands.
 
-<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }]]} />
+<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }], ['1500,5', { grouping: 'none' }], ['1 500', { grouping: 'none' }], ['1.5', { grouping: 'none', decimal: 'dot' }]]} />
+
+With `grouping: 'none'`, only digits and one decimal mark are accepted: the strictest reading, for fields where people type a plain number.
+
+#### All the options
+
+| Option | Values | Formatting (`formatAriary`) | Reading (`parseAriary`) |
+| --- | --- | --- | --- |
+| `grouping` | `'space'` (default), `'dot'`, `'comma'`, `'none'` | The thousands separator written | The only thousands separator accepted; without it, spaces and dots |
+| `decimal` | `'comma'` (default), `'dot'` | The decimal mark written | The decimal mark accepted |
+| `symbolPosition` | `'before'` (default), `'after'` | `Ar 1 500` or `1 500 Ar` | Not an option: both positions are read |
+| `currencyDisplay` | `'symbol'` (default), `'code'` | `Ar` or `MGA` | Not an option: `Ar`, `MGA` and `Ariary` are read |
+| `as` | `'number'` (default), `'text'` | | A number, or the exact digits as text |
+
+`grouping` and `decimal` must be different characters, otherwise the call throws `INVALID_TYPE`. An unknown option is `INVALID_TYPE` too.
 
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 

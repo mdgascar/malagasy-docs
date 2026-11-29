@@ -27,7 +27,7 @@ Saisissez un montant comme on l’écrit. Le résultat le montre formaté et en 
 
 Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les règles. Les milliers sont groupés par une espace insécable (ou un point), et les décimales suivent une virgule. La virgule n’est jamais un séparateur de milliers.
 
-<Results fn="formatAriary" layout="table" labels={['par défaut', 'groupes avec un point', 'symbole après', 'code ISO', 'style anglais']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }]]} />
+<Results fn="formatAriary" layout="table" labels={['par défaut', 'groupes avec un point', 'symbole après', 'code ISO', 'style anglais', 'sans séparateur']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -70,6 +70,7 @@ Comment les montants s'écrivent et se lisent, en un seul endroit :
 | Milliers | Une espace insécable par défaut (`Ar 1 500`), ou un point (`Ar 1.500`) | Une espace, une espace insécable, une espace fine insécable ou un point, le même partout ; groupes de trois |
 | Décimales | Une virgule par défaut (`Ar 1 500,50`) | Une virgule par défaut : `1,500` vaut 1,5 Ar |
 | Devise | `Ar` avant le montant par défaut, ou après, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après, ou aucune |
+| Sans séparateur | En option : `{ grouping: 'none' }` écrit `Ar 1500,50` | La même option ne lit que les nombres simples : `1500,50` |
 | Style anglais | En option : `{ grouping: 'comma', decimal: 'dot' }` écrit `Ar 1,500.50` | Les mêmes options lisent `1,500.50` |
 | Refusé | | Signes, zéros en tête, autres devises, séparateurs mélangés, groupes de mauvaise taille |
 
@@ -87,9 +88,23 @@ Par défaut, sans option :
 
 <Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
 
-Pour lire d'autres conventions, choisissez les séparateurs : `grouping` (`'space'`, `'dot'` ou `'comma'`) et `decimal` (`'comma'` ou `'dot'`). Avec un `grouping`, seul ce caractère sépare les milliers.
+Pour lire d'autres conventions, choisissez les séparateurs : `grouping` (`'space'`, `'dot'`, `'comma'` ou `'none'`) et `decimal` (`'comma'` ou `'dot'`). Avec un `grouping`, seul ce caractère sépare les milliers.
 
-<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }]]} />
+<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }], ['1500,5', { grouping: 'none' }], ['1 500', { grouping: 'none' }], ['1.5', { grouping: 'none', decimal: 'dot' }]]} />
+
+Avec `grouping: 'none'`, seuls les chiffres et un séparateur décimal sont acceptés : la lecture la plus stricte, pour les champs où l'on tape un nombre simple.
+
+#### Toutes les options
+
+| Option | Valeurs | Formatage (`formatAriary`) | Lecture (`parseAriary`) |
+| --- | --- | --- | --- |
+| `grouping` | `'space'` (par défaut), `'dot'`, `'comma'`, `'none'` | Le séparateur de milliers écrit | Le seul séparateur de milliers accepté ; sans lui, espaces et points |
+| `decimal` | `'comma'` (par défaut), `'dot'` | Le séparateur décimal écrit | Le séparateur décimal accepté |
+| `symbolPosition` | `'before'` (par défaut), `'after'` | `Ar 1 500` ou `1 500 Ar` | Pas une option : les deux positions sont lues |
+| `currencyDisplay` | `'symbol'` (par défaut), `'code'` | `Ar` ou `MGA` | Pas une option : `Ar`, `MGA` et `Ariary` sont lus |
+| `as` | `'number'` (par défaut), `'text'` | | Un nombre, ou les chiffres exacts en texte |
+
+`grouping` et `decimal` doivent être deux caractères différents, sinon l'appel lève `INVALID_TYPE`. Une option inconnue donne aussi `INVALID_TYPE`.
 
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 
