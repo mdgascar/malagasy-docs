@@ -45,10 +45,6 @@ export const fields: Record<FieldId, string> = {
 };
 export const operatorName: string = OPERATOR_NAMES[phone.operator];
 
-/** The values a visitor can edit in the landing code, as they appear in it. */
-export const editableValues = { amount: String(AMOUNT), phone: PHONE, date: DATE } as const;
-export type EditableId = keyof typeof editableValues;
-
 const KEYWORDS = new Set([
   'import',
   'from',
@@ -66,7 +62,8 @@ const KEYWORDS = new Set([
 /** Strings, numbers (with _ separators), PHP variables, words, then any other single character. */
 const TOKEN = /('[^']*')|(\b\d[\d_]*\b)|(\$\w+)|([A-Za-z_@]\w*)|(\s+)|(.)/g;
 
-function tokenize(source: string): Token[] {
+/** Splits code into tokens for highlighting (shared by the build and the live editor). */
+export function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
   for (const match of source.matchAll(TOKEN)) {
     const [text, str, num, variable, word, space] = match;

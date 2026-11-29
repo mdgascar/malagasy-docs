@@ -6,16 +6,7 @@
  * script only replays it as typing. Every result shown is computed at build time (demo.ts).
  */
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
-import {
-  editableValues,
-  fields,
-  installs,
-  landingSamples,
-  modules,
-  operatorName,
-  type EditableId,
-  type FieldId,
-} from './demo.ts';
+import { fields, installs, landingSamples, modules, operatorName, type FieldId } from './demo.ts';
 
 interface Props {
   locale: Locale;
@@ -27,19 +18,7 @@ const samples = landingSamples;
 const DEFAULT_SAMPLE = samples[0];
 const INVOICE_TOWN = 'Antananarivo';
 const INVOICE_NUMBER = 'Nº 2026-0042';
-const editableTokens: Record<string, EditableId> = {
-  [editableValues.amount]: 'amount',
-  [`'${editableValues.phone}'`]: 'phone',
-  [`'${editableValues.date}'`]: 'date',
-};
-const editLabels: Record<EditableId, UiKey> = {
-  amount: 'home.field.amount',
-  phone: 'home.field.phone',
-  date: 'home.field.date',
-};
-/** The editable value a code token stands for, if any. */
-const editableOf = (text: string): EditableId | undefined => editableTokens[text];
-const unquote = (text: string) => text.replace(/^'|'$/g, '');
+const LANGUAGE_OF: Record<string, string> = { ts: 'js', php: 'php' };
 const initial = (id: FieldId) => fields[id];
 const moduleLabel = {
   words: s('play.module.words'),
@@ -121,38 +100,32 @@ const moduleSlug = {
         </div>
         <span class="mg-edit-hint">{s('home.edit.hint')}</span>
       </div>
-      {samples.map((sample) => <pre
-        class="mg-code"
-        data-code={sample.id}
-        hidden={sample.id !== DEFAULT_SAMPLE.id}
-      ><code>{
-          sample.lines.map((line) => (
-            <span class="mg-line">
-              {line.tokens.map((token) => {
-                const id = editableOf(token.text);
-                if (id === undefined) return <span class={`tk-${token.kind}`}>{token.text}</span>;
-                const value = token.kind === 'string' ? unquote(token.text) : token.text;
-                const input = (
-                  <input
-                    class={`mg-edit tk-${token.kind}`}
-                    data-edit={id}
-                    value={value}
-                    size={value.length}
-                    spellcheck="false"
-                    autocomplete="off"
-                    aria-label={s(editLabels[id])}
-                  />
-                );
-                return token.kind === 'string' ? (
-                  <span class="tk-string">'{input}'</span>
-                ) : (
-                  input
-                );
-              })}
-              {line.tokens.length === 0 && ' '}
-            </span>
-          ))
-        }</code></pre>)}
+      {samples.map((sample) => (
+        <div
+          class="mg-codebox"
+          data-code={sample.id}
+          data-language={LANGUAGE_OF[sample.id]}
+          hidden={sample.id !== DEFAULT_SAMPLE.id}
+        >
+          <pre class="mg-code" aria-hidden="true"><code data-highlight>{
+            sample.lines.map((line) => (
+              <span class="mg-line">
+                {line.tokens.map((token) => <span class={`tk-${token.kind}`}>{token.text}</span>)}
+                {line.tokens.length === 0 && ' '}
+              </span>
+            ))
+          }</code></pre>
+          <textarea
+            class="mg-code mg-code-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            aria-label={`${s('home.edit.code')}: ${sample.file}`}
+            data-source
+          >{sample.source}</textarea>
+        </div>
+      ))}
+      <p class="mg-run-status" data-status aria-live="polite"></p>
     </div>
 
     <article class="mg-invoice" aria-live="polite" aria-label={s('home.invoice.title')}>
@@ -262,80 +235,131 @@ const moduleSlug = {
 </div>
 
 <script>
-  import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
-  import { formatDate } from '../../../ports/js/packages/date-time/src/index.ts';
+  import { tokenize } from './demo.ts';
   import {
     OPERATOR_NAMES,
-    formatPhone,
-    parsePhone,
+    safeParsePhone,
   } from '../../../ports/js/packages/phone-number/src/index.ts';
+  import { runnerFor } from '../../playground/runners/index.ts';
+  import type { LanguageId } from '../../playground/types.ts';
 
-  type Output = 'amount' | 'words' | 'phone' | 'operator' | 'date';
+  type Field = 'amount' | 'words' | 'phone' | 'date';
+  const FIELDS: readonly Field[] = ['amount', 'words', 'phone', 'date'];
+  const RUN_DELAY_MS = 350;
   const COPIED_MS = 1500;
-  const INVALID = 'is-invalid';
-  const MIN_INPUT_SIZE = 1;
+  const STALE = 'is-stale';
+  const RUNNING = '…';
+  const NO_RECEIPT = 'receipt is not defined';
+  const PRINT_RECEIPT: Record<LanguageId, string> = {
+    js: '\nconsole.log(JSON.stringify(receipt));',
+    php: '\necho json_encode($receipt);',
+  };
 
-  /** The text of each invoice field, or the library's error for the value typed. */
-  function compute(values: Record<string, string>): Record<Output, string | Error> {
-    const attempt = (run: () => string): string | Error => {
-      try {
-        return run();
-      } catch (error) {
-        return error instanceof Error ? error : new Error(String(error));
-      }
-    };
-    const amount = values['amount'] ?? '';
-    const phone = values['phone'] ?? '';
-    return {
-      amount: attempt(() => formatAriary(amount)),
-      words: attempt(() => spellAriary(amount)),
-      phone: attempt(() => formatPhone(phone, 'international')),
-      operator: attempt(() => OPERATOR_NAMES[parsePhone(phone).operator]),
-      date: attempt(() => formatDate(values['date'] ?? '', 'full')),
-    };
+  /** Code with its tokens as coloured spans, the same highlighting the build renders. */
+  function highlight(target: HTMLElement, source: string): void {
+    target.replaceChildren(
+      ...source.split('\n').map((text) => {
+        const row = document.createElement('span');
+        row.className = 'mg-line';
+        for (const token of tokenize(text)) {
+          const span = document.createElement('span');
+          span.className = `tk-${token.kind}`;
+          span.textContent = token.text;
+          row.append(span);
+        }
+        if (row.childNodes.length === 0) row.append(' ');
+        return row;
+      }),
+    );
   }
 
-  function errorText(error: Error): string {
-    const code = (error as Error & { code?: string }).code;
-    return code === undefined ? error.message : `${code}: ${error.message}`;
+  /** The receipt the code printed as JSON, or a message saying why there is none. */
+  function readReceipt(printed: string): Record<string, unknown> | string {
+    try {
+      const receipt: unknown = JSON.parse(printed);
+      return typeof receipt === 'object' && receipt !== null
+        ? (receipt as Record<string, unknown>)
+        : printed;
+    } catch {
+      return printed === '' ? NO_RECEIPT : printed;
+    }
+  }
+
+  /** Runs the visitor's code with the playground runner and returns its receipt. */
+  async function runReceipt(
+    language: LanguageId,
+    source: string,
+  ): Promise<Record<string, unknown> | string> {
+    const runner = runnerFor(language);
+    await runner.load();
+    const result = await runner.run(source + PRINT_RECEIPT[language]);
+    if (result.error) {
+      return result.error.code === undefined
+        ? result.error.message
+        : `${result.error.code}: ${result.error.message}`;
+    }
+    return readReceipt(result.logs.at(-1)?.text ?? '');
   }
 
   function setUpDemo(demo: HTMLElement): void {
-    const inputs = [...demo.querySelectorAll<HTMLInputElement>('[data-edit]')];
-    const outputs = [...demo.querySelectorAll<HTMLElement>('[data-out]')];
+    const boxes = [...demo.querySelectorAll<HTMLElement>('[data-code]')];
     const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const codes = [...demo.querySelectorAll<HTMLElement>('[data-code]')];
+    const invoice = demo.querySelector<HTMLElement>('.mg-invoice');
+    const status = demo.querySelector<HTMLElement>('[data-status]');
+    const out = (name: string) => demo.querySelector<HTMLElement>(`[data-out="${name}"]`);
+    let timer = 0;
+    let latest = 0;
 
-    const refresh = () => {
-      const values = Object.fromEntries(inputs.map((input) => [input.dataset.edit, input.value]));
-      const results = compute(values);
-      for (const output of outputs) {
-        const result = results[output.dataset.out as Output];
-        const failed = result instanceof Error;
-        output.textContent = failed ? errorText(result) : result;
-        output.classList.toggle(INVALID, failed);
+    const show = (receipt: Record<string, unknown>) => {
+      for (const field of FIELDS) {
+        const element = out(field);
+        if (element) element.textContent = String(receipt[field] ?? '');
       }
-      for (const input of inputs) {
-        const owner =
-          input.dataset.edit === 'amount' ? results.amount : results[input.dataset.edit as Output];
-        input.setAttribute('aria-invalid', String(owner instanceof Error));
+      const phone = safeParsePhone(String(receipt['phone'] ?? ''));
+      const operator = out('operator');
+      if (operator) {
+        operator.hidden = !phone.success;
+        if (phone.success) operator.textContent = OPERATOR_NAMES[phone.data.operator];
       }
     };
 
-    for (const input of inputs) {
+    const settle = (receipt: Record<string, unknown> | string) => {
+      const failed = typeof receipt === 'string';
+      invoice?.classList.toggle(STALE, failed);
+      if (status) status.textContent = failed ? receipt : '';
+      if (!failed) show(receipt);
+    };
+
+    const schedule = (box: HTMLElement, source: string) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const id = ++latest;
+        if (status) status.textContent = RUNNING;
+        void runReceipt((box.dataset.language ?? 'js') as LanguageId, source).then((receipt) => {
+          if (id === latest) settle(receipt);
+        });
+      }, RUN_DELAY_MS);
+    };
+
+    for (const box of boxes) {
+      const input = box.querySelector<HTMLTextAreaElement>('[data-source]');
+      const code = box.querySelector<HTMLElement>('[data-highlight]');
+      const pre = box.querySelector<HTMLElement>('pre');
+      if (!input || !code || !pre) continue;
       input.addEventListener('input', () => {
-        for (const twin of inputs.filter((other) => other.dataset.edit === input.dataset.edit)) {
-          if (twin !== input) twin.value = input.value;
-          twin.size = Math.max(MIN_INPUT_SIZE, twin.value.length);
-        }
-        refresh();
+        highlight(code, input.value);
+        schedule(box, input.value);
+      });
+      input.addEventListener('scroll', () => {
+        pre.scrollTop = input.scrollTop;
+        pre.scrollLeft = input.scrollLeft;
       });
     }
 
     for (const tab of tabs) {
       tab.addEventListener('click', () => {
         for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
-        for (const code of codes) code.hidden = code.dataset.code !== tab.dataset.sample;
+        for (const box of boxes) box.hidden = box.dataset.code !== tab.dataset.sample;
       });
     }
   }
@@ -736,31 +760,52 @@ const moduleSlug = {
     }
   }
 
-  /* Editable values in the code: they look like code, with a dashed line that says "edit me". */
-  .mg-edit {
-    min-width: 1ch;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px dashed currentColor;
-    background: color-mix(in srgb, currentColor 10%, transparent);
-    font: inherit;
-    color: inherit;
-    border-radius: 2px;
-  }
-
-  .mg-edit:focus-visible {
-    outline: 2px solid var(--sl-color-accent);
-    outline-offset: 1px;
-  }
-
-  .mg-edit[aria-invalid='true'] {
-    color: var(--color-error);
-  }
-
   .mg-edit-hint {
     margin-inline-start: auto;
     font-size: var(--sl-text-xs);
     color: var(--sl-color-gray-3);
+  }
+
+  /* Live editor: a transparent textarea over the highlighted code, same font and box. */
+  .mg-codebox {
+    position: relative;
+  }
+
+  .mg-codebox .mg-code {
+    margin: 0;
+  }
+
+  .mg-code-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    resize: none;
+    border: 0;
+    outline: none;
+    overflow: auto;
+    white-space: pre;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--sl-color-white);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .mg-code-input:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--sl-color-accent);
+  }
+
+  .mg-run-status {
+    margin: 0;
+    padding: 0 1.25rem 0.75rem;
+    min-height: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xs);
+    color: var(--color-error);
+  }
+
+  .mg-invoice.is-stale {
+    opacity: 0.55;
   }
 
   /* Invoice */
