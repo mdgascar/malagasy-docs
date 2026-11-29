@@ -217,16 +217,20 @@ pre,
 }
 
 /* Readability: room between blocks, calm line length, clear section breaks. */
-.sl-markdown-content {
+.sl-markdown-content:not(:where(.not-content, .not-content *)) {
   font-size: 1.0625rem;
   line-height: 1.75;
 }
 
-.sl-markdown-content :is(p, ul, ol, table, .expressive-code, starlight-tabs, .starlight-aside) {
+.sl-markdown-content
+  :is(p, ul, ol, table, .expressive-code, starlight-tabs, .starlight-aside):not(
+    :where(.not-content, .not-content *)
+  ) {
   margin-block: 1.5rem;
 }
 
-.sl-markdown-content :is(h2, .sl-heading-wrapper.level-h2) {
+.sl-markdown-content
+  :is(h2, .sl-heading-wrapper.level-h2):not(:where(.not-content, .not-content *)) {
   margin-top: 4rem;
   padding-top: 2.5rem;
   border-top: 1px solid var(--sl-color-hairline);
@@ -239,20 +243,21 @@ pre,
   border-top: 0;
 }
 
-.sl-markdown-content :is(h3, .sl-heading-wrapper.level-h3) {
+.sl-markdown-content
+  :is(h3, .sl-heading-wrapper.level-h3):not(:where(.not-content, .not-content *)) {
   margin-top: 2.75rem;
 }
 
-.sl-markdown-content :is(h2, h3) + p {
+.sl-markdown-content :is(h2, h3) + p:not(:where(.not-content, .not-content *)) {
   margin-top: 1rem;
 }
 
-.sl-markdown-content li + li {
+.sl-markdown-content li + li:not(:where(.not-content, .not-content *)) {
   margin-top: 0.5rem;
 }
 
 /* Tables: readable cells, a header that stands out, zebra rows, scroll instead of overflow. */
-.sl-markdown-content table {
+.sl-markdown-content table:not(:where(.not-content, .not-content *)) {
   display: block;
   max-width: 100%;
   overflow-x: auto;
@@ -263,29 +268,29 @@ pre,
   font-size: var(--sl-text-sm);
 }
 
-.sl-markdown-content :is(th, td) {
+.sl-markdown-content :is(th, td):not(:where(.not-content, .not-content *)) {
   padding: 0.75rem 1rem;
   border: 0;
   border-bottom: 1px solid var(--sl-color-hairline);
   vertical-align: top;
 }
 
-.sl-markdown-content thead th {
+.sl-markdown-content thead th:not(:where(.not-content, .not-content *)) {
   background: var(--sl-color-gray-6);
   font-weight: 600;
   white-space: nowrap;
 }
 
-.sl-markdown-content tbody tr:nth-child(even) {
+.sl-markdown-content tbody tr:nth-child(even):not(:where(.not-content, .not-content *)) {
   background: color-mix(in srgb, var(--sl-color-gray-6) 60%, transparent);
 }
 
-.sl-markdown-content tbody tr:last-child :is(th, td) {
+.sl-markdown-content tbody tr:last-child :is(th, td):not(:where(.not-content, .not-content *)) {
   border-bottom: 0;
 }
 
 /* Inline code: a quiet box, GitHub style. */
-.sl-markdown-content :not(pre) > code {
+.sl-markdown-content :not(pre) > code:not(:where(.not-content, .not-content *)) {
   padding: 0.15em 0.4em;
   border-radius: 0.375rem;
   background: var(--sl-color-gray-6);
@@ -294,7 +299,8 @@ pre,
 }
 
 /* Links: always underlined in text, so they do not rely on colour alone. */
-.sl-markdown-content a:not(.not-content a, .card a, .sl-link-card a) {
+.sl-markdown-content
+  a:not(.not-content a, .card a, .sl-link-card a):not(:where(.not-content, .not-content *)) {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
