@@ -62,8 +62,7 @@ const KEYWORDS = new Set([
 /** Strings, numbers (with _ separators), PHP variables, words, then any other single character. */
 const TOKEN = /('[^']*')|(\b\d[\d_]*\b)|(\$\w+)|([A-Za-z_@]\w*)|(\s+)|(.)/g;
 
-/** Splits code into tokens for highlighting (shared by the build and the live editor). */
-export function tokenize(source: string): Token[] {
+function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
   for (const match of source.matchAll(TOKEN)) {
     const [text, str, num, variable, word, space] = match;
