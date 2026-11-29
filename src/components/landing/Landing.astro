@@ -53,6 +53,12 @@ const phpStacks = ['PHP', 'Laravel', 'Symfony', 'WordPress', 'Slim', 'Laminas'];
 const sampleData = Object.fromEntries(samples.map((sample) => [sample.id, sample.lines]));
 const lineText = (line: Line) => line.tokens.map((token) => token.text).join('');
 const doc = (path: string) => localePath(locale, `/docs/${path}/`);
+const moduleSlug = {
+  words: 'number-words',
+  phone: 'phone-number',
+  ariary: 'ariary',
+  date: 'date-time',
+};
 ---
 
 <div class="not-content mg-landing">
@@ -204,7 +210,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     <h2 id="mg-modules-title">{s('home.modules')}</h2>
     <div class="mg-module-grid">
       {modules.map((module) => (
-        <a class="mg-module" href={doc(module.id)}>
+        <a class="mg-module" href={doc(moduleSlug[module.id])}>
           <span class="mg-module-name">{moduleLabel[module.id]}</span>
           <code class="mg-module-call">{module.call}</code>
           <span class="mg-module-result">{module.result}</span>
@@ -341,20 +347,22 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
   /* Hero */
   .mg-hero {
-    padding-block: 3rem 2.5rem;
+    padding-block: 3.5rem 2rem;
   }
 
   .mg-hero h1 {
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    line-height: 1.08;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     font-weight: 700;
     letter-spacing: -0.03em;
     color: var(--sl-color-white);
   }
 
   .mg-hero-lead {
-    max-width: 44rem;
-    margin-top: 1.25rem;
+    max-width: 38rem;
+    margin-top: 1rem;
     font-size: var(--sl-text-lg);
     line-height: 1.65;
     color: var(--sl-color-gray-2);
@@ -515,7 +523,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     max-width: 100%;
     margin: 0;
     padding: 1rem 1.25rem 1.25rem;
-    min-height: 19rem;
+    min-height: 15rem;
     overflow-x: auto;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
@@ -576,8 +584,10 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   .mg-preview {
     display: flex;
     flex-direction: column;
+    align-self: start;
+    gap: 0.5rem;
     border-radius: 1rem;
-    padding: 1rem;
+    padding: 0.75rem;
     background:
       radial-gradient(circle at 1px 1px, var(--sl-color-gray-5) 1px, transparent 0) 0 0 / 16px 16px,
       var(--sl-color-gray-7, var(--sl-color-gray-6));
@@ -593,9 +603,9 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-receipt {
-    margin: auto 0;
-    border-radius: 0.9rem;
-    padding: 1.5rem;
+    margin: 0;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
     background: var(--sl-color-bg);
     box-shadow:
       0 0 0 1px var(--sl-color-gray-5),
@@ -623,8 +633,8 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-amount {
-    margin-top: 0.75rem;
-    font-size: 2.25rem;
+    margin-top: 0.5rem;
+    font-size: 1.875rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
@@ -632,15 +642,15 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-receipt dl {
-    margin-top: 1rem;
+    margin-top: 0.5rem;
     border-top: 1px solid var(--sl-color-gray-5);
   }
 
   .mg-receipt dl > div {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: 0.75rem;
-    padding-block: 0.65rem;
+    padding-block: 0.45rem;
     border-bottom: 1px solid var(--sl-color-gray-6);
     font-size: var(--sl-text-sm);
   }
@@ -680,7 +690,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
   /* Sections */
   .mg-section {
-    margin-top: 3.5rem;
+    margin-top: 4rem;
   }
 
   .mg-section h2 {
@@ -707,9 +717,9 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   .mg-platform {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.6rem;
     border-radius: 1rem;
-    padding: 1.5rem;
+    padding: 1.25rem;
     box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
   }
 
@@ -792,8 +802,8 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   .mg-module {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem;
+    gap: 0.35rem;
+    padding: 1rem 1.125rem;
     border-right: 1px solid var(--sl-color-gray-5);
     border-bottom: 1px solid var(--sl-color-gray-5);
     text-decoration: none;
