@@ -24,7 +24,7 @@ interface Token {
   text: string;
 }
 /** One editor line. `field` marks a line that fills a preview row once it is typed. */
-export interface Line {
+interface Line {
   tokens: Token[];
   field?: FieldId;
 }
@@ -44,6 +44,10 @@ export const fields: Record<FieldId, string> = {
   date: formatDate(DATE, 'full'),
 };
 export const operatorName: string = OPERATOR_NAMES[phone.operator];
+
+/** The values a visitor can edit in the landing code, as they appear in it. */
+export const editableValues = { amount: String(AMOUNT), phone: PHONE, date: DATE } as const;
+export type EditableId = keyof typeof editableValues;
 
 const KEYWORDS = new Set([
   'import',
@@ -201,8 +205,8 @@ export default {
   sample(
     { id: 'php', label: 'PHP', file: 'receipt.php', lang: 'php' },
     `use Mdgascar\\MalagasyIntl\\Ariary\\Ariary;
-use Mdgascar\\MalagasyIntl\\Phone\\{PhoneNumber, PhoneNumberFormat};
-use Mdgascar\\MalagasyIntl\\Date\\{DateStyle, MalagasyDate};
+use Mdgascar\\MalagasyIntl\\PhoneNumber\\{PhoneNumber, PhoneNumberFormat};
+use Mdgascar\\MalagasyIntl\\DateTime\\{DateStyle, MalagasyDate};
 
 $receipt = [
     'amount' => Ariary::fromInt(${AMOUNT})->format(),
