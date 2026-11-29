@@ -11,6 +11,7 @@ Each entry is a spec version: the rules, data and test vectors every package imp
 ## 0.11.0 (2026-11-29)
 
 - **Breaking**: the error code `AMBIGUOUS` is gone. `parseWords` reads up to 15 digits before and after `faingo` and gives `OUT_OF_RANGE` above. `parseDate` without a style tries the styles in order: `5 Mey 12` is 5 May of year 12.
+- `date`: New `spellDateTime` writes the date, then the time in words: `2026-11-23T14:30` → `23 Novambra 2026 amin'ny roa sy sasany tolakandro`.
 
 ## 0.10.0 (2026-11-28)
 

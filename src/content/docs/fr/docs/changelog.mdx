@@ -11,6 +11,7 @@ Chaque entrée est une version de la spécification : les règles, les données 
 ## 0.11.0 (2026-11-29)
 
 - **Rupture** : le code d'erreur `AMBIGUOUS` disparaît. `parseWords` lit jusqu'à 15 chiffres avant et après `faingo` et donne `OUT_OF_RANGE` au-delà. `parseDate` sans style essaie les styles dans l'ordre : `5 Mey 12` est le 5 mai de l'an 12.
+- `date` : Nouveau `spellDateTime` écrit la date, puis l'heure en lettres : `2026-11-23T14:30` → `23 Novambra 2026 amin'ny roa sy sasany tolakandro`.
 
 ## 0.10.0 (2026-11-28)
 

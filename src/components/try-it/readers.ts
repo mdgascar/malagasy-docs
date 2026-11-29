@@ -2,7 +2,7 @@
  * Try it widgets for the newer calls of the words and date modules: ordinals, words read back
  * into numbers, and dates read back into calendar fields.
  */
-import { parseDate, spellTime } from '../../../ports/js/packages/date/src/index.ts';
+import { parseDate, spellDateTime, spellTime } from '../../../ports/js/packages/date/src/index.ts';
 import {
   parseWords,
   spellOrdinal,
@@ -83,6 +83,21 @@ export const spellTimeModule: TryModule = {
       js: call,
       php: `MalagasyTime::fromString(${quote(input)})->spell()`,
       snippet: snippet('spellTime', call),
+    };
+  },
+};
+
+export const spellDateTimeModule: TryModule = {
+  initialInput: '2026-11-23T14:30',
+  options: [],
+  inputType: 'text',
+  compute(input) {
+    const call = `spellDateTime(${quote(input)})`;
+    return {
+      ...attempt(() => spellDateTime(input)),
+      js: call,
+      php: `MalagasyDateTime::fromString(${quote(input)})->spell()`,
+      snippet: snippet('spellDateTime', call),
     };
   },
 };

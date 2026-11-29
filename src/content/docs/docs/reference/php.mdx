@@ -67,6 +67,8 @@ Enums: `Grouping` (`Space`, `Dot`, `Comma`), `DecimalSeparator` (`Comma`, `Dot`)
 | `Date\MalagasyDate::parse(string $text, ?DateStyle)`         | `MalagasyDate`                 | `INVALID_FORMAT`, `OUT_OF_RANGE`   |
 | `Date\MalagasyDate::safeParse(mixed $text, ?DateStyle)`      | `SafeParseResult<MalagasyDate>` | never                                          |
 | `Date\MalagasyDate::tryParse(mixed $text, ?DateStyle)`       | `?MalagasyDate`                | never                                           |
+| `Date\MalagasyDateTime::fromString(string $dateTime)`         | `MalagasyDateTime`             | `INVALID_FORMAT`, `OUT_OF_RANGE`                |
+| `$dateTime->spell(DateStyle $style)`                         | `string`                       | never                                           |
 | `$date->format(DateStyle $style)`                            | `string`                       | never                                           |
 | `Date\MalagasyDate::monthName(int $month, NameWidth)`        | `string`                       | `OUT_OF_RANGE`                                  |
 | `Date\MalagasyDate::weekdayName(int $isoWeekday, NameWidth)` | `string`                       | `OUT_OF_RANGE`                                  |

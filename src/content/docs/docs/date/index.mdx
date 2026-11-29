@@ -101,6 +101,32 @@ import TryItBox from '../../../../components/TryItBox.astro';
   </TabItem>
 </Tabs>
 
+## Date and time
+
+`spellDateTime` writes the date in a date style, then the time in words.
+
+<TryItBox module="date" variant="spellDateTime" examples={['2026-11-23T14:30', '2026-06-26T10:00', '2026-12-25T07:15']} />
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { spellDateTime } from '@mdgascar/date';
+
+    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MdgUtils\Date\DateStyle;
+    use Mdgascar\MdgUtils\Date\MalagasyDateTime;
+
+    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
+    ```
+  </TabItem>
+</Tabs>
+
 ## Month and weekday names
 
 Weekdays use ISO numbers: Monday is 1, Sunday is 7.
