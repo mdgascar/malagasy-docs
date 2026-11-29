@@ -1,6 +1,6 @@
 ---
-title: Get started with mdg-utils for PHP
-description: One Composer package, mdgascar/mdg-utils, with every module as value objects and enums. PHP 8.3+, zero dependencies, same results as the JavaScript packages.
+title: Get started with malagasy-intl for PHP
+description: One Composer package, mdgascar/malagasy-intl, with every module as value objects and enums. PHP 8.3+, zero dependencies, same results as the JavaScript packages.
 kicker: Installation
 ---
 
@@ -15,7 +15,7 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 | --- | --- |
 | PHP | 8.3, 8.4, 8.5 |
 | Dependencies | None |
-| Projects | Any Composer project: plain PHP, WordPress, Slim, Laminas… For Laravel and Symfony, add [mdg-utils-laravel](/mdg-utils-docs/docs/installation/using-laravel/) or [mdg-utils-bundle](/mdg-utils-docs/docs/installation/using-symfony/) for validation, templates and database types. |
+| Projects | Any Composer project: plain PHP, WordPress, Slim, Laminas… For Laravel and Symfony, add [malagasy-intl-laravel](/malagasy-intl-docs/docs/installation/using-laravel/) or [malagasy-intl-symfony](/malagasy-intl-docs/docs/installation/using-symfony/) for validation, templates and database types. |
 
 ## Installing with Composer
 
@@ -24,20 +24,20 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 1. ### Require the package
 
    ```sh title="Terminal"
-   composer require mdgascar/mdg-utils
+   composer require mdgascar/malagasy-intl
    ```
 
 2. ### Use a module
 
-   Each module is a class under `Mdgascar\MdgUtils`. Read a number written in any common way and format it.
+   Each module is a class under `Mdgascar\MalagasyIntl`. Read a number written in any common way and format it.
 
    ```php title="signup.php"
    <?php
 
    require __DIR__ . '/vendor/autoload.php';
 
-   use Mdgascar\MdgUtils\Phone\PhoneNumber;
-   use Mdgascar\MdgUtils\Phone\PhoneNumberFormat;
+   use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
+   use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumberFormat;
 
    $phone = PhoneNumber::parse('034 12 345 67');
    $phone->operator->displayName(); // 'Yas Madagascar'
@@ -46,11 +46,11 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 
 3. ### Handle bad input
 
-   `parse()` throws `MdgUtilsException`. `safeParse()` returns the error code without throwing, `tryParse()` returns `null`.
+   `parse()` throws `MalagasyIntlException`. `safeParse()` returns the error code without throwing, `tryParse()` returns `null`.
 
    ```php title="signup.php"
-   use Mdgascar\MdgUtils\ErrorCode;
-   use Mdgascar\MdgUtils\Phone\PhoneNumber;
+   use Mdgascar\MalagasyIntl\ErrorCode;
+   use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
 
    $result = PhoneNumber::safeParse('031 12 345 67');
    $result->success;           // false
@@ -61,14 +61,14 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 
 4. ### Catch errors from every module the same way
 
-   Every module throws `MdgUtilsException`; its `errorCode` is the same code JavaScript reports.
+   Every module throws `MalagasyIntlException`; its `errorCode` is the same code JavaScript reports.
 
    ```php title="signup.php"
-   use Mdgascar\MdgUtils\MdgUtilsException;
+   use Mdgascar\MalagasyIntl\MalagasyIntlException;
 
    try {
        PhoneNumber::parse($userInput);
-   } catch (MdgUtilsException $exception) {
+   } catch (MalagasyIntlException $exception) {
        echo $exception->errorCode->value; // 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | …
    }
    ```
@@ -76,5 +76,5 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 </Steps>
 
 <Aside type="tip" title="Are you stuck?">
-  Try every function live, in JavaScript and PHP, in the [playground](/mdg-utils-docs/play/).
+  Try every function live, in JavaScript and PHP, in the [playground](/malagasy-intl-docs/play/).
 </Aside>

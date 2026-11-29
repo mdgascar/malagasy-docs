@@ -1,12 +1,12 @@
 [submodule "spec"]
 	path = spec
-	url = https://github.com/mdgascar/mdg-utils-spec.git
+	url = https://github.com/mdgascar/malagasy-intl-spec.git
 	branch = dev
 [submodule "ports/js"]
 	path = ports/js
-	url = https://github.com/mdgascar/mdg-utils-js.git
+	url = https://github.com/mdgascar/malagasy-intl-js.git
 	branch = dev
 [submodule "ports/php"]
 	path = ports/php
-	url = https://github.com/mdgascar/mdg-utils-php.git
+	url = https://github.com/mdgascar/malagasy-intl-php.git
 	branch = dev

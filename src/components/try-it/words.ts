@@ -1,4 +1,4 @@
-import { spell, type NumberSystem } from '../../../ports/js/packages/words/src/index.ts';
+import { spell, type NumberSystem } from '../../../ports/js/packages/number-words/src/index.ts';
 import { attempt, quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 

@@ -36,7 +36,7 @@ test('header links to docs, playground and spec', async ({ page, isMobile }) => 
   await expect(page).toHaveURL(/\/docs\/spec\/$/);
 });
 
-for (const module of ['words', 'phone', 'ariary', 'date']) {
+for (const module of ['number-words', 'phone-number', 'ariary', 'date-time']) {
   test(`${module}: usage page, rules page and JS reference`, async ({ page }) => {
     await page.goto(`docs/${module}/`);
     await expect(page.locator('.mg-kicker')).toHaveText('Modules');
@@ -59,7 +59,7 @@ test('the language tab choice is shared across code blocks', async ({ page }) =>
 test('translated pages are written in their language', async ({ page }) => {
   await page.goto('fr/docs/installation/using-composer/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Bien démarrer avec mdg-utils pour PHP',
+    'Bien démarrer avec malagasy-intl pour PHP',
   );
   await expect(page.getByRole('link', { name: /Avec Composer/ })).toHaveAttribute(
     'aria-current',
@@ -68,7 +68,7 @@ test('translated pages are written in their language', async ({ page }) => {
 });
 
 test('untranslated pages fall back to English with a notice', async ({ page }) => {
-  await page.goto('fr/docs/phone/rules/');
+  await page.goto('fr/docs/phone-number/rules/');
   await expect(
     page.getByText('Ce contenu n’est pas encore disponible dans votre langue.'),
   ).toBeVisible();
@@ -94,8 +94,8 @@ test('the landing types real calls and fills the preview', async ({ page }) => {
 test('the landing shows where it runs, and the guides show every framework', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { name: 'Works in any project' })).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/mdg-utils-laravel')).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/mdg-utils-bundle')).toBeVisible();
+  await expect(page.getByText('composer require mdgascar/malagasy-intl-laravel')).toBeVisible();
+  await expect(page.getByText('composer require mdgascar/malagasy-intl-symfony')).toBeVisible();
   await page.goto('docs/guides/frameworks/');
   for (const name of ['React', 'Vue', 'Angular', 'Svelte', 'Laravel', 'Symfony']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();

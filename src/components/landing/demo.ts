@@ -9,14 +9,14 @@ import {
   parseAriary,
   spellAriary,
 } from '../../../ports/js/packages/ariary/src/index.ts';
-import { formatDate, monthName } from '../../../ports/js/packages/date/src/index.ts';
+import { formatDate, monthName } from '../../../ports/js/packages/date-time/src/index.ts';
 import {
   OPERATOR_NAMES,
   formatPhone,
   parsePhone,
   safeParsePhone,
-} from '../../../ports/js/packages/phone/src/index.ts';
-import { spell } from '../../../ports/js/packages/words/src/index.ts';
+} from '../../../ports/js/packages/phone-number/src/index.ts';
+import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
 
 type TokenKind = 'plain' | 'keyword' | 'string' | 'number' | 'fn' | 'type' | 'var' | 'punct';
 interface Token {
@@ -90,8 +90,8 @@ const lines = (source: string, marks: Partial<Record<number, FieldId>> = {}): Li
   source.split('\n').map((text, index) => line(text, marks[index]));
 
 const JS_IMPORTS = `import { formatAriary, spellAriary } from '@mdgascar/ariary';
-import { formatPhone } from '@mdgascar/phone';
-import { formatDate } from '@mdgascar/date';`;
+import { formatPhone } from '@mdgascar/phone-number';
+import { formatDate } from '@mdgascar/date-time';`;
 
 export interface Sample {
   id: string;
@@ -200,9 +200,9 @@ export default {
   ),
   sample(
     { id: 'php', label: 'PHP', file: 'receipt.php', lang: 'php' },
-    `use Mdgascar\\MdgUtils\\Ariary\\Ariary;
-use Mdgascar\\MdgUtils\\Phone\\{PhoneNumber, PhoneNumberFormat};
-use Mdgascar\\MdgUtils\\Date\\{DateStyle, MalagasyDate};
+    `use Mdgascar\\MalagasyIntl\\Ariary\\Ariary;
+use Mdgascar\\MalagasyIntl\\Phone\\{PhoneNumber, PhoneNumberFormat};
+use Mdgascar\\MalagasyIntl\\Date\\{DateStyle, MalagasyDate};
 
 $receipt = [
     'amount' => Ariary::fromInt(${AMOUNT})->format(),
@@ -215,8 +215,8 @@ $receipt = [
   sample(
     { id: 'laravel', label: 'Laravel', file: 'receipt.blade.php', lang: 'blade' },
     `{{-- Order casts: 'total' => AsAriary::class, 'phone' => AsPhoneNumber::class --}}
-@use('Mdgascar\\MdgUtils\\Phone\\PhoneNumberFormat')
-@use('Mdgascar\\MdgUtils\\Date\\DateStyle')
+@use('Mdgascar\\MalagasyIntl\\PhoneNumber\\PhoneNumberFormat')
+@use('Mdgascar\\MalagasyIntl\\DateTime\\DateStyle')
 
 <p>@ariary($order->total)</p>
 <p>{{ $order->total->spell() }}</p>
@@ -325,10 +325,14 @@ monthName(${String(JUNE)}, 'abbreviated');`,
 ];
 
 export const installs = {
-  js: ['npm i @mdgascar/utils', 'pnpm add @mdgascar/utils', 'bun add @mdgascar/utils'],
+  js: [
+    'npm i @mdgascar/malagasy-intl',
+    'pnpm add @mdgascar/malagasy-intl',
+    'bun add @mdgascar/malagasy-intl',
+  ],
   php: [
-    'composer require mdgascar/mdg-utils',
-    'composer require mdgascar/mdg-utils-laravel',
-    'composer require mdgascar/mdg-utils-bundle',
+    'composer require mdgascar/malagasy-intl',
+    'composer require mdgascar/malagasy-intl-laravel',
+    'composer require mdgascar/malagasy-intl-symfony',
   ],
 } as const;

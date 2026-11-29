@@ -6,7 +6,7 @@ import { localePath, t, toLocale } from '../i18n/ui.ts';
 
 interface Props {
   current:
-    'using-npm' | 'using-utils-bundle' | 'using-composer' | 'using-laravel' | 'using-symfony';
+    'using-npm' | 'using-malagasy-intl' | 'using-composer' | 'using-laravel' | 'using-symfony';
 }
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
@@ -28,7 +28,7 @@ const labels = {
 }[locale];
 const methods = [
   { slug: 'using-npm', label: labels.npm, language: 'JavaScript' },
-  { slug: 'using-utils-bundle', label: labels.utils, language: 'JavaScript' },
+  { slug: 'using-malagasy-intl', label: labels.utils, language: 'JavaScript' },
   { slug: 'using-composer', label: labels.composer, language: 'PHP' },
   { slug: 'using-laravel', label: labels.laravel, language: 'PHP' },
   { slug: 'using-symfony', label: labels.symfony, language: 'PHP' },

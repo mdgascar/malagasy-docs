@@ -130,7 +130,7 @@ test.describe('PHP', () => {
 
   test('reports the spec error code of an uncaught exception', async ({ page }) => {
     const code =
-      "<?php\n\nuse Mdgascar\\MdgUtils\\Ariary\\Ariary;\n\necho Ariary::parse('1.5')->amount;\n";
+      "<?php\n\nuse Mdgascar\\MalagasyIntl\\Ariary\\Ariary;\n\necho Ariary::parse('1.5')->amount;\n";
     await page.goto(playUrl('php', 'ariary', code));
     await page.getByRole('button', { name: 'Run' }).click();
     await expect(page.getByTestId('error')).toContainText('INVALID_FORMAT', { timeout: 90_000 });

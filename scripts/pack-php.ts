@@ -1,5 +1,5 @@
 /**
- * Packs the PHP port's sources (every .php file under ports/php/src) into public/php/mdg-utils.json, a map
+ * Packs the PHP port's sources (every .php file under ports/php/src) into public/php/malagasy-intl.json, a map
  * of relative path → source that the playground's PHP runner writes into php-wasm's filesystem.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -24,5 +24,7 @@ const files = Object.fromEntries(
     .map((path) => [relative(SOURCE, path), readFileSync(path, 'utf8')]),
 );
 mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(join(OUT_DIR, 'mdg-utils.json'), JSON.stringify(files));
-console.log(`Packed ${String(Object.keys(files).length)} PHP files into public/php/mdg-utils.json`);
+writeFileSync(join(OUT_DIR, 'malagasy-intl.json'), JSON.stringify(files));
+console.log(
+  `Packed ${String(Object.keys(files).length)} PHP files into public/php/malagasy-intl.json`,
+);

@@ -9,14 +9,14 @@ import { phpWasm } from './src/config/php-wasm.ts';
 import { sidebar } from './src/config/sidebar.ts';
 import { typeDocPlugin } from './src/config/typedoc.ts';
 
-/** Served from GitHub Pages under /mdg-utils-docs/. With a custom domain, drop `base`. */
+/** Served from GitHub Pages under /malagasy-intl-docs/. With a custom domain, drop `base`. */
 export default defineConfig({
   site: 'https://mdgascar.github.io',
-  base: '/mdg-utils-docs',
+  base: '/malagasy-intl-docs',
   trailingSlash: 'always',
   integrations: [
     starlight({
-      title: 'mdg-utils',
+      title: 'malagasy-intl',
       description:
         'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
       logo: {
@@ -34,7 +34,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/mdgascar/mdg-utils-docs',
+          href: 'https://github.com/mdgascar/malagasy-intl-docs',
         },
       ],
       customCss: [
@@ -48,11 +48,11 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       expressiveCode: { defaultProps: { wrap: true } },
-      editLink: { baseUrl: 'https://github.com/mdgascar/mdg-utils-docs/edit/dev/' },
+      editLink: { baseUrl: 'https://github.com/mdgascar/malagasy-intl-docs/edit/dev/' },
       plugins: [
         typeDocPlugin,
         starlightLinksValidator({
-          exclude: ['/mdg-utils-docs/play/', '/mdg-utils-docs/fr/play/'],
+          exclude: ['/malagasy-intl-docs/play/', '/malagasy-intl-docs/fr/play/'],
           errorOnFallbackPages: false,
         }),
       ],

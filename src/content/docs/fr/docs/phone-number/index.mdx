@@ -1,29 +1,29 @@
 ---
-title: Phone numbers
-description: Read, check and format Madagascar (+261) phone numbers, mobile and fixed, written in any common way, and know the operator of each one.
+title: Numéros de téléphone
+description: Lire, vérifier et formater les numéros mobiles malgaches (+261) écrits de toutes les façons courantes, et connaître leur opérateur.
 kicker: Modules
 ---
 
 import { LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
-import ApiTable from '../../../../components/ApiTable.astro';
-import TryItBox from '../../../../components/TryItBox.astro';
+import ApiTable from '../../../../../components/ApiTable.astro';
+import TryItBox from '../../../../../components/TryItBox.astro';
 
-## Try it
+## Essayer
 
 <TryItBox module="phone" />
 
-## Quick reference
+## Référence rapide
 
-<ApiTable module="phone" />
+<ApiTable module="phone-number" />
 
-## Basic usage
+## Utilisation de base
 
-Spaces, dashes, dots, parentheses, `+261`, `00261` and the leading `0` are all accepted.
+Espaces, tirets, points, parenthèses, `+261`, `00261` et le `0` initial sont tous acceptés.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { parsePhone } from '@mdgascar/phone';
+    import { parsePhone } from '@mdgascar/phone-number';
 
     parsePhone('034 12 345 67');
     // { e164: '+261341234567', nationalNumber: '341234567', operator: 'yas', type: 'mobile', area: null }
@@ -33,7 +33,7 @@ Spaces, dashes, dots, parentheses, `+261`, `00261` and the leading `0` are all a
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Phone\PhoneNumber;
+    use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
 
     $phone = PhoneNumber::parse('034 12 345 67');
     $phone->e164;           // '+261341234567'
@@ -45,9 +45,9 @@ Spaces, dashes, dots, parentheses, `+261`, `00261` and the leading `0` are all a
   </TabItem>
 </Tabs>
 
-## Fixed lines
+## Lignes fixes
 
-Fixed-line numbers are read too: `020` for the Yas (Telecom Malagasy) network and `022` for Gulfsat. A parsed number tells its `type`, and the town of a geographic number when the national plan lists it.
+Les numéros fixes sont lus aussi : `020` pour le réseau Yas (Telecom Malagasy) et `022` pour Gulfsat. Un numéro lu donne son `type`, et la ville d'un numéro géographique quand le plan national la cite.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -66,14 +66,14 @@ Fixed-line numbers are read too: `020` for the Yas (Telecom Malagasy) network an
   </TabItem>
 </Tabs>
 
-## Formatting
+## Formatage
 
-Three formats: `e164` for storage and APIs, `international` for people abroad, `national` for people in Madagascar.
+Trois formats : `e164` pour le stockage et les API, `international` pour l’étranger, `national` pour Madagascar.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { formatPhone } from '@mdgascar/phone';
+    import { formatPhone } from '@mdgascar/phone-number';
 
     formatPhone('034 12 345 67', 'e164'); // '+261341234567'
     formatPhone('034 12 345 67', 'international'); // '+261 34 12 345 67'
@@ -82,8 +82,8 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Phone\PhoneNumber;
-    use Mdgascar\MdgUtils\Phone\PhoneNumberFormat;
+    use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
+    use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumberFormat;
 
     $phone = PhoneNumber::parse('034 12 345 67');
     $phone->format(PhoneNumberFormat::E164);          // '+261341234567'
@@ -93,12 +93,12 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
-## Operator names
+## Noms des opérateurs
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { OPERATOR_NAMES, parsePhone } from '@mdgascar/phone';
+    import { OPERATOR_NAMES, parsePhone } from '@mdgascar/phone-number';
 
     OPERATOR_NAMES[parsePhone('034 12 345 67').operator]; // 'Yas Madagascar'
     OPERATOR_NAMES.orange; // 'Orange Madagascar'
@@ -112,14 +112,14 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
-## Checking user input
+## Vérifier une saisie
 
-`isValid` never throws. `safeParse` tells you why a number was rejected, `tryParse` gives you the number or nothing.
+`isValid` ne lève jamais d’erreur. `safeParse` indique pourquoi un numéro est refusé, `tryParse` renvoie le numéro ou rien.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { isValidPhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone';
+    import { isValidPhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
 
     isValidPhone('031 12 345 67'); // false
 
@@ -141,14 +141,14 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
-## Errors
+## Erreurs
 
-| Input                                              | Error code         |
+| Entrée                                              | Code d’erreur         |
 | -------------------------------------------------- | ------------------ |
-| Not a string                                       | `INVALID_TYPE`     |
-| Not a Malagasy phone number (wrong length, letters) | `INVALID_FORMAT` |
-| Prefix not assigned to an operator (`031`)  | `UNKNOWN_OPERATOR` |
+| Pas une chaîne                                       | `INVALID_TYPE`     |
+| Pas un numéro mobile malgache (longueur, lettres) | `INVALID_FORMAT` |
+| Préfixe non attribué à un opérateur (`031`)  | `UNKNOWN_OPERATOR` |
 
-## Rules and sources
+## Règles et sources
 
-<LinkCard title="Madagascar phone numbers: rules and sources" description="Accepted spellings, operator prefixes and the regulator sources." href="/mdg-utils-docs/docs/phone/rules/" />
+<LinkCard title="Numéros de téléphone : règles et sources" description="Écritures acceptées, préfixes des opérateurs et sources du régulateur." href="/malagasy-intl-docs/fr/docs/phone-number/rules/" />

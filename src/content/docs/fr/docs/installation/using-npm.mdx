@@ -1,6 +1,6 @@
 ---
-title: Bien démarrer avec mdg-utils
-description: mdg-utils fournit les nombres en lettres malgaches, les numéros de téléphone, les montants en ariary et les dates. N’installez que les modules utiles, chacun est un petit paquet sans dépendance, ESM + CommonJS + types.
+title: Bien démarrer avec malagasy-intl
+description: malagasy-intl fournit les nombres en lettres malgaches, les numéros de téléphone, les montants en ariary et les dates. N’installez que les modules utiles, chacun est un petit paquet sans dépendance, ESM + CommonJS + types.
 kicker: Installation
 ---
 
@@ -21,7 +21,7 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
 ## Installer un module avec npm
 
-Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar/ariary` et `@mdgascar/date`. Ils fonctionnent avec Node.js 22.18+, Deno, Bun et tous les navigateurs modernes.
+Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/ariary` et `@mdgascar/date-time`. Ils fonctionnent avec Node.js 22.18+, Deno, Bun et tous les navigateurs modernes.
 
 <Steps>
 
@@ -30,7 +30,7 @@ Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@m
    Ajoutez le module voulu. Cet exemple utilise les numéros de téléphone.
 
    ```sh title="Terminal"
-   npm install @mdgascar/phone
+   npm install @mdgascar/phone-number
    ```
 
 2. ### Importer une fonction
@@ -38,7 +38,7 @@ Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@m
    Chaque module exporte de simples fonctions. Lisez un numéro écrit de n’importe quelle façon courante et formatez-le.
 
    ```ts title="signup.ts"
-   import { formatPhone, parsePhone } from '@mdgascar/phone';
+   import { formatPhone, parsePhone } from '@mdgascar/phone-number';
 
    const phone = parsePhone('034 12 345 67');
    phone.operator; // 'yas'
@@ -48,10 +48,10 @@ Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@m
 
 3. ### Gérer les saisies invalides
 
-   Les fonctions `parse…` lèvent une `MdgError`. Utilisez `safeParse…` pour obtenir le code d’erreur sans exception, ou `tryParse…` pour obtenir `undefined`.
+   Les fonctions `parse…` lèvent une `MalagasyIntlError`. Utilisez `safeParse…` pour obtenir le code d’erreur sans exception, ou `tryParse…` pour obtenir `undefined`.
 
    ```ts title="signup.ts"
-   import { safeParsePhone, tryParsePhone } from '@mdgascar/phone';
+   import { safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
 
    const result = safeParsePhone('031 12 345 67');
    if (!result.success) result.error.code; // 'UNKNOWN_OPERATOR'
@@ -64,12 +64,12 @@ Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@m
    Les codes d’erreur sont les mêmes dans tous les langages : un formulaire affiche le même message, que la vérification ait eu lieu dans le navigateur ou sur un serveur PHP.
 
    ```ts title="signup.ts"
-   import { MdgError, parsePhone } from '@mdgascar/phone';
+   import { MalagasyIntlError, parsePhone } from '@mdgascar/phone-number';
 
    try {
      parsePhone(userInput);
    } catch (error) {
-     if (error instanceof MdgError) console.log(error.code); // 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | …
+     if (error instanceof MalagasyIntlError) console.log(error.code); // 'INVALID_FORMAT' | 'UNKNOWN_OPERATOR' | …
    }
    ```
 
@@ -80,9 +80,9 @@ Chaque module est un paquet distinct : `@mdgascar/words`, `@mdgascar/phone`, `@m
 Chaque option, format et code d’erreur est un type : l’éditeur les complète, et une faute de frappe ne compile pas.
 
 ```ts title="signup.ts"
-import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone';
-import { spell, type SpellOptions } from '@mdgascar/words';
-import type { ErrorCode } from '@mdgascar/phone';
+import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone-number';
+import { spell, type SpellOptions } from '@mdgascar/number-words';
+import type { ErrorCode } from '@mdgascar/phone-number';
 
 function phoneOrError(input: string): PhoneNumber | ErrorCode {
   const result = safeParsePhone(input);
@@ -96,5 +96,5 @@ spell(30_000_000, options); // 'telo safatsiroa'
 
 
 <Aside type="tip" title="Vous êtes bloqué ?">
-  Essayez chaque fonction en direct, en JavaScript et en PHP, dans le [bac à sable](/mdg-utils-docs/fr/play/).
+  Essayez chaque fonction en direct, en JavaScript et en PHP, dans le [bac à sable](/malagasy-intl-docs/fr/play/).
 </Aside>

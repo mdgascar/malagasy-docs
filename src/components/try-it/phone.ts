@@ -2,7 +2,7 @@ import {
   OPERATOR_NAMES,
   formatPhone,
   safeParsePhone,
-} from '../../../ports/js/packages/phone/src/index.ts';
+} from '../../../ports/js/packages/phone-number/src/index.ts';
 import { quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 
