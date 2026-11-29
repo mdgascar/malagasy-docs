@@ -258,9 +258,8 @@ pre,
 
 /* Tables: readable cells, a header that stands out, zebra rows, scroll instead of overflow. */
 .sl-markdown-content table:not(:where(.not-content, .not-content *)) {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
+  display: table;
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--sl-color-hairline);
@@ -287,6 +286,14 @@ pre,
 
 .sl-markdown-content tbody tr:last-child :is(th, td):not(:where(.not-content, .not-content *)) {
   border-bottom: 0;
+}
+
+/* Small screens: a wide table scrolls sideways instead of overflowing the page. */
+@media (max-width: 50rem) {
+  .sl-markdown-content table:not(:where(.not-content, .not-content *)) {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 /* Inline code: a quiet box, GitHub style. */

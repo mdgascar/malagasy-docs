@@ -36,9 +36,14 @@ const text = {
 const target = library[fn];
 if (typeof target !== 'function') throw new Error(`Results: ${String(fn)} is not a function`);
 
-/** An argument written as it would be in code. */
+/** An argument written as it would be in code: `'14:30'`, `1500`, `{ system: 'traditional' }`. */
 function showArgument(value: unknown): string {
-  return typeof value === 'string' ? `'${value}'` : JSON.stringify(value).replaceAll('"', "'");
+  if (typeof value === 'string') return `'${value}'`;
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+    const entries = Object.entries(value).map(([key, item]) => `${key}: ${showArgument(item)}`);
+    return `{ ${entries.join(', ')} }`;
+  }
+  return JSON.stringify(value);
 }
 
 /** A result written as it would be printed. */
