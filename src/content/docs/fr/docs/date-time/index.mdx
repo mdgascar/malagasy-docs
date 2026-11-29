@@ -75,7 +75,7 @@ import TryItBox from '../../../../../components/TryItBox.astro';
 
 ## Dire l'heure
 
-`spellTime` dit une heure en malgache : l'heure sur 12 heures, les minutes, puis le moment de la journée. `parseTime` la relit.
+`spellTime` dit une heure en malgache : l'heure sur 12 heures, puis `sy` et les minutes comptées avec `minitra`, puis le moment de la journée (`alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` la relit.
 
 <TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
 
@@ -84,19 +84,19 @@ import TryItBox from '../../../../../components/TryItBox.astro';
     ```ts
     import { parseTime, spellTime } from '@mdgascar/date-time';
 
-    spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
-    spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
-    spellTime('17:45'); // "amin'ny enina latsaka fahefany hariva"
-    parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+    spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
+    spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
+    spellTime('17:45'); // "amin'ny dimy sy dimy amby efapolo minitra tolakandro"
+    parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     use Mdgascar\MalagasyIntl\DateTime\MalagasyTime;
 
-    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy fahefany maraina"
-    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy sasany tolakandro"
-    MalagasyTime::parse("amin'ny roa sy sasany tolakandro")->hour; // 14
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy telopolo minitra tolakandro"
+    MalagasyTime::parse("amin'ny roa sy telopolo minitra tolakandro")->hour; // 14
     ```
   </TabItem>
 </Tabs>
@@ -112,8 +112,8 @@ import TryItBox from '../../../../../components/TryItBox.astro';
     ```ts
     import { spellDateTime } from '@mdgascar/date-time';
 
-    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
-    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -121,7 +121,7 @@ import TryItBox from '../../../../../components/TryItBox.astro';
     use Mdgascar\MalagasyIntl\DateTime\DateStyle;
     use Mdgascar\MalagasyIntl\DateTime\MalagasyDateTime;
 
-    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
+    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
     MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
     ```
   </TabItem>

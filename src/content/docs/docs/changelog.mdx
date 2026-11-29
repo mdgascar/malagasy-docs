@@ -8,6 +8,10 @@ Each entry is a spec version: the rules, data and test vectors every package imp
 
 **Breaking** marks an output that changes for an input that worked before.
 
+## 0.13.0 (2026-11-29)
+
+- `date-time`: **Breaking**: `spellTime` and `spellDateTime` count every minute with `minitra`: `14:30` → `amin'ny roa sy telopolo minitra tolakandro` (was `sy sasany`), `17:45` → `amin'ny dimy sy dimy amby efapolo minitra tolakandro` (was `enina latsaka fahefany hariva`). Parts of the day: `alina` 0–3 and 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19. `parseTime` reads only this spelling.
+
 ## 0.12.0 (2026-11-29)
 
 - **Breaking**: every package has a name that says what it does. No behaviour changes; functions, classes and methods keep their names.
