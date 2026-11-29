@@ -1,6 +1,6 @@
 ---
 title: Parsing and errors
-description: Every mdg-utils function rejects bad input with the same four error codes in every language. Parsers come in three forms, so you choose between exceptions, error codes and plain absence.
+description: Every malagasy-intl function rejects bad input with the same four error codes in every language. Parsers come in three forms, so you choose between exceptions, error codes and plain absence.
 kicker: Getting started
 ---
 
@@ -22,31 +22,31 @@ The codes are defined once in the spec, so a browser and a PHP server reject the
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
-    Every package throws `MdgError`. Check `error.code`.
+    Every package throws `MalagasyIntlError`. Check `error.code`.
 
     ```ts
-    import { MdgError, parseAriary } from '@mdgascar/ariary';
+    import { MalagasyIntlError, parseAriary } from '@mdgascar/ariary';
 
     try {
       parseAriary('1,500');
     } catch (error) {
-      if (error instanceof MdgError) error.code; // 'INVALID_FORMAT'
+      if (error instanceof MalagasyIntlError) error.code; // 'INVALID_FORMAT'
     }
     ```
 
-    `instanceof MdgError` works across packages and across duplicated copies of a package.
+    `instanceof MalagasyIntlError` works across packages and across duplicated copies of a package.
   </TabItem>
   <TabItem label="PHP">
-    Every class throws `MdgUtilsException` (an `InvalidArgumentException`). Check `errorCode`.
+    Every class throws `MalagasyIntlException` (an `InvalidArgumentException`). Check `errorCode`.
 
     ```php
-    use Mdgascar\MdgUtils\Ariary\Ariary;
-    use Mdgascar\MdgUtils\ErrorCode;
-    use Mdgascar\MdgUtils\MdgUtilsException;
+    use Mdgascar\MalagasyIntl\Ariary\Ariary;
+    use Mdgascar\MalagasyIntl\ErrorCode;
+    use Mdgascar\MalagasyIntl\MalagasyIntlException;
 
     try {
         Ariary::parse('1,500');
-    } catch (MdgUtilsException $exception) {
+    } catch (MalagasyIntlException $exception) {
         $exception->errorCode === ErrorCode::InvalidFormat; // true
     }
     ```
@@ -66,9 +66,9 @@ Functions that read text typed by users (phone numbers and Ariary amounts) come 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { parsePhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone';
+    import { parsePhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
 
-    parsePhone('031 12 345 67'); // throws MdgError UNKNOWN_OPERATOR
+    parsePhone('031 12 345 67'); // throws MalagasyIntlError UNKNOWN_OPERATOR
 
     const result = safeParsePhone('031 12 345 67');
     result.success; // false
@@ -79,9 +79,9 @@ Functions that read text typed by users (phone numbers and Ariary amounts) come 
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Phone\PhoneNumber;
+    use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
 
-    PhoneNumber::parse('031 12 345 67'); // throws MdgUtilsException UNKNOWN_OPERATOR
+    PhoneNumber::parse('031 12 345 67'); // throws MalagasyIntlException UNKNOWN_OPERATOR
 
     $result = PhoneNumber::safeParse('031 12 345 67');
     $result->success;           // false

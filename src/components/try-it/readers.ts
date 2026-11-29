@@ -2,12 +2,16 @@
  * Try it widgets for the newer calls of the words and date modules: ordinals, words read back
  * into numbers, and dates read back into calendar fields.
  */
-import { parseDate, spellDateTime, spellTime } from '../../../ports/js/packages/date/src/index.ts';
+import {
+  parseDate,
+  spellDateTime,
+  spellTime,
+} from '../../../ports/js/packages/date-time/src/index.ts';
 import {
   parseWords,
   spellOrdinal,
   type NumberSystem,
-} from '../../../ports/js/packages/words/src/index.ts';
+} from '../../../ports/js/packages/number-words/src/index.ts';
 import { attempt, quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 

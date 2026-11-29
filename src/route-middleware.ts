@@ -5,7 +5,7 @@ import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 type Entry = StarlightRouteData['sidebar'][number];
 
 const INSTALLATION = /\/docs\/installation\//;
-const JS_REFERENCE = /\/docs\/reference\/js\/(\w+)\/$/;
+const JS_REFERENCE = /\/docs\/reference\/js\/([\w-]+)\/$/;
 
 /** Keep "Installation" current on every installation method page (like tailwindcss.com/docs). */
 function markInstallation(entries: Entry[], path: string): void {

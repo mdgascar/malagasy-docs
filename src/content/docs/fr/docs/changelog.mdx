@@ -4,9 +4,24 @@ description: Ce qui a changé dans chaque version de la spécification, le compo
 kicker: Prise en main
 ---
 
-Chaque entrée est une version de la spécification : les règles, les données et les vecteurs de test que chaque paquet implémente. Les versions des paquets (npm, Packagist) la suivent et listent leurs propres changements dans leur `CHANGELOG.md`. Voir [Versions](/mdg-utils-docs/fr/docs/versioning/) pour le sens de chaque numéro.
+Chaque entrée est une version de la spécification : les règles, les données et les vecteurs de test que chaque paquet implémente. Les versions des paquets (npm, Packagist) la suivent et listent leurs propres changements dans leur `CHANGELOG.md`. Voir [Versions](/malagasy-intl-docs/fr/docs/versioning/) pour le sens de chaque numéro.
 
 **Rupture** signale un résultat qui change pour une entrée qui fonctionnait déjà.
+
+## 0.12.0 (2026-11-29)
+
+- **Rupture** : chaque paquet porte un nom qui dit ce qu'il fait. Aucun changement de comportement ; fonctions, classes et méthodes gardent leur nom.
+
+| Avant | Maintenant |
+| --- | --- |
+| npm `@mdgascar/utils` | `@mdgascar/malagasy-intl` |
+| npm `@mdgascar/words`, `@mdgascar/phone`, `@mdgascar/date` | `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/date-time` |
+| Composer `mdgascar/mdg-utils` | `mdgascar/malagasy-intl` |
+| Composer `mdgascar/mdg-utils-laravel` | `mdgascar/malagasy-intl-laravel` |
+| Composer `mdgascar/mdg-utils-bundle` | `mdgascar/malagasy-intl-symfony` |
+| PHP `Mdgascar\MdgUtils\Words`, `Phone`, `Date` | `Mdgascar\MalagasyIntl\NumberWords`, `PhoneNumber`, `DateTime` |
+| `MdgError`, `MdgUtilsException` | `MalagasyIntlError`, `MalagasyIntlException` |
+| modules `words`, `phone`, `date` | `number-words`, `phone-number`, `date-time` |
 
 ## 0.11.0 (2026-11-29)
 
@@ -29,7 +44,7 @@ Chaque entrée est une version de la spécification : les règles, les données 
 - `date` : Nouveaux `parseDate`, `safeParseDate`, `tryParseDate` : chaque style relu en `{ year, month, day }`.
 - Nouveaux codes d'erreur `PRECISION_LOSS` et `AMBIGUOUS`.
 
-Bogues connus corrigés en 0.9.0 : deux nombres avec les mêmes lettres (`words`), arrondi silencieux à la lecture ou à la conversion (`ariary`), montants formatés trop longs pour être relus (`ariary`), `036` et lignes fixes refusés (`phone`). Encore ouverts : quelques expressions à partir d'un million de milliards nomment deux nombres (la lecture répond `AMBIGUOUS`), et `5 Mey 12` se lit comme deux dates car `Mey` est à la fois le nom et l'abréviation de mai (`parseDate` répond `AMBIGUOUS` sauf si vous donnez le style). La liste complète est dans le [README de la spec](https://github.com/mdgascar/mdg-utils-spec#known-bugs).
+Bogues connus corrigés en 0.9.0 : deux nombres avec les mêmes lettres (`words`), arrondi silencieux à la lecture ou à la conversion (`ariary`), montants formatés trop longs pour être relus (`ariary`), `036` et lignes fixes refusés (`phone`). Encore ouverts : quelques expressions à partir d'un million de milliards nomment deux nombres (la lecture répond `AMBIGUOUS`), et `5 Mey 12` se lit comme deux dates car `Mey` est à la fois le nom et l'abréviation de mai (`parseDate` répond `AMBIGUOUS` sauf si vous donnez le style). La liste complète est dans le [README de la spec](https://github.com/mdgascar/malagasy-intl-spec#known-bugs).
 
 ## 0.8.0 (2026-11-27)
 

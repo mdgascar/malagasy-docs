@@ -1,6 +1,6 @@
 /**
  * JavaScript and TypeScript runner: strips types with sucrase, points @mdgascar/* imports
- * at the bundled port (public/js/mdg-utils.js), and runs the result in a module Web Worker.
+ * at the bundled port (public/js/malagasy-intl.js), and runs the result in a module Web Worker.
  * Each run gets a fresh worker, terminated when the run ends: timers, globals and console
  * overrides from one run can never leak into the next.
  */
@@ -12,10 +12,10 @@ import {
   type Runner,
 } from '../types.ts';
 
-const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z]+\2/g;
+const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z-]+\2/g;
 
 function bundleUrl(): string {
-  return new URL(`${import.meta.env.BASE_URL}js/mdg-utils.js`, location.href).href;
+  return new URL(`${import.meta.env.BASE_URL}js/malagasy-intl.js`, location.href).href;
 }
 
 /** TypeScript → JavaScript, with package imports pointing at the bundle. sucrase loads on first run. */

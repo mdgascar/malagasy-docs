@@ -1,10 +1,10 @@
 /** Helpers shared by the module definitions of the Try it widget. */
 
-/** A playground snippet that logs one call to @mdgascar/utils. */
+/** A playground snippet that logs one call to @mdgascar/malagasy-intl. */
 export const snippet = (names: string, call: string): string =>
-  `import { ${names} } from '@mdgascar/utils';\n\nconsole.log(${call});\n`;
+  `import { ${names} } from '@mdgascar/malagasy-intl';\n\nconsole.log(${call});\n`;
 
-/** Runs a call that may throw an MdgError; keeps the value or the spec error code. */
+/** Runs a call that may throw an MalagasyIntlError; keeps the value or the spec error code. */
 export function attempt(compute: () => string): { value?: string; error?: string } {
   try {
     return { value: compute() };

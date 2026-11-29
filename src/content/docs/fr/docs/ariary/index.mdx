@@ -37,10 +37,10 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Ariary\Ariary;
-    use Mdgascar\MdgUtils\Ariary\CurrencyDisplay;
-    use Mdgascar\MdgUtils\Ariary\Grouping;
-    use Mdgascar\MdgUtils\Ariary\SymbolPosition;
+    use Mdgascar\MalagasyIntl\Ariary\Ariary;
+    use Mdgascar\MalagasyIntl\Ariary\CurrencyDisplay;
+    use Mdgascar\MalagasyIntl\Ariary\Grouping;
+    use Mdgascar\MalagasyIntl\Ariary\SymbolPosition;
 
     Ariary::fromInt(1500)->format(); // 'Ar 1 500'
     Ariary::fromFloat(1500.5)->format(); // 'Ar 1 500,5'
@@ -112,17 +112,17 @@ Chaque option vaut par défaut l’usage malgache. Pour un texte écrit selon un
     formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5'
     parseAriary('1,500.50', { grouping: 'comma', decimal: 'dot' }); // 1500.5
     parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500
-    formatAriary(1500, { grouping: 'comma' }); // throws MdgError INVALID_TYPE: same as the decimal comma
+    formatAriary(1500, { grouping: 'comma' }); // throws MalagasyIntlError INVALID_TYPE: same as the decimal comma
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Ariary\DecimalSeparator;
+    use Mdgascar\MalagasyIntl\Ariary\DecimalSeparator;
 
     Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // 'Ar 1,500.5'
     Ariary::parse('1,500.50', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500.5
     Ariary::parse('1,500', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500
-    Ariary::fromInt(1500)->format(Grouping::Comma); // throws MdgUtilsException, ErrorCode::InvalidType
+    Ariary::fromInt(1500)->format(Grouping::Comma); // throws MalagasyIntlException, ErrorCode::InvalidType
     ```
   </TabItem>
 </Tabs>
@@ -208,4 +208,4 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
 
 ## Règles et sources
 
-<LinkCard title="Montants en ariary : règles et sources" description="Groupement, symboles, décimales, taux FMG, décisions consignées et points à revoir." href="/mdg-utils-docs/fr/docs/ariary/rules/" />
+<LinkCard title="Montants en ariary : règles et sources" description="Groupement, symboles, décimales, taux FMG, décisions consignées et points à revoir." href="/malagasy-intl-docs/fr/docs/ariary/rules/" />

@@ -1,6 +1,6 @@
 ---
-title: Bien démarrer avec mdg-utils pour Laravel
-description: mdgascar/mdg-utils-laravel ajoute des règles de validation, des casts Eloquent et des directives Blade au paquet PHP. Laravel 12 et 13, PHP 8.3+.
+title: Bien démarrer avec malagasy-intl pour Laravel
+description: mdgascar/malagasy-intl-laravel ajoute des règles de validation, des casts Eloquent et des directives Blade au paquet PHP. Laravel 12 et 13, PHP 8.3+.
 kicker: Installation
 ---
 
@@ -16,18 +16,18 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 1. ### Ajouter le paquet
 
    ```sh title="Terminal"
-   composer require mdgascar/mdg-utils-laravel
+   composer require mdgascar/malagasy-intl-laravel
    ```
 
    Laravel découvre le service provider tout seul. Le paquet installe aussi
-   `mdgascar/mdg-utils`, donc toutes les classes de [Avec Composer](/mdg-utils-docs/fr/docs/installation/using-composer/) fonctionnent aussi.
+   `mdgascar/malagasy-intl`, donc toutes les classes de [Avec Composer](/malagasy-intl-docs/fr/docs/installation/using-composer/) fonctionnent aussi.
 
 2. ### Valider les saisies
 
    Utilisez les règles en texte, ou les objets règle si vous préférez les classes.
 
    ```php title="app/Http/Controllers/OrderController.php"
-   use Mdgascar\MdgUtils\Laravel\Rules\AriaryAmount;
+   use Mdgascar\MalagasyIntl\Laravel\Rules\AriaryAmount;
 
    $request->validate([
        'phone' => ['required', 'mg_phone'],
@@ -42,8 +42,8 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 3. ### Typer les attributs du modèle
 
    ```php title="app/Models/Order.php"
-   use Mdgascar\MdgUtils\Laravel\Casts\AsAriary;
-   use Mdgascar\MdgUtils\Laravel\Casts\AsPhoneNumber;
+   use Mdgascar\MalagasyIntl\Laravel\Casts\AsAriary;
+   use Mdgascar\MalagasyIntl\Laravel\Casts\AsPhoneNumber;
 
    protected function casts(): array
    {
@@ -66,7 +66,7 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
    @ariary($order->total)      {{-- Ar 1 500 --}}
    @mgPhone($order->phone)     {{-- 034 12 345 67 --}}
    @mgSpell(2026)              {{-- enina amby roapolo sy roa arivo --}}
-   @mgSpell(30000000, \Mdgascar\MdgUtils\Words\NumberSystem::Traditional) {{-- telo safatsiroa --}}
+   @mgSpell(30000000, \Mdgascar\MalagasyIntl\NumberWords\NumberSystem::Traditional) {{-- telo safatsiroa --}}
    @mgDate($order->created_at) {{-- 27 Novambra 2026 --}}
    ```
 
@@ -76,16 +76,16 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
 ## Configuration
 
-Seuls les montants en ariary ont des options. Publiez `config/mdg-utils.php` avec
-`php artisan vendor:publish --tag=mdg-utils`, ou définissez les variables d’environnement.
+Seuls les montants en ariary ont des options. Publiez `config/malagasy-intl.php` avec
+`php artisan vendor:publish --tag=malagasy-intl`, ou définissez les variables d’environnement.
 
 | Clé | Env | Valeurs | Défaut |
 | --- | --- | --- | --- |
-| `ariary.grouping` | `MDG_UTILS_ARIARY_GROUPING` | `space`, `dot`, `comma` | `space` |
-| `ariary.symbol_position` | `MDG_UTILS_ARIARY_SYMBOL_POSITION` | `before`, `after` | `before` |
-| `ariary.decimal` | `MDG_UTILS_ARIARY_DECIMAL` | `comma`, `dot` | `comma` |
+| `ariary.grouping` | `MALAGASY_INTL_ARIARY_GROUPING` | `space`, `dot`, `comma` | `space` |
+| `ariary.symbol_position` | `MALAGASY_INTL_ARIARY_SYMBOL_POSITION` | `before`, `after` | `before` |
+| `ariary.decimal` | `MALAGASY_INTL_ARIARY_DECIMAL` | `comma`, `dot` | `comma` |
 
 <Aside type="tip" title="Envie d’aller plus loin ?">
   L’API complète, y compris comment changer les messages de validation, se trouve dans le
-  [README du paquet](https://github.com/mdgascar/mdg-utils-laravel#readme).
+  [README du paquet](https://github.com/mdgascar/malagasy-intl-laravel#readme).
 </Aside>

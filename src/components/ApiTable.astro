@@ -4,15 +4,20 @@
  */
 import { TabItem, Tabs } from '@astrojs/starlight/components';
 import ariary from '../generated/api/ariary.json';
-import date from '../generated/api/date.json';
-import phone from '../generated/api/phone.json';
-import words from '../generated/api/words.json';
+import dateTime from '../generated/api/date-time.json';
+import phoneNumber from '../generated/api/phone-number.json';
+import numberWords from '../generated/api/number-words.json';
 
 interface Props {
-  module: 'words' | 'phone' | 'ariary' | 'date';
+  module: 'number-words' | 'phone-number' | 'ariary' | 'date-time';
 }
 
-const rowsByModule = { words, phone, ariary, date };
+const rowsByModule = {
+  'number-words': numberWords,
+  'phone-number': phoneNumber,
+  ariary,
+  'date-time': dateTime,
+};
 const rows = rowsByModule[Astro.props.module];
 
 /** Spec cells are short Markdown: escape HTML, then turn `code` spans into <code>. */

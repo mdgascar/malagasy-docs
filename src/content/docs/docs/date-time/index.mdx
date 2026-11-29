@@ -14,7 +14,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 
 ## Quick reference
 
-<ApiTable module="date" />
+<ApiTable module="date-time" />
 
 ## Formatting a date
 
@@ -29,7 +29,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { formatDate } from '@mdgascar/date';
+    import { formatDate } from '@mdgascar/date-time';
 
     formatDate('2026-11-23'); // '23 Novambra 2026'
     formatDate('2026-11-23', 'full'); // 'Alatsinainy 23 Novambra 2026'
@@ -39,8 +39,8 @@ import TryItBox from '../../../../components/TryItBox.astro';
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Date\DateStyle;
-    use Mdgascar\MdgUtils\Date\MalagasyDate;
+    use Mdgascar\MalagasyIntl\DateTime\DateStyle;
+    use Mdgascar\MalagasyIntl\DateTime\MalagasyDate;
 
     MalagasyDate::fromString('2026-11-23')->format(); // '23 Novambra 2026'
     MalagasyDate::fromString('2026-11-23')->format(DateStyle::Full); // 'Alatsinainy 23 Novambra 2026'
@@ -59,7 +59,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { parseDate } from '@mdgascar/date';
+    import { parseDate } from '@mdgascar/date-time';
 
     parseDate('23 Novambra 2026'); // { year: 2026, month: 11, day: 23 }
     parseDate('23/11/2026'); // { year: 2026, month: 11, day: 23 }
@@ -82,7 +82,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { parseTime, spellTime } from '@mdgascar/date';
+    import { parseTime, spellTime } from '@mdgascar/date-time';
 
     spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
     spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
@@ -92,7 +92,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Date\MalagasyTime;
+    use Mdgascar\MalagasyIntl\DateTime\MalagasyTime;
 
     MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy fahefany maraina"
     MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy sasany tolakandro"
@@ -110,7 +110,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { spellDateTime } from '@mdgascar/date';
+    import { spellDateTime } from '@mdgascar/date-time';
 
     spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
     spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy sasany tolakandro"
@@ -118,8 +118,8 @@ import TryItBox from '../../../../components/TryItBox.astro';
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Date\DateStyle;
-    use Mdgascar\MdgUtils\Date\MalagasyDateTime;
+    use Mdgascar\MalagasyIntl\DateTime\DateStyle;
+    use Mdgascar\MalagasyIntl\DateTime\MalagasyDateTime;
 
     MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy sasany tolakandro"
     MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
@@ -134,7 +134,7 @@ Weekdays use ISO numbers: Monday is 1, Sunday is 7.
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { monthName, weekdayName } from '@mdgascar/date';
+    import { monthName, weekdayName } from '@mdgascar/date-time';
 
     monthName(6); // 'Jona'
     monthName(6, 'abbreviated'); // 'Jon'
@@ -144,8 +144,8 @@ Weekdays use ISO numbers: Monday is 1, Sunday is 7.
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Date\MalagasyDate;
-    use Mdgascar\MdgUtils\Date\NameWidth;
+    use Mdgascar\MalagasyIntl\DateTime\MalagasyDate;
+    use Mdgascar\MalagasyIntl\DateTime\NameWidth;
 
     MalagasyDate::monthName(6); // 'Jona'
     MalagasyDate::monthName(6, NameWidth::Abbreviated); // 'Jon'
@@ -165,4 +165,4 @@ Weekdays use ISO numbers: Monday is 1, Sunday is 7.
 
 ## Rules and sources
 
-<LinkCard title="Malagasy dates: rules and sources" description="Month and weekday names, the five styles and recorded decisions." href="/mdg-utils-docs/docs/date/rules/" />
+<LinkCard title="Malagasy dates: rules and sources" description="Month and weekday names, the five styles and recorded decisions." href="/malagasy-intl-docs/docs/date-time/rules/" />

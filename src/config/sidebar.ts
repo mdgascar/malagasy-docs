@@ -7,10 +7,10 @@ import type { StarlightUserConfig } from '@astrojs/starlight/types';
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
 
 const modules = [
-  { slug: 'words', label: 'Number words', fr: 'Nombres en lettres' },
-  { slug: 'phone', label: 'Phone numbers', fr: 'Numéros de téléphone' },
+  { slug: 'number-words', label: 'Number words', fr: 'Nombres en lettres' },
+  { slug: 'phone-number', label: 'Phone numbers', fr: 'Numéros de téléphone' },
   { slug: 'ariary', label: 'Ariary amounts', fr: 'Montants en ariary' },
-  { slug: 'date', label: 'Dates', fr: 'Dates' },
+  { slug: 'date-time', label: 'Dates and times', fr: 'Dates et heures' },
 ];
 
 export const sidebar: Sidebar = [

@@ -14,7 +14,7 @@ import TryItBox from '../../../../components/TryItBox.astro';
 
 ## Quick reference
 
-<ApiTable module="words" />
+<ApiTable module="number-words" />
 
 ## Basic usage
 
@@ -23,7 +23,7 @@ Malagasy reads numbers from the smallest part up. The smaller part joins 10 with
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { spell } from '@mdgascar/words';
+    import { spell } from '@mdgascar/number-words';
 
     spell(0); // 'aotra'
     spell(11); // "iraika ambin'ny folo"
@@ -40,7 +40,7 @@ Malagasy reads numbers from the smallest part up. The smaller part joins 10 with
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Words\NumberWords;
+    use Mdgascar\MalagasyIntl\NumberWords\NumberWords;
 
     NumberWords::spell(0); // 'aotra'
     NumberWords::spell(11); // "iraika ambin'ny folo"
@@ -66,7 +66,7 @@ Malagasy reads numbers from the smallest part up. The smaller part joins 10 with
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { spellOrdinal } from '@mdgascar/words';
+    import { spellOrdinal } from '@mdgascar/number-words';
 
     spellOrdinal(1); // 'voalohany'
     spellOrdinal(2); // 'faharoa'
@@ -95,7 +95,7 @@ Malagasy reads numbers from the smallest part up. The smaller part joins 10 with
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { parseWords } from '@mdgascar/words';
+    import { parseWords } from '@mdgascar/number-words';
 
     parseWords('roa arivo'); // 2000
     parseWords('Iraika amby roapolo'); // 21
@@ -159,7 +159,7 @@ Malagasy also has a name for every power of ten. It is not used in everyday writ
   </TabItem>
   <TabItem label="PHP">
     ```php
-    use Mdgascar\MdgUtils\Words\NumberSystem;
+    use Mdgascar\MalagasyIntl\NumberWords\NumberSystem;
 
     NumberWords::spell(30000000); // 'telopolo tapitrisa'
     NumberWords::spell(30000000, NumberSystem::Traditional); // 'telo safatsiroa'
@@ -206,15 +206,15 @@ The whole part comes first, then `faingo` (the comma), then the digits after the
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    spell(-1); // throws MdgError, error.code === 'OUT_OF_RANGE'
-    spell('1 500'); // throws MdgError, 'INVALID_FORMAT'
+    spell(-1); // throws MalagasyIntlError, error.code === 'OUT_OF_RANGE'
+    spell('1 500'); // throws MalagasyIntlError, 'INVALID_FORMAT'
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
-    NumberWords::spell(-1); // throws MdgUtilsException, ->errorCode === ErrorCode::OutOfRange
-    NumberWords::spell(NAN); // throws MdgUtilsException, ErrorCode::InvalidType
-    NumberWords::spell('1 500'); // throws MdgUtilsException, ErrorCode::InvalidFormat
+    NumberWords::spell(-1); // throws MalagasyIntlException, ->errorCode === ErrorCode::OutOfRange
+    NumberWords::spell(NAN); // throws MalagasyIntlException, ErrorCode::InvalidType
+    NumberWords::spell('1 500'); // throws MalagasyIntlException, ErrorCode::InvalidFormat
     ```
   </TabItem>
 </Tabs>
@@ -225,4 +225,4 @@ Negative numbers are not written in words: no source spells one.
 
 ## Rules and sources
 
-<LinkCard title="Malagasy cardinal number words: rules and sources" description="How numbers are built, the official sources, and recorded disagreements." href="/mdg-utils-docs/docs/words/rules/" />
+<LinkCard title="Malagasy cardinal number words: rules and sources" description="How numbers are built, the official sources, and recorded disagreements." href="/malagasy-intl-docs/docs/number-words/rules/" />

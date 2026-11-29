@@ -1,5 +1,5 @@
 ---
-title: Utiliser mdg-utils avec votre framework
+title: Utiliser malagasy-intl avec votre framework
 description: Le même reçu de paiement en TypeScript, React, Vue, Angular, Svelte, Node, Bun et Deno, PHP simple, Laravel et Symfony.
 kicker: Guides
 ---
@@ -11,7 +11,7 @@ Les fonctions sont de simples appels sans dépendance : elles marchent de la mê
 
 ## JavaScript et TypeScript
 
-Installez `@mdgascar/utils` pour tous les modules, ou seulement les paquets utiles (`@mdgascar/ariary`, `@mdgascar/phone`, `@mdgascar/words`, `@mdgascar/date`). Ils tournent sous Node.js 22.18+, Bun, Deno et tous les navigateurs modernes, en ESM ou CommonJS, avec les types TypeScript inclus.
+Installez `@mdgascar/malagasy-intl` pour tous les modules, ou seulement les paquets utiles (`@mdgascar/ariary`, `@mdgascar/phone-number`, `@mdgascar/number-words`, `@mdgascar/date-time`). Ils tournent sous Node.js 22.18+, Bun, Deno et tous les navigateurs modernes, en ESM ou CommonJS, avec les types TypeScript inclus.
 
 ### TypeScript
 
@@ -55,24 +55,24 @@ PHP 8.3 ou plus. Le paquet principal marche dans tout projet Composer ; Laravel 
 
 ### PHP simple
 
-`composer require mdgascar/mdg-utils`, puis des objets valeur et des enums. Pareil dans WordPress, Slim, Laminas ou tout script.
+`composer require mdgascar/malagasy-intl`, puis des objets valeur et des enums. Pareil dans WordPress, Slim, Laminas ou tout script.
 
 <FrameworkCode id="php" />
 
 ### Laravel
 
-`composer require mdgascar/mdg-utils-laravel` ajoute des directives Blade, des casts Eloquent (`AsAriary`, `AsPhoneNumber`) et les règles `mg_phone` / `mg_ariary`. Laravel 12 et 13.
+`composer require mdgascar/malagasy-intl-laravel` ajoute des directives Blade, des casts Eloquent (`AsAriary`, `AsPhoneNumber`) et les règles `mg_phone` / `mg_ariary`. Laravel 12 et 13.
 
 <FrameworkCode id="laravel" />
 
-<LinkCard title="Guide Laravel" href="/mdg-utils-docs/fr/docs/installation/using-laravel/" />
+<LinkCard title="Guide Laravel" href="/malagasy-intl-docs/fr/docs/installation/using-laravel/" />
 
 ### Symfony
 
-`composer require mdgascar/mdg-utils-bundle` ajoute des filtres Twig, des types Doctrine (`mg_ariary`, `mg_phone`) et les contraintes `#[MalagasyPhone]` / `#[AriaryAmount]`. Symfony 7.4 LTS et 8.
+`composer require mdgascar/malagasy-intl-symfony` ajoute des filtres Twig, des types Doctrine (`mg_ariary`, `mg_phone`) et les contraintes `#[MalagasyPhone]` / `#[AriaryAmount]`. Symfony 7.4 LTS et 8.
 
 <FrameworkCode id="symfony" />
 
-<LinkCard title="Guide Symfony" href="/mdg-utils-docs/fr/docs/installation/using-symfony/" />
+<LinkCard title="Guide Symfony" href="/malagasy-intl-docs/fr/docs/installation/using-symfony/" />
 
-<Aside type="tip">Chaque exemple donne le même résultat, car tous les langages suivent une même spécification. Essayez-les en direct dans le [bac à sable](/mdg-utils-docs/fr/play/).</Aside>
+<Aside type="tip">Chaque exemple donne le même résultat, car tous les langages suivent une même spécification. Essayez-les en direct dans le [bac à sable](/malagasy-intl-docs/fr/play/).</Aside>

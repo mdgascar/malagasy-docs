@@ -1,4 +1,4 @@
-import { formatDate } from '../../../ports/js/packages/date/src/index.ts';
+import { formatDate } from '../../../ports/js/packages/date-time/src/index.ts';
 import { attempt, quote, snippet } from './shared.ts';
 import type { TryModule } from './types.ts';
 

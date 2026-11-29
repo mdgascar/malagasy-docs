@@ -2,7 +2,7 @@
 import type { LanguageId, ModuleId } from './types.ts';
 
 const js: Record<ModuleId, string> = {
-  words: `import { spell } from '@mdgascar/words';
+  words: `import { spell } from '@mdgascar/number-words';
 
 console.log(spell(21));
 console.log(spell(2026));
@@ -14,7 +14,7 @@ console.log(spell(3.14));
   OPERATOR_NAMES,
   parsePhone,
   safeParsePhone,
-} from '@mdgascar/phone';
+} from '@mdgascar/phone-number';
 
 const phone = parsePhone('034 12 345 67');
 console.log(OPERATOR_NAMES[phone.operator]);
@@ -33,7 +33,7 @@ console.log(formatAriary(1500.5));
 console.log(parseAriary('1 500,50 Ar'));
 console.log(spellAriary(1500.5));
 `,
-  date: `import { formatDate, monthName } from '@mdgascar/date';
+  date: `import { formatDate, monthName } from '@mdgascar/date-time';
 
 console.log(formatDate('2026-11-23', 'full'));
 console.log(formatDate({ year: 1960, month: 6, day: 26 }));
@@ -44,7 +44,7 @@ console.log(monthName(6));
 const php: Record<ModuleId, string> = {
   words: `<?php
 
-use Mdgascar\\MdgUtils\\Words\\NumberWords;
+use Mdgascar\\MalagasyIntl\\NumberWords\\NumberWords;
 
 echo NumberWords::spell(21), "\\n";
 echo NumberWords::spell(2026), "\\n";
@@ -53,8 +53,8 @@ echo NumberWords::spell(3.14), "\\n";
 `,
   phone: `<?php
 
-use Mdgascar\\MdgUtils\\Phone\\PhoneNumber;
-use Mdgascar\\MdgUtils\\Phone\\PhoneNumberFormat;
+use Mdgascar\\MalagasyIntl\\PhoneNumber\\PhoneNumber;
+use Mdgascar\\MalagasyIntl\\PhoneNumber\\PhoneNumberFormat;
 
 $phone = PhoneNumber::parse('034 12 345 67');
 echo $phone->operator->displayName(), "\\n";
@@ -65,9 +65,9 @@ if (!$result->success) echo $result->error->errorCode->value, "\\n";
 `,
   ariary: `<?php
 
-use Mdgascar\\MdgUtils\\Ariary\\Ariary;
-use Mdgascar\\MdgUtils\\Ariary\\Grouping;
-use Mdgascar\\MdgUtils\\Ariary\\SymbolPosition;
+use Mdgascar\\MalagasyIntl\\Ariary\\Ariary;
+use Mdgascar\\MalagasyIntl\\Ariary\\Grouping;
+use Mdgascar\\MalagasyIntl\\Ariary\\SymbolPosition;
 
 echo Ariary::fromInt(1500)->format(), "\\n";
 echo Ariary::fromInt(1500)->format(Grouping::Dot, SymbolPosition::After), "\\n";
@@ -79,8 +79,8 @@ echo Ariary::fromFloat(1500.5)->spell(), "\\n";
 `,
   date: `<?php
 
-use Mdgascar\\MdgUtils\\Date\\DateStyle;
-use Mdgascar\\MdgUtils\\Date\\MalagasyDate;
+use Mdgascar\\MalagasyIntl\\DateTime\\DateStyle;
+use Mdgascar\\MalagasyIntl\\DateTime\\MalagasyDate;
 
 echo MalagasyDate::fromString('2026-11-23')->format(DateStyle::Full), "\\n";
 echo MalagasyDate::fromParts(1960, 6, 26)->format(), "\\n";
