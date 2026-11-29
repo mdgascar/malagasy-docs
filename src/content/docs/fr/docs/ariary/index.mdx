@@ -32,11 +32,13 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
     formatAriary(2026000, { grouping: 'dot' }); // 'Ar 2.026.000'
     formatAriary(1234567.89, { grouping: 'dot' }); // 'Ar 1.234.567,89'
     formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
+    formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     use Mdgascar\MdgUtils\Ariary\Ariary;
+    use Mdgascar\MdgUtils\Ariary\CurrencyDisplay;
     use Mdgascar\MdgUtils\Ariary\Grouping;
     use Mdgascar\MdgUtils\Ariary\SymbolPosition;
 
@@ -45,11 +47,24 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
     Ariary::fromInt(2026000)->format(Grouping::Dot); // 'Ar 2.026.000'
     Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // 'Ar 1.234.567,89'
     Ariary::fromInt(1500)->format(position: SymbolPosition::After); // '1 500 Ar'
+    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // 'MGA 1 500'
     ```
   </TabItem>
 </Tabs>
 
 <Aside>Les espaces du résultat sont insécables (U+00A0) : un montant n’est jamais coupé sur deux lignes.</Aside>
+
+## Séparateurs
+
+Comment les montants s'écrivent et se lisent, en un seul endroit :
+
+| | Écriture (`formatAriary`) | Lecture (`parseAriary`) |
+| --- | --- | --- |
+| Milliers | Une espace insécable par défaut (`Ar 1 500`), ou un point (`Ar 1.500`) | Une espace, une espace insécable, une espace fine insécable ou un point, le même partout ; groupes de trois |
+| Décimales | Une virgule par défaut (`Ar 1 500,50`) | Une virgule par défaut : `1,500` vaut 1,5 Ar |
+| Devise | `Ar` avant le montant par défaut, ou après, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après, ou aucune |
+| Style anglais | En option : `{ grouping: 'comma', decimal: 'dot' }` écrit `Ar 1,500.50` | Les mêmes options lisent `1,500.50` |
+| Refusé | | Signes, zéros en tête, autres devises, séparateurs mélangés, groupes de mauvaise taille |
 
 ## Lire les montants saisis
 

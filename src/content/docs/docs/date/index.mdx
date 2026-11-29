@@ -73,6 +73,34 @@ import TryItBox from '../../../../components/TryItBox.astro';
   </TabItem>
 </Tabs>
 
+## Saying the time
+
+`spellTime` says a time of day in Malagasy: the hour on a 12-hour clock, the minutes, then the part of the day. `parseTime` reads it back.
+
+<TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseTime, spellTime } from '@mdgascar/date';
+
+    spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
+    spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
+    spellTime('17:45'); // "amin'ny enina latsaka fahefany hariva"
+    parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MdgUtils\Date\MalagasyTime;
+
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy fahefany maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy sasany tolakandro"
+    MalagasyTime::parse("amin'ny roa sy sasany tolakandro")->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
 ## Month and weekday names
 
 Weekdays use ISO numbers: Monday is 1, Sunday is 7.

@@ -29,6 +29,11 @@ export const sidebar: Sidebar = [
         link: '/docs/parsing-and-errors/',
       },
       {
+        label: 'Supported versions',
+        translations: { fr: 'Versions prises en charge' },
+        link: '/docs/supported-versions/',
+      },
+      {
         label: 'Versioning',
         translations: { fr: 'Versions' },
         link: '/docs/versioning/',

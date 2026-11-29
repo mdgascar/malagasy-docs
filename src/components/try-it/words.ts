@@ -5,7 +5,7 @@ import type { TryModule } from './types.ts';
 /**
  * The field holds text, so the widget spells it as decimal text: every digit exact, and
  * '1 500' shows INVALID_FORMAT like the library. The call shown is a plain number when a number
- * would keep every digit, and text otherwise ('2000000000000000.9').
+ * would keep every digit, and text otherwise ('1500.25' stays a number).
  */
 function argument(input: string): string {
   const value = Number(input);

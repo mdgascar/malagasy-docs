@@ -73,6 +73,34 @@ import TryItBox from '../../../../../components/TryItBox.astro';
   </TabItem>
 </Tabs>
 
+## Dire l'heure
+
+`spellTime` dit une heure en malgache : l'heure sur 12 heures, les minutes, puis le moment de la journée. `parseTime` la relit.
+
+<TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseTime, spellTime } from '@mdgascar/date';
+
+    spellTime('07:15'); // "amin'ny fito sy fahefany maraina"
+    spellTime('14:30'); // "amin'ny roa sy sasany tolakandro"
+    spellTime('17:45'); // "amin'ny enina latsaka fahefany hariva"
+    parseTime("amin'ny roa sy sasany tolakandro"); // { hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MdgUtils\Date\MalagasyTime;
+
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy fahefany maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy sasany tolakandro"
+    MalagasyTime::parse("amin'ny roa sy sasany tolakandro")->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
 ## Noms des mois et des jours
 
 Les jours utilisent la numérotation ISO : lundi vaut 1, dimanche 7.

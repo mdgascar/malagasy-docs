@@ -32,11 +32,13 @@ Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousan
     formatAriary(2026000, { grouping: 'dot' }); // 'Ar 2.026.000'
     formatAriary(1234567.89, { grouping: 'dot' }); // 'Ar 1.234.567,89'
     formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
+    formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     use Mdgascar\MdgUtils\Ariary\Ariary;
+    use Mdgascar\MdgUtils\Ariary\CurrencyDisplay;
     use Mdgascar\MdgUtils\Ariary\Grouping;
     use Mdgascar\MdgUtils\Ariary\SymbolPosition;
 
@@ -45,11 +47,24 @@ Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousan
     Ariary::fromInt(2026000)->format(Grouping::Dot); // 'Ar 2.026.000'
     Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // 'Ar 1.234.567,89'
     Ariary::fromInt(1500)->format(position: SymbolPosition::After); // '1 500 Ar'
+    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // 'MGA 1 500'
     ```
   </TabItem>
 </Tabs>
 
 <Aside>The spaces in the output are no-break spaces (U+00A0), so an amount never wraps across two lines.</Aside>
+
+## Separators
+
+How amounts are written and read, in one place:
+
+| | Writing (`formatAriary`) | Reading (`parseAriary`) |
+| --- | --- | --- |
+| Thousands | A no-break space by default (`Ar 1 500`), or a dot (`Ar 1.500`) | A space, a no-break space, a narrow no-break space or a dot, the same one throughout; groups of three |
+| Decimals | A comma by default (`Ar 1 500,50`) | A comma by default: `1,500` is 1.5 Ar |
+| Currency | `Ar` before the amount by default, or after it, or the code `MGA` | `Ar`, `MGA` or `Ariary`, before or after, or none |
+| English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `Ar 1,500.50` | The same options read `1,500.50` |
+| Rejected | | Signs, leading zeros, other currencies, mixed separators, groups of the wrong size |
 
 ## Reading amounts typed by users
 

@@ -269,7 +269,7 @@ export const modules = [
 
 const UNKNOWN_OPERATOR_PHONE = '031 12 345 67';
 const signup = safeParsePhone(UNKNOWN_OPERATOR_PHONE);
-const CHEQUE_TEXT = '2000000000000000.9';
+const CHEQUE_AMOUNT = 1_250_000;
 const TYPED_AMOUNT = 'Ar 1.500,50';
 const OLD_FRANCS = 7500;
 const TRADITIONAL_NUMBER = 30_000_000;
@@ -292,9 +292,8 @@ save(result.data.e164, result.data.operator);`,
   },
   {
     id: 'cheque',
-    code: `// Text keeps every digit a number would round away.
-spellAriary('${CHEQUE_TEXT}');`,
-    results: [spellAriary(CHEQUE_TEXT)],
+    code: `spellAriary(${String(CHEQUE_AMOUNT)});`,
+    results: [spellAriary(CHEQUE_AMOUNT)],
   },
   {
     id: 'form',
