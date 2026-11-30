@@ -74,21 +74,17 @@ test('untranslated pages fall back to English with a notice', async ({ page }) =
   ).toBeVisible();
 });
 
-test('the landing types real calls and fills the preview', async ({ page }) => {
+test('the landing shows real calls and the invoice they print', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Malagasy data, right in one call.',
   );
-  const demo = page.getByRole('region', { name: 'Code typed live, with its result' });
-  await expect(demo.getByText('Ar 150 000')).toBeVisible();
-  await expect(demo.locator('[data-field="date"]')).not.toHaveClass(/is-empty/, {
-    timeout: 15_000,
-  });
-  await expect(demo.locator('[data-field="date"]')).toContainText('Alatsinainy 23 Novambra 2026');
+  const demo = page.getByRole('region', { name: 'Code and its result' });
+  const invoice = demo.getByRole('article', { name: 'Faktiora' });
+  await expect(invoice.getByText('Ar 150 000')).toBeVisible();
+  await expect(invoice).toContainText('Alatsinainy 23 Novambra 2026');
   await demo.getByRole('tab', { name: 'receipt.php' }).click();
-  await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible();
 });
 
 test('the landing shows where it runs, and the guides show every framework', async ({ page }) => {

@@ -88,8 +88,12 @@ test('a Try it widget updates and opens the playground', async ({ page }) => {
   /** The page has a Try it box per section; use the first one. */
   const result = page.getByTestId('try-result').first();
   const input = page.getByRole('textbox', { name: 'Input' }).first();
-  await input.fill('1.5');
-  await expect(result).toHaveText('INVALID_FORMAT');
+  /** The widget hydrates when it scrolls into view; retry until it reacts. */
+  await input.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    await input.fill('1.5');
+    await expect(result).toHaveText('INVALID_FORMAT', { timeout: 1_000 });
+  }).toPass();
   await input.fill('1.500 Ar');
   await expect(result).toContainText('dimanjato sy arivo ariary');
   await page
