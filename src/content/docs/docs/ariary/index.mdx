@@ -7,6 +7,11 @@ kicker: Modules
 import { Aside, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../components/ApiTable.astro';
 import TryItBox from '../../../../components/TryItBox.astro';
+import Results from '../../../../components/docs/Results.astro';
+
+## At a glance
+
+<Results fn="formatAriary" calls={[[1500], [2026000], [1500.5]]} />
 
 ## Try it
 
@@ -21,6 +26,8 @@ Type an amount the way people write it. The result shows it formatted and in wor
 ## Formatting
 
 Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousands are grouped with a no-break space (or a dot), and decimals follow a comma. A comma is never a thousand separator.
+
+<Results fn="formatAriary" layout="table" labels={['default', 'dot grouping', 'symbol after', 'ISO code', 'English style', 'no grouping']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -63,12 +70,41 @@ How amounts are written and read, in one place:
 | Thousands | A no-break space by default (`Ar 1 500`), or a dot (`Ar 1.500`) | A space, a no-break space, a narrow no-break space or a dot, the same one throughout; groups of three |
 | Decimals | A comma by default (`Ar 1 500,50`) | A comma by default: `1,500` is 1.5 Ar |
 | Currency | `Ar` before the amount by default, or after it, or the code `MGA` | `Ar`, `MGA` or `Ariary`, before or after, or none |
+| No grouping | Opt-in: `{ grouping: 'none' }` writes `Ar 1500,50` | The same option reads only plain numbers: `1500,50` |
 | English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `Ar 1,500.50` | The same options read `1,500.50` |
 | Rejected | | Signs, leading zeros, other currencies, mixed separators, groups of the wrong size |
 
 ## Reading amounts typed by users
 
 `Ar 1 500`, `1.500 Ar`, `MGA 1500` and `1 500` all read as 1500, and `1 500,50 Ar` as 1500.5. Signs are rejected, and so is a dot used as a decimal point.
+
+### How typed text is read
+
+By default, with no options:
+
+- **Thousands:** spaces (any kind) or a dot, in groups of three digits: `1 500`, `1.500`.
+- **Decimals:** a comma: `1 500,50`, `1,5`.
+- **Anything else is an error, never a guess.** `1.5` is not 1.5 Ar and not 1500 Ar: it is `INVALID_FORMAT`.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
+
+To read other conventions, choose the separators: `grouping` (`'space'`, `'dot'`, `'comma'` or `'none'`) and `decimal` (`'comma'` or `'dot'`). Given a `grouping`, only that character groups thousands.
+
+<Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }], ['1500,5', { grouping: 'none' }], ['1 500', { grouping: 'none' }], ['1.5', { grouping: 'none', decimal: 'dot' }]]} />
+
+With `grouping: 'none'`, only digits and one decimal mark are accepted: the strictest reading, for fields where people type a plain number.
+
+#### All the options
+
+| Option | Values | Formatting (`formatAriary`) | Reading (`parseAriary`) |
+| --- | --- | --- | --- |
+| `grouping` | `'space'` (default), `'dot'`, `'comma'`, `'none'` | The thousands separator written | The only thousands separator accepted; without it, spaces and dots |
+| `decimal` | `'comma'` (default), `'dot'` | The decimal mark written | The decimal mark accepted |
+| `symbolPosition` | `'before'` (default), `'after'` | `Ar 1 500` or `1 500 Ar` | Not an option: both positions are read |
+| `currencyDisplay` | `'symbol'` (default), `'code'` | `Ar` or `MGA` | Not an option: `Ar`, `MGA` and `Ariary` are read |
+| `as` | `'number'` (default), `'text'` | | A number, or the exact digits as text |
+
+`grouping` and `decimal` must be different characters, otherwise the call throws `INVALID_TYPE`. An unknown option is `INVALID_TYPE` too.
 
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 
@@ -100,7 +136,7 @@ How amounts are written and read, in one place:
   </TabItem>
 </Tabs>
 
-<Aside type="caution">By default `1,500` reads as **1.5**: in Madagascar the comma is the decimal separator. Text written the English way, where `1,500` means fifteen hundred, would be read 1000 times too small. If your input can come in that form, say so with the options below. This default is listed for review in the rules.</Aside>
+<Aside type="caution">By default `1,500` reads as **1.5**: in Madagascar the comma is the decimal separator (a recorded decision in the rules). If your users type the English way, where `1,500` means fifteen hundred, pass `{ grouping: 'comma', decimal: 'dot' }`, or `{ decimal: 'dot' }` to accept `1.5`.</Aside>
 
 ## Other conventions
 

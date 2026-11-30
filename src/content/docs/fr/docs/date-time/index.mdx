@@ -7,6 +7,14 @@ kicker: Modules
 import { LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../../components/ApiTable.astro';
 import TryItBox from '../../../../../components/TryItBox.astro';
+import DayParts from '../../../../../components/docs/DayParts.astro';
+import Results from '../../../../../components/docs/Results.astro';
+
+## En bref
+
+<Results fn="formatDate" calls={[['2026-11-23'], ['2026-11-23', 'full']]} />
+
+<Results fn="spellTime" calls={[['07:15'], ['14:30'], ['21:00']]} />
 
 ## Essayer
 
@@ -18,13 +26,7 @@ import TryItBox from '../../../../../components/TryItBox.astro';
 
 ## Formater une date
 
-| Style     | Résultat pour 2026-11-23           |
-| --------- | ------------------------------- |
-| `long`    | `23 Novambra 2026` (par défaut)    |
-| `full`    | `Alatsinainy 23 Novambra 2026`  |
-| `medium`  | `2026 Nov 23`                   |
-| `short`   | `2026-11-23`                    |
-| `numeric` | `23/11/2026`                    |
+<Results fn="formatDate" layout="table" labels={['long', 'full', 'medium', 'short', 'numeric']} calls={[['2026-11-23', 'long'], ['2026-11-23', 'full'], ['2026-11-23', 'medium'], ['2026-11-23', 'short'], ['2026-11-23', 'numeric']]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -76,6 +78,8 @@ import TryItBox from '../../../../../components/TryItBox.astro';
 ## Dire l'heure
 
 `spellTime` dit une heure en malgache : l'heure sur 12 heures, puis `sy` et les minutes comptées avec `minitra`, puis le moment de la journée (`alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` la relit.
+
+<DayParts />
 
 <TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
 

@@ -8,6 +8,10 @@ Chaque entrée est une version de la spécification : les règles, les données 
 
 **Rupture** signale un résultat qui change pour une entrée qui fonctionnait déjà.
 
+## 0.14.0 (2026-11-30)
+
+- `ariary` : Nouvelle option `grouping: 'none'` : sans séparateur de milliers. `formatAriary(1500.5, { grouping: 'none' })` → `Ar 1500,5` ; la lecture n'accepte alors que des chiffres et un séparateur décimal, donc `1 500` donne `INVALID_FORMAT`. Les valeurs par défaut ne changent pas.
+
 ## 0.13.0 (2026-11-29)
 
 - `date-time` : **Rupture** : `spellTime` et `spellDateTime` comptent chaque minute avec `minitra` : `14:30` → `amin'ny roa sy telopolo minitra tolakandro` (avant `sy sasany`), `17:45` → `amin'ny dimy sy dimy amby efapolo minitra tolakandro` (avant `enina latsaka fahefany hariva`). Moments de la journée : `alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19. `parseTime` ne lit que cette forme.

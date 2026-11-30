@@ -36,7 +36,7 @@ export default function TopBar(props: Props) {
           onChange={(event) => {
             onChoose(language, event.target.value as ModuleId);
           }}
-          className="rounded-lg border border-gray-300 bg-transparent px-2.5 py-1.5 text-sm dark:border-gray-700"
+          className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
         >
           {MODULES.map((id) => (
             <option key={id} value={id}>

@@ -13,10 +13,18 @@ import { typeDocPlugin } from './src/config/typedoc.ts';
 export default defineConfig({
   site: 'https://mdgascar.github.io',
   base: '/malagasy-intl-docs',
+  redirects: {
+    '/docs/words/': '/malagasy-intl-docs/docs/number-words/',
+    '/docs/phone/': '/malagasy-intl-docs/docs/phone-number/',
+    '/docs/date/': '/malagasy-intl-docs/docs/date-time/',
+    '/fr/docs/words/': '/malagasy-intl-docs/fr/docs/number-words/',
+    '/fr/docs/phone/': '/malagasy-intl-docs/fr/docs/phone-number/',
+    '/fr/docs/date/': '/malagasy-intl-docs/fr/docs/date-time/',
+  },
   trailingSlash: 'always',
   integrations: [
     starlight({
-      title: 'malagasy-intl',
+      title: 'mdgascar',
       description:
         'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
       logo: {
