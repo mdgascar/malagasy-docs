@@ -7,6 +7,12 @@ kicker: Modules
 import { Aside, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../../components/ApiTable.astro';
 import TryItBox from '../../../../../components/TryItBox.astro';
+import NumberParts from '../../../../../components/docs/NumberParts.astro';
+import Results from '../../../../../components/docs/Results.astro';
+
+## En bref
+
+<Results fn="spell" calls={[[21], [2026], [1000000]]} />
 
 ## Essayer
 
@@ -19,6 +25,10 @@ import TryItBox from '../../../../../components/TryItBox.astro';
 ## Utilisation de base
 
 Le malgache lit les nombres de la plus petite unité à la plus grande. La partie la plus petite se relie à 10 par `ambin'ny`, à 20–90 et à 100 exactement par `amby`, à 200–900 et aux groupes plus grands par `sy`.
+
+<NumberParts value={2026} parts={[6, 20, 2000]} />
+
+<NumberParts value={348} parts={[8, 40, 300]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -147,6 +157,8 @@ Le malgache a aussi un nom pour chaque puissance de dix. Il ne sert pas dans l�
 | 10⁸ | `tsitamboisa` | 10¹³ | `tsihitanoanoa` | 10¹⁸ | `tsipesimpeseninafaharoa`\* |
 
 \* Déduits de la règle de la source : `<nom>faharoa` (« le deuxième ») vaut ce nom × 10⁷.
+
+<Results fn="spell" layout="table" labels={['standard', 'traditionnel']} calls={[[30000000], [30000000, { system: 'traditional' }]]} />
 
 <TryItBox module="words" input="30000000" option="traditional" examples={['30000000', '45000000']} />
 

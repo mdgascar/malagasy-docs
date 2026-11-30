@@ -3,35 +3,57 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  /* Accent: a deep, saturated green near the Malagasy flag's (#007E3A), more contrasted than
-     the logo green. 600 is the light-theme accent: 5.5:1 as link text on white and under white
-     button text (WCAG AA). 500 is the dark-theme accent: 7.3:1 on the ink background, see
-     global.css. */
-  --color-accent-50: #ecfdf3;
-  --color-accent-100: #d1fae1;
-  --color-accent-200: #a6f4c6;
-  --color-accent-300: #6ee7a3;
-  --color-accent-400: #34d37f;
-  --color-accent-500: #10b961;
-  --color-accent-600: #007a39;
-  --color-accent-700: #006630;
-  --color-accent-800: #055228;
-  --color-accent-900: #064323;
-  --color-accent-950: #012712;
+  /* Accent: GitHub Primer green. 600 (#1a7f37) is the light-theme accent, 5.1:1 on white;
+     500 (#3fb950) the dark-theme accent, 7.3:1 on #0d1117 (WCAG AA). */
+  --color-accent-50: #f0fff4;
+  --color-accent-100: #dafbe1;
+  --color-accent-200: #aceebb;
+  --color-accent-300: #6fdd8b;
+  --color-accent-400: #4ac26b;
+  --color-accent-500: #3fb950;
+  --color-accent-600: #1a7f37;
+  --color-accent-700: #116329;
+  --color-accent-800: #044f1e;
+  --color-accent-900: #003d16;
+  --color-accent-950: #002d11;
 
-  /* Neutral grays (zinc). */
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f4f4f5;
-  --color-gray-200: #e4e4e7;
-  --color-gray-300: #d4d4d8;
-  --color-gray-400: #a1a1aa;
-  --color-gray-500: #71717a;
-  --color-gray-600: #52525b;
-  --color-gray-700: #3f3f46;
-  --color-gray-800: #27272a;
-  --color-gray-900: #18181b;
+  /* Neutral grays: GitHub Primer. */
+  --color-gray-50: #f6f8fa;
+  --color-gray-100: #eff2f5;
+  --color-gray-200: #e6eaef;
+  --color-gray-300: #d1d9e0;
+  --color-gray-400: #b7bdc8;
+  --color-gray-500: #818b98;
+  --color-gray-600: #59636e;
+  --color-gray-700: #3d444d;
+  --color-gray-800: #262c36;
+  --color-gray-900: #151b23;
   --color-gray-950: #0d1117; /* brand ink */
+
+  /* Parts of the day in the time diagram (DayParts.astro): night, morning, noon, afternoon, evening. */
+  --color-daypart-night: #1f2a44;
+  --color-daypart-morning: #f5d77a;
+  --color-daypart-noon: #f0a43a;
+  --color-daypart-afternoon: #5fb3a1;
+  --color-daypart-evening: #8a63d2;
+  --color-daypart-text: #1f2328;
+  --color-daypart-night-text: #f0f6fc;
 
   /* Red of the MG logo and the flag, for errors in examples and the playground. */
   --color-error: #e22b27;
+}
+
+/* Tell the browser which theme is on, so native controls (dropdown lists, scrollbars, date
+   pickers) are drawn dark or light to match the page. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+select option {
+  background-color: Canvas;
+  color: CanvasText;
 }

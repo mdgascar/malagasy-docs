@@ -7,6 +7,12 @@ kicker: Modules
 import { LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../components/ApiTable.astro';
 import TryItBox from '../../../../components/TryItBox.astro';
+import PhoneAnatomy from '../../../../components/docs/PhoneAnatomy.astro';
+import Results from '../../../../components/docs/Results.astro';
+
+## At a glance
+
+<PhoneAnatomy number="0341234567" />
 
 ## Try it
 
@@ -49,6 +55,8 @@ Spaces, dashes, dots, parentheses, `+261`, `00261` and the leading `0` are all a
 
 Fixed-line numbers are read too: `020` for the Yas (Telecom Malagasy) network and `022` for Gulfsat. A parsed number tells its `type`, and the town of a geographic number when the national plan lists it.
 
+<PhoneAnatomy number="020 22 421 19" />
+
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
@@ -69,6 +77,8 @@ Fixed-line numbers are read too: `020` for the Yas (Telecom Malagasy) network an
 ## Formatting
 
 Three formats: `e164` for storage and APIs, `international` for people abroad, `national` for people in Madagascar.
+
+<Results fn="formatPhone" layout="table" labels={['E.164', 'international', 'national']} calls={[['0341234567', 'e164'], ['0341234567', 'international'], ['0341234567', 'national']]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">

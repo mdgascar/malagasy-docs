@@ -1,0 +1,136 @@
+---
+/**
+ * A number split into the parts Malagasy says, smallest first, with the word that joins them.
+ * The words come from `spell`; the build fails if the parts do not add up or do not match.
+ *
+ * @example
+ * <NumberParts value={2026} parts={[6, 20, 2000]} />
+ */
+import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
+import { toLocale } from '../../i18n/ui.ts';
+
+interface Props {
+  value: number;
+  /** The parts, smallest first, as Malagasy says them. */
+  parts: readonly number[];
+}
+
+const { value, parts } = Astro.props;
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const text = {
+  en: { said: 'Said', order: 'smallest part first' },
+  fr: { said: 'Se dit', order: 'la plus petite partie d’abord' },
+}[locale];
+
+if (parts.reduce((sum, part) => sum + part, 0) !== value) {
+  throw new Error(`NumberParts: the parts of ${String(value)} do not add up`);
+}
+
+const full = spell(value);
+const words = parts.map((part) => spell(part));
+
+/** The text between each part's words and the next one's: the joiner Malagasy puts there. */
+function joinersOf(text: string, ordered: readonly string[]): string[] {
+  const found: string[] = [];
+  let rest = text;
+  for (const part of ordered) {
+    const at = rest.indexOf(part);
+    if (at < 0) throw new Error(`NumberParts: "${part}" is not in "${text}"`);
+    found.push(rest.slice(0, at).trim());
+    rest = rest.slice(at + part.length);
+  }
+  return found.slice(1);
+}
+
+const joiners = joinersOf(full, words);
+const pieces = parts.map((part, index) => ({
+  part,
+  words: words[index] ?? '',
+  joiner: joiners[index] ?? '',
+}));
+---
+
+<figure class="mg-parts not-content">
+  <figcaption>
+    <span class="mg-parts-value">{value}</span>
+    <span class="mg-parts-order">
+      {text.said}, {text.order}:
+    </span>
+  </figcaption>
+  <ol class="mg-parts-row">
+    {pieces.map((piece) => (
+      <>
+        <li class="mg-part">
+          <span class="mg-part-words">{piece.words}</span>
+          <span class="mg-part-number">{piece.part}</span>
+        </li>
+        {piece.joiner !== '' && (
+          <li class="mg-joiner" aria-label={piece.joiner}>
+            {piece.joiner}
+          </li>
+        )}
+      </>
+    ))}
+  </ol>
+  <p class="mg-parts-full">{full}</p>
+</figure>
+
+<style>
+  .mg-parts {
+    margin-block: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .mg-parts-value {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-2xl);
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  .mg-parts-order {
+    color: var(--sl-color-gray-2);
+  }
+  .mg-parts-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  }
+  .mg-part-words {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-part-number {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-joiner {
+    font-style: italic;
+    color: var(--sl-color-accent-high);
+  }
+  .mg-parts-full {
+    margin: 0;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-gray-1);
+  }
+</style>
