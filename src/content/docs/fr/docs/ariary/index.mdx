@@ -34,12 +34,12 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
     ```ts
     import { formatAriary } from '@mdgascar/ariary';
 
-    formatAriary(1500); // 'Ar 1 500'
-    formatAriary(1500.5); // 'Ar 1 500,5'
-    formatAriary(2026000, { grouping: 'dot' }); // 'Ar 2.026.000'
-    formatAriary(1234567.89, { grouping: 'dot' }); // 'Ar 1.234.567,89'
+    formatAriary(1500); // '1 500 Ar'
+    formatAriary(1500.5); // '1 500,5 Ar'
+    formatAriary(2026000, { grouping: 'dot' }); // '2.026.000 Ar'
+    formatAriary(1234567.89, { grouping: 'dot' }); // '1.234.567,89 Ar'
     formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
-    formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
+    formatAriary(1500, { currencyDisplay: 'code' }); // '1 500 MGA'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -49,12 +49,12 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
     use Mdgascar\MalagasyIntl\Ariary\Grouping;
     use Mdgascar\MalagasyIntl\Ariary\SymbolPosition;
 
-    Ariary::fromInt(1500)->format(); // 'Ar 1 500'
-    Ariary::fromFloat(1500.5)->format(); // 'Ar 1 500,5'
-    Ariary::fromInt(2026000)->format(Grouping::Dot); // 'Ar 2.026.000'
-    Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // 'Ar 1.234.567,89'
+    Ariary::fromInt(1500)->format(); // '1 500 Ar'
+    Ariary::fromFloat(1500.5)->format(); // '1 500,5 Ar'
+    Ariary::fromInt(2026000)->format(Grouping::Dot); // '2.026.000 Ar'
+    Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // '1.234.567,89 Ar'
     Ariary::fromInt(1500)->format(position: SymbolPosition::After); // '1 500 Ar'
-    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // 'MGA 1 500'
+    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // '1 500 MGA'
     ```
   </TabItem>
 </Tabs>
@@ -67,11 +67,11 @@ Comment les montants s'écrivent et se lisent, en un seul endroit :
 
 | | Écriture (`formatAriary`) | Lecture (`parseAriary`) |
 | --- | --- | --- |
-| Milliers | Une espace insécable par défaut (`Ar 1 500`), ou un point (`Ar 1.500`) | Une espace, une espace insécable, une espace fine insécable ou un point, le même partout ; groupes de trois |
-| Décimales | Une virgule par défaut (`Ar 1 500,50`) | Une virgule par défaut : `1,500` vaut 1,5 Ar |
+| Milliers | Une espace insécable par défaut (`1 500 Ar`), ou un point (`1.500 Ar`) | Une espace, une espace insécable, une espace fine insécable ou un point, le même partout ; groupes de trois |
+| Décimales | Une virgule par défaut (`1 500,50 Ar`) | Une virgule par défaut : `1,500` vaut 1,5 Ar |
 | Devise | `Ar` avant le montant par défaut, ou après, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après, ou aucune |
-| Sans séparateur | En option : `{ grouping: 'none' }` écrit `Ar 1500,50` | La même option ne lit que les nombres simples : `1500,50` |
-| Style anglais | En option : `{ grouping: 'comma', decimal: 'dot' }` écrit `Ar 1,500.50` | Les mêmes options lisent `1,500.50` |
+| Sans séparateur | En option : `{ grouping: 'none' }` écrit `1500,50 Ar` | La même option ne lit que les nombres simples : `1500,50` |
+| Style anglais | En option : `{ grouping: 'comma', decimal: 'dot' }` écrit `1,500.50 Ar` | Les mêmes options lisent `1,500.50` |
 | Refusé | | Signes, zéros en tête, autres devises, séparateurs mélangés, groupes de mauvaise taille |
 
 ## Lire les montants saisis
@@ -100,7 +100,7 @@ Avec `grouping: 'none'`, seuls les chiffres et un séparateur décimal sont acce
 | --- | --- | --- | --- |
 | `grouping` | `'space'` (par défaut), `'dot'`, `'comma'`, `'none'` | Le séparateur de milliers écrit | Le seul séparateur de milliers accepté ; sans lui, espaces et points |
 | `decimal` | `'comma'` (par défaut), `'dot'` | Le séparateur décimal écrit | Le séparateur décimal accepté |
-| `symbolPosition` | `'before'` (par défaut), `'after'` | `Ar 1 500` ou `1 500 Ar` | Pas une option : les deux positions sont lues |
+| `symbolPosition` | `'after'` (par défaut), `'before'` | `1 500 Ar` ou `Ar 1 500` | Pas une option : les deux positions sont lues |
 | `currencyDisplay` | `'symbol'` (par défaut), `'code'` | `Ar` ou `MGA` | Pas une option : `Ar`, `MGA` et `Ariary` sont lus |
 | `as` | `'number'` (par défaut), `'text'` | | Un nombre, ou les chiffres exacts en texte |
 
@@ -145,7 +145,7 @@ Chaque option vaut par défaut l’usage malgache. Pour un texte écrit selon un
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5'
+    formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // '1,500.5 Ar'
     parseAriary('1,500.50', { grouping: 'comma', decimal: 'dot' }); // 1500.5
     parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500
     formatAriary(1500, { grouping: 'comma' }); // throws MalagasyIntlError INVALID_TYPE: same as the decimal comma
@@ -155,7 +155,7 @@ Chaque option vaut par défaut l’usage malgache. Pour un texte écrit selon un
     ```php
     use Mdgascar\MalagasyIntl\Ariary\DecimalSeparator;
 
-    Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // 'Ar 1,500.5'
+    Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // '1,500.5 Ar'
     Ariary::parse('1,500.50', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500.5
     Ariary::parse('1,500', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500
     Ariary::fromInt(1500)->format(Grouping::Comma); // throws MalagasyIntlException, ErrorCode::InvalidType
@@ -186,6 +186,14 @@ Pour les reçus et les chèques : le montant en lettres malgaches suivi de `aria
   </TabItem>
 </Tabs>
 
+## Montants négatifs
+
+Un montant négatif prend le signe moins juste avant les chiffres : un remboursement, un solde, une dette. Il se relit de la même façon. Les montants en lettres et les conversions en FMG restent à partir de 0.
+
+<Results fn="formatAriary" layout="table" calls={[[-1500], [-1500, { symbolPosition: 'before' }], ['-0.5']]} />
+
+<Results fn="safeParseAriary" layout="table" calls={[['-1 500 Ar'], ['Ar -1 500'], ['- 1 500'], ['1 500-']]} />
+
 ## Anciens francs malgaches (FMG)
 
 5 FMG = 1 Ar. La conversion est exacte en décimal : des francs non divisibles par 5 donnent des ariary décimaux, jamais un artefact d’arrondi.
@@ -199,8 +207,8 @@ Pour les reçus et les chèques : le montant en lettres malgaches suivi de `aria
     fmgToAriary(7501); // 1500.2
     ariaryToFmg(1500); // 7500
     ariaryToFmg(0.07); // 0.35 (exact, never 0.35000000000000003)
-    formatFmg(7500); // 'Fmg 7 500'
-    formatFmg(7500.5); // 'Fmg 7 500,5'
+    formatFmg(7500); // '7 500 Fmg'
+    formatFmg(7500.5); // '7 500,5 Fmg'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -209,8 +217,8 @@ Pour les reçus et les chèques : le montant en lettres malgaches suivi de `aria
     Ariary::fromFmg(7501)->amount(); // 1500.2
     Ariary::fromInt(1500)->toFmg(); // 7500
     Ariary::fromFloat(0.07)->toFmg(); // 0.35 (exact)
-    Ariary::formatFmg(7500); // 'Fmg 7 500'
-    Ariary::formatFmg(7500.5); // 'Fmg 7 500,5'
+    Ariary::formatFmg(7500); // '7 500 Fmg'
+    Ariary::formatFmg(7500.5); // '7 500,5 Fmg'
     ```
   </TabItem>
 </Tabs>
@@ -223,13 +231,13 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
   <TabItem label="JavaScript">
     ```ts
     parseAriary('1 500,50 Ar', { as: 'text' }); // '1500.5'
-    formatAriary('1500.25'); // 'Ar 1 500,25' (texte en entrée, écrit exactement)
+    formatAriary('1500.25'); // '1 500,25 Ar' (texte en entrée, écrit exactement)
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     Ariary::parse('1 500,50 Ar')->digits; // '1500.5'
-    Ariary::fromText('1500.25')->format(); // 'Ar 1 500,25'
+    Ariary::fromText('1500.25')->format(); // '1 500,25 Ar'
     ```
   </TabItem>
 </Tabs>

@@ -4,6 +4,8 @@ description: Every malagasy-intl function rejects bad input with the same four e
 kicker: Getting started
 ---
 
+import Results from '../../../components/docs/Results.astro';
+
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Error codes
@@ -91,3 +93,13 @@ Functions that read text typed by users (phone numbers and Ariary amounts) come 
     ```
   </TabItem>
 </Tabs>
+
+## Writing without throwing
+
+Every writing function has two safe forms, named like the parsers: `safe…` returns `{ success, data }` or `{ success, error }`, and `try…` returns the value or `undefined` (`null` in PHP). Use them for values you do not control, such as database rows, so one bad value cannot break a page.
+
+<Results fn="tryFormatAriary" layout="table" calls={[[1500], ['abc']]} />
+
+<Results fn="safeFormatDate" layout="table" calls={[['2026-11-23'], ['2026-02-30']]} />
+
+In PHP the forms are `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Ariary::tryFromText()`, `MalagasyDate::tryFromString()`, `MalagasyTime::tryFromString()` and the others, each with its `safe…()` twin.

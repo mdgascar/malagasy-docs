@@ -81,7 +81,7 @@ test('the landing shows real calls and the invoice they print', async ({ page })
   );
   const demo = page.getByRole('region', { name: 'Code and its result' });
   const invoice = demo.getByRole('article', { name: 'Faktiora' });
-  await expect(invoice.getByText('Ar 150 000')).toBeVisible();
+  await expect(invoice.getByText('150 000 Ar')).toBeVisible();
   await expect(invoice).toContainText('Alatsinainy 23 Novambra 2026');
   await demo.getByRole('tab', { name: 'receipt.php' }).click();
   await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible();

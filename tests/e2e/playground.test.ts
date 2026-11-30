@@ -106,7 +106,7 @@ test('a Try it widget updates and opens the playground', async ({ page }) => {
    */
   await expect(async () => {
     await page.getByRole('button', { name: 'Run' }).click();
-    await expect(page.getByTestId('output')).toContainText('Ar 1 500', { timeout: 1_000 });
+    await expect(page.getByTestId('output')).toContainText('1 500 Ar', { timeout: 1_000 });
   }).toPass();
 });
 
