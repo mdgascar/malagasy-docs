@@ -5,13 +5,14 @@
  */
 import { Code } from '@astrojs/starlight/components';
 import { sampleById } from '../landing/samples.ts';
+import { recipes } from './recipes.ts';
 
 interface Props {
-  /** A sample id from samples.ts: ts, react, vue, angular, svelte, node, php, laravel, symfony. */
+  /** A sample id from samples.ts: ts, react, vue, angular, svelte, node, php, laravel, symfony, or a recipe id from recipes.ts. */
   id: string;
 }
 
-const sample = sampleById(Astro.props.id);
+const sample = recipes.find((item) => item.id === Astro.props.id) ?? sampleById(Astro.props.id);
 ---
 
 <Code code={sample.source} lang={sample.lang} title={sample.file} />
