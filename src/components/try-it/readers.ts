@@ -12,32 +12,28 @@ import {
   spellOrdinal,
   type NumberSystem,
 } from '../../../ports/js/packages/number-words/src/index.ts';
-import { attempt, quote, snippet } from './shared.ts';
+import {
+  attempt,
+  jsSystemArgument,
+  NUMBER_SYSTEMS,
+  phpSystemArgument,
+  quote,
+  snippet,
+} from './shared.ts';
 import type { TryModule } from './types.ts';
-
-/** System option → PHP enum case. The first system shown is the widget's default. */
-const SYSTEMS = {
-  standard: 'Standard',
-  traditional: 'Traditional',
-} as const satisfies Record<NumberSystem, string>;
-const DEFAULT_SYSTEM: NumberSystem = 'standard';
 
 export const ordinal: TryModule = {
   initialInput: '3',
-  options: Object.keys(SYSTEMS),
+  options: Object.keys(NUMBER_SYSTEMS),
   inputType: 'text',
   inputMode: 'numeric',
   compute(input, option) {
     const system = option as NumberSystem;
-    const isDefault = system === DEFAULT_SYSTEM;
-    const call = isDefault
-      ? `spellOrdinal(${input})`
-      : `spellOrdinal(${input}, { system: '${system}' })`;
-    const phpSystem = isDefault ? '' : `, NumberSystem::${SYSTEMS[system]}`;
+    const call = `spellOrdinal(${input}${jsSystemArgument(system)})`;
     return {
       ...attempt(() => spellOrdinal(input, { system })),
       js: call,
-      php: `NumberWords::spellOrdinal(${input}${phpSystem})`,
+      php: `NumberWords::spellOrdinal(${input}${phpSystemArgument(system)})`,
       snippet: snippet('spellOrdinal', call),
     };
   },

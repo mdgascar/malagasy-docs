@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import starlightLinksValidator from 'starlight-links-validator';
 import { defineConfig } from 'astro/config';
+import { BASE_PATH, SITE_ORIGIN } from './src/config/brand.ts';
 import { head } from './src/config/head.ts';
 import { phpWasm } from './src/config/php-wasm.ts';
 import { sidebar } from './src/config/sidebar.ts';
@@ -11,15 +12,15 @@ import { typeDocPlugin } from './src/config/typedoc.ts';
 
 /** Served from GitHub Pages under /malagasy-intl-docs/. With a custom domain, drop `base`. */
 export default defineConfig({
-  site: 'https://mdgascar.github.io',
-  base: '/malagasy-intl-docs',
+  site: SITE_ORIGIN,
+  base: BASE_PATH,
   redirects: {
-    '/docs/words/': '/malagasy-intl-docs/docs/number-words/',
-    '/docs/phone/': '/malagasy-intl-docs/docs/phone-number/',
-    '/docs/date/': '/malagasy-intl-docs/docs/date-time/',
-    '/fr/docs/words/': '/malagasy-intl-docs/fr/docs/number-words/',
-    '/fr/docs/phone/': '/malagasy-intl-docs/fr/docs/phone-number/',
-    '/fr/docs/date/': '/malagasy-intl-docs/fr/docs/date-time/',
+    '/docs/words/': `${BASE_PATH}/docs/number-words/`,
+    '/docs/phone/': `${BASE_PATH}/docs/phone-number/`,
+    '/docs/date/': `${BASE_PATH}/docs/date-time/`,
+    '/fr/docs/words/': `${BASE_PATH}/fr/docs/number-words/`,
+    '/fr/docs/phone/': `${BASE_PATH}/fr/docs/phone-number/`,
+    '/fr/docs/date/': `${BASE_PATH}/fr/docs/date-time/`,
   },
   trailingSlash: 'always',
   integrations: [
@@ -60,7 +61,7 @@ export default defineConfig({
       plugins: [
         typeDocPlugin,
         starlightLinksValidator({
-          exclude: ['/malagasy-intl-docs/play/', '/malagasy-intl-docs/fr/play/'],
+          exclude: [`${BASE_PATH}/play/`, `${BASE_PATH}/fr/play/`],
           errorOnFallbackPages: false,
         }),
       ],

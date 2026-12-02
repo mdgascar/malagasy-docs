@@ -13,6 +13,7 @@ import { toLocale } from '../../i18n/ui.ts';
 const HOURS_PER_DAY = 24;
 const LAST_HOUR = HOURS_PER_DAY - 1;
 const PERCENT = 100;
+const SCALE_HOURS = [0, 6, 12, 18, LAST_HOUR];
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const text = {
@@ -45,11 +46,9 @@ const rows = runs.map((run) => ({
     ))}
   </div>
   <div class="mg-day-scale" aria-hidden="true">
-    <span>00</span>
-    <span>06</span>
-    <span>12</span>
-    <span>18</span>
-    <span>{LAST_HOUR}</span>
+    {SCALE_HOURS.map((hour) => (
+      <span>{pad(hour)}</span>
+    ))}
   </div>
   <table>
     <caption>{text.caption}</caption>

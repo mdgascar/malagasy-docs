@@ -3,15 +3,9 @@
  * (see components/PageTitle.astro). French labels are drafts pending native review.
  */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
+import { MODULES } from './modules.ts';
 
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
-
-const modules = [
-  { slug: 'number-words', label: 'Number words', fr: 'Nombres en lettres' },
-  { slug: 'phone-number', label: 'Phone numbers', fr: 'Numéros de téléphone' },
-  { slug: 'ariary', label: 'Ariary amounts', fr: 'Montants en ariary' },
-  { slug: 'date-time', label: 'Dates and times', fr: 'Dates et heures' },
-];
 
 export const sidebar: Sidebar = [
   {
@@ -64,7 +58,7 @@ export const sidebar: Sidebar = [
   {
     label: 'Modules',
     translations: { fr: 'Modules' },
-    items: modules.map((module) => ({
+    items: MODULES.map((module) => ({
       label: module.label,
       translations: { fr: module.fr },
       collapsed: true,
@@ -89,7 +83,7 @@ export const sidebar: Sidebar = [
       {
         label: 'JavaScript API',
         translations: { fr: 'API JavaScript' },
-        items: modules.map((module) => ({
+        items: MODULES.map((module) => ({
           label: `@mdgascar/${module.slug}`,
           link: `/docs/reference/js/${module.slug}/`,
         })),

@@ -6,6 +6,7 @@
  */
 import {
   RUN_TIMEOUT_MS,
+  timeoutError,
   type LogLine,
   type RunError,
   type RunResult,
@@ -13,6 +14,13 @@ import {
 } from '../types.ts';
 
 const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z-]+\2/g;
+
+interface WorkerMessage {
+  readonly type: string;
+  readonly kind?: LogLine['kind'];
+  readonly text?: string;
+  readonly error?: RunError;
+}
 
 function bundleUrl(): string {
   return new URL(`${import.meta.env.BASE_URL}js/malagasy-intl.js`, location.href).href;
@@ -35,47 +43,43 @@ function newWorker(): Worker {
   return new Worker(new URL('../workers/js.worker.ts', import.meta.url), { type: 'module' });
 }
 
-export function createJsRunner(): Runner {
-  return {
-    id: 'js',
-    label: 'JavaScript',
-    load: () => Promise.resolve(),
-    async run(code: string): Promise<RunResult> {
-      const started = performance.now();
-      const logs: LogLine[] = [];
-      let javascript: string;
-      try {
-        javascript = await prepare(code);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return { logs, error: { message: `SyntaxError: ${message}` }, durationMs: 0 };
-      }
+function executeInWorker(javascript: string, started: number): Promise<RunResult> {
+  const worker = newWorker();
+  const logs: LogLine[] = [];
+  return new Promise((resolve) => {
+    const finish = (error?: RunError) => {
+      clearTimeout(timer);
+      worker.terminate();
+      resolve({ logs, durationMs: performance.now() - started, ...(error ? { error } : {}) });
+    };
+    const onMessage = ({ data }: MessageEvent<WorkerMessage>) => {
+      if (data.type === 'log') logs.push({ kind: data.kind ?? 'log', text: data.text ?? '' });
+      if (data.type === 'done') finish(data.error);
+    };
+    const timer = setTimeout(() => {
+      finish(timeoutError());
+    }, RUN_TIMEOUT_MS);
+    worker.addEventListener('message', onMessage);
+    worker.postMessage({ code: javascript });
+  });
+}
 
-      const worker = newWorker();
-      return new Promise((resolve) => {
-        const finish = (error?: RunError) => {
-          clearTimeout(timer);
-          worker.terminate();
-          resolve({ logs, durationMs: performance.now() - started, ...(error ? { error } : {}) });
-        };
-        const onMessage = (
-          event: MessageEvent<{
-            type: string;
-            kind?: LogLine['kind'];
-            text?: string;
-            error?: RunError;
-          }>,
-        ) => {
-          const data = event.data;
-          if (data.type === 'log') logs.push({ kind: data.kind ?? 'log', text: data.text ?? '' });
-          if (data.type === 'done') finish(data.error);
-        };
-        const timer = setTimeout(() => {
-          finish({ message: `Stopped after ${String(RUN_TIMEOUT_MS / 1000)} s (infinite loop?).` });
-        }, RUN_TIMEOUT_MS);
-        worker.addEventListener('message', onMessage);
-        worker.postMessage({ code: javascript });
-      });
-    },
-  };
+function syntaxFailure(error: unknown): RunResult {
+  const message = error instanceof Error ? error.message : String(error);
+  return { logs: [], error: { message: `SyntaxError: ${message}` }, durationMs: 0 };
+}
+
+async function run(code: string): Promise<RunResult> {
+  const started = performance.now();
+  let javascript: string;
+  try {
+    javascript = await prepare(code);
+  } catch (error) {
+    return syntaxFailure(error);
+  }
+  return executeInWorker(javascript, started);
+}
+
+export function createJsRunner(): Runner {
+  return { id: 'js', label: 'JavaScript', load: () => Promise.resolve(), run };
 }

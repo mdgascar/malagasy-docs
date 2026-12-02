@@ -1,12 +1,15 @@
 ---
 /**
- * Landing page: headline, then an editor that types a receipt in TypeScript or PHP while a
- * preview fills in, then where it runs and the modules. Framework examples and use cases live in
- * the docs Guides. The page renders complete without JavaScript (and with reduced motion); the
- * script only replays it as typing. Every result shown is computed at build time (demo.ts).
+ * Landing page: headline, then an editor with the receipt code in TypeScript or PHP next to the
+ * invoice it prints, then where it runs and the modules. Framework examples and use cases live in
+ * the docs Guides. The page renders complete without JavaScript; the script only switches the
+ * editor tab and copies install commands. Every result shown is computed at build time (demo.ts).
  */
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
-import { fields, installs, landingSamples, modules, operatorName, type FieldId } from './demo.ts';
+import { INVOICE, JS_STACKS, MODULE_SLUG, PHP_STACKS } from './content.ts';
+import { fields, installs, modules, operatorName, type FieldId } from './demo.ts';
+import { highlightHtml } from './highlight.ts';
+import { landingSamples } from './samples.ts';
 
 interface Props {
   locale: Locale;
@@ -16,39 +19,6 @@ const { locale } = Astro.props;
 const s = (key: UiKey) => t(locale, key);
 const samples = landingSamples;
 const DEFAULT_SAMPLE = samples[0];
-/** The invoice is Malagasy content, the same in every page language (project lead, 2026-11-30). */
-const INVOICE = {
-  shop: 'Tsena Kely',
-  town: 'Antananarivo',
-  title: 'Faktiora',
-  number: 'Laharana 2026-0042',
-  date: 'Daty',
-  customer: 'Mpanjifa',
-  total: 'Fitambarany',
-  paid: 'Voaloa',
-  thanks: 'Misaotra!',
-};
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-};
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character] ?? character);
-/**
- * The highlighted lines of a sample as one HTML string: inside <pre>, any whitespace between the
- * line elements would show as blank lines, so they are joined with nothing in between.
- */
-const codeHtml = (sample: (typeof samples)[number]) =>
-  sample.lines
-    .map((line) => {
-      const tokens = line.tokens
-        .map((token) => `<span class="tk-${token.kind}">${escapeHtml(token.text)}</span>`)
-        .join('');
-      return `<span class="mg-line">${tokens === '' ? ' ' : tokens}</span>`;
-    })
-    .join('');
 const initial = (id: FieldId) => fields[id];
 const moduleLabel = {
   words: s('play.module.words'),
@@ -56,28 +26,7 @@ const moduleLabel = {
   ariary: s('play.module.ariary'),
   date: s('play.module.date'),
 };
-const jsStacks = [
-  'React',
-  'Next.js',
-  'Vue',
-  'Nuxt',
-  'Angular',
-  'Svelte',
-  'Astro',
-  'Node.js',
-  'Bun',
-  'Deno',
-  'Express',
-  'Browser',
-];
-const phpStacks = ['PHP', 'Laravel', 'Symfony', 'WordPress', 'Slim', 'Laminas'];
 const doc = (path: string) => localePath(locale, `/docs/${path}/`);
-const moduleSlug = {
-  words: 'number-words',
-  phone: 'phone-number',
-  ariary: 'ariary',
-  date: 'date-time',
-};
 ---
 
 <div class="not-content mg-landing">
@@ -133,7 +82,7 @@ const moduleSlug = {
         class="mg-code"
         data-code={sample.id}
         hidden={sample.id !== DEFAULT_SAMPLE.id}
-      ><code set:html={codeHtml(sample)} /></pre>)}
+      ><code set:html={highlightHtml(sample.source)} /></pre>)}
     </div>
 
     <article class="mg-invoice" lang="mg" aria-label={INVOICE.title}>
@@ -175,7 +124,7 @@ const moduleSlug = {
         <h3>{s('home.js.title')}</h3>
         <p>{s('home.js.lead')}</p>
         <ul class="mg-chips" aria-label={s('home.js.title')}>
-          {jsStacks.map((name) => (
+          {JS_STACKS.map((name) => (
             <li>{name}</li>
           ))}
         </ul>
@@ -197,7 +146,7 @@ const moduleSlug = {
         <h3>{s('home.php.title')}</h3>
         <p>{s('home.php.lead')}</p>
         <ul class="mg-chips" aria-label={s('home.php.title')}>
-          {phpStacks.map((name) => (
+          {PHP_STACKS.map((name) => (
             <li>{name}</li>
           ))}
         </ul>
@@ -223,7 +172,7 @@ const moduleSlug = {
     <h2 id="mg-modules-title">{s('home.modules')}</h2>
     <div class="mg-module-grid">
       {modules.map((module) => (
-        <a class="mg-module" href={doc(moduleSlug[module.id])}>
+        <a class="mg-module" href={doc(MODULE_SLUG[module.id])}>
           <span class="mg-module-name">{moduleLabel[module.id]}</span>
           <code class="mg-module-call">{module.call}</code>
           <span class="mg-module-result">{module.result}</span>
@@ -235,6 +184,8 @@ const moduleSlug = {
 
 <script>
   const COPIED_MS = 1500;
+
+  function ignoreRefusal(): void {}
 
   for (const demo of document.querySelectorAll<HTMLElement>('[data-demo]')) {
     const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -249,13 +200,10 @@ const moduleSlug = {
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     button.addEventListener('click', () => {
-      navigator.clipboard.writeText(button.dataset.copy ?? '').then(
-        () => {
-          button.textContent = button.dataset.done ?? '';
-          setTimeout(() => (button.textContent = button.dataset.label ?? ''), COPIED_MS);
-        },
-        () => {},
-      );
+      navigator.clipboard.writeText(button.dataset.copy ?? '').then(() => {
+        button.textContent = button.dataset.done ?? '';
+        setTimeout(() => (button.textContent = button.dataset.label ?? ''), COPIED_MS);
+      }, ignoreRefusal);
     });
   }
 </script>
@@ -269,7 +217,6 @@ const moduleSlug = {
     padding-bottom: 4rem;
   }
 
-  /* Hero */
   .mg-hero {
     padding-block: 3.5rem 2rem;
   }
@@ -277,8 +224,6 @@ const moduleSlug = {
   .mg-hero h1 {
     font-size: clamp(2.5rem, 6vw, 4rem);
     line-height: 1.05;
-    font-weight: 800;
-    letter-spacing: -0.035em;
     font-weight: 700;
     letter-spacing: -0.03em;
     color: var(--sl-color-white);
@@ -368,7 +313,6 @@ const moduleSlug = {
     color: var(--sl-color-white);
   }
 
-  /* Demo: editor + preview */
   .mg-demo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -482,7 +426,6 @@ const moduleSlug = {
     color: #8b949e;
   }
 
-  /* Sections */
   .mg-section {
     margin-top: 4rem;
   }
@@ -500,7 +443,6 @@ const moduleSlug = {
     color: var(--sl-color-white);
   }
 
-  /* Where it runs */
   .mg-platforms {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
@@ -584,7 +526,6 @@ const moduleSlug = {
     font-weight: 600;
   }
 
-  /* Modules */
   .mg-module-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
@@ -641,7 +582,6 @@ const moduleSlug = {
     }
   }
 
-  /* Invoice */
   .mg-inv-meta {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);

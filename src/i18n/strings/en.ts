@@ -28,6 +28,7 @@ export const en = {
   'a11y.siteNav': 'Site',
   'a11y.org': 'Mdgascar on GitHub',
   'play.code': 'Code',
+  'play.editor': 'Code editor',
   'play.language': 'Language',
   'play.moduleLabel': 'Module',
   'try.option': 'Option',

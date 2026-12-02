@@ -4,9 +4,9 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BASE_PATH } from '../src/config/brand.ts';
 
 const DIST = 'dist';
-const BASE = '/malagasy-intl-docs';
 const HREF = /href="([^"]+)"/g;
 const PAGE_EXTENSION = '.html';
 const INDEX = 'index.html';
@@ -36,7 +36,7 @@ function deadLinks(file: string): string[] {
     .map((href) => href.replaceAll('&amp;', '&'))
     .filter((href) => {
       const path = href.split(/[#?]/)[0] ?? '';
-      return !path.startsWith(BASE) || !exists(path.slice(BASE.length));
+      return !path.startsWith(BASE_PATH) || !exists(path.slice(BASE_PATH.length));
     });
 }
 

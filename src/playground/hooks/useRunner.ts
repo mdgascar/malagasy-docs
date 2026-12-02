@@ -21,9 +21,7 @@ export function useRunner(): RunnerState {
   const run = useCallback(async (language: LanguageId, code: string) => {
     const ticket = ++latest.current;
     setBusy(true);
-    const runner = runnerFor(language);
-    await runner.load();
-    const outcome = await runner.run(code);
+    const outcome = await runnerFor(language).run(code);
     if (ticket === latest.current) {
       setResult(outcome);
       setBusy(false);

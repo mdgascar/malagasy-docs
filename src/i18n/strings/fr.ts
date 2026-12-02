@@ -30,6 +30,7 @@ export const fr: Record<UiKey, string> = {
   'a11y.siteNav': 'Site',
   'a11y.org': 'Mdgascar sur GitHub',
   'play.code': 'Code',
+  'play.editor': 'Éditeur de code',
   'play.language': 'Langage',
   'play.moduleLabel': 'Module',
   'try.option': 'Option',
