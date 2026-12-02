@@ -10,7 +10,7 @@ export const INVOICE = {
   customer: 'Mpanjifa',
   total: 'Fitambarany',
   paid: 'Voaloa',
-  thanks: 'Misaotra!',
+  thanks: 'Misaotra !',
 };
 
 export const JS_STACKS = [

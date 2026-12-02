@@ -34,7 +34,7 @@ export const fr: Record<UiKey, string> = {
   'play.language': 'Langage',
   'play.moduleLabel': 'Module',
   'try.option': 'Option',
-  'home.title': 'Les données malgaches, justes en un appel.',
+  'home.title': 'Les données malgaches, justes en un appel',
   'home.start': 'Commencer',
   'home.play': 'Bac à sable',
   'home.copy': 'Copier',

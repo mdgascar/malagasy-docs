@@ -32,7 +32,7 @@ export const en = {
   'play.language': 'Language',
   'play.moduleLabel': 'Module',
   'try.option': 'Option',
-  'home.title': 'Malagasy data, right in one call.',
+  'home.title': 'Malagasy data, right in one call',
   'home.start': 'Get started',
   'home.play': 'Playground',
   'home.copy': 'Copy',

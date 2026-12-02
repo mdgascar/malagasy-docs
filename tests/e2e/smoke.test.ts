@@ -79,7 +79,7 @@ test('untranslated pages fall back to English with a notice', async ({ page }) =
 test('the landing shows real calls and the invoice they print', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Malagasy data, right in one call.',
+    'Malagasy data, right in one call',
   );
   const demo = page.getByRole('region', { name: 'Code and its result' });
   const invoice = demo.getByRole('article', { name: 'Faktiora' });
