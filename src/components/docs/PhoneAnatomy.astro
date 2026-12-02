@@ -11,7 +11,7 @@ import {
   OPERATOR_NAMES,
   parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
-import { toLocale } from '../../i18n/ui.ts';
+import { toLocale, t } from '../../i18n/ui.ts';
 
 interface Props {
   number: string;
@@ -19,25 +19,14 @@ interface Props {
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const text = {
-  en: {
-    country: 'Country code',
-    prefix: 'Operator prefix',
-    subscriber: 'Subscriber number',
-    reads: 'The library reads',
-    operator: 'Operator',
-    type: 'Line',
-    area: 'Town',
-  },
-  fr: {
-    country: 'Indicatif pays',
-    prefix: 'Préfixe opérateur',
-    subscriber: 'Numéro de l’abonné',
-    reads: 'La bibliothèque lit',
-    operator: 'Opérateur',
-    type: 'Ligne',
-    area: 'Ville',
-  },
-}[locale];
+  country: t(locale, 'phoneAnatomy.country'),
+  prefix: t(locale, 'phoneAnatomy.prefix'),
+  subscriber: t(locale, 'phoneAnatomy.subscriber'),
+  reads: t(locale, 'phoneAnatomy.reads'),
+  operator: t(locale, 'phoneAnatomy.operator'),
+  type: t(locale, 'phoneAnatomy.type'),
+  area: t(locale, 'phoneAnatomy.area'),
+};
 
 const phone = parsePhone(Astro.props.number);
 const [country = '', prefix = '', ...subscriber] = formatPhone(

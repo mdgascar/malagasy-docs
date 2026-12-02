@@ -11,21 +11,12 @@ interface Props {
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const labels = {
-  en: {
-    npm: 'Using npm',
-    utils: 'All modules (utils)',
-    composer: 'Using Composer',
-    laravel: 'Using Laravel',
-    symfony: 'Using Symfony',
-  },
-  fr: {
-    npm: 'Avec npm',
-    utils: 'Tous les modules (utils)',
-    composer: 'Avec Composer',
-    laravel: 'Avec Laravel',
-    symfony: 'Avec Symfony',
-  },
-}[locale];
+  npm: t(locale, 'methods.npm'),
+  utils: t(locale, 'methods.utils'),
+  composer: t(locale, 'methods.composer'),
+  laravel: t(locale, 'methods.laravel'),
+  symfony: t(locale, 'methods.symfony'),
+};
 const methods = [
   { slug: 'using-npm', label: labels.npm, language: 'JavaScript' },
   { slug: 'using-malagasy-intl', label: labels.utils, language: 'JavaScript' },
