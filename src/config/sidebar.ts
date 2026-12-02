@@ -58,6 +58,11 @@ export const sidebar: Sidebar = [
         translations: { fr: 'Choisir ses réglages une fois' },
         link: '/docs/guides/one-place-for-settings/',
       },
+      {
+        label: 'Which function do I need?',
+        translations: { fr: 'Quelle fonction choisir ?' },
+        link: '/docs/guides/cheat-sheet/',
+      },
     ],
   },
   {
