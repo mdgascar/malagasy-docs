@@ -53,6 +53,11 @@ export const sidebar: Sidebar = [
         translations: { fr: 'Cas d’usage' },
         link: '/docs/guides/use-cases/',
       },
+      {
+        label: 'Choose your settings once',
+        translations: { fr: 'Choisir ses réglages une fois' },
+        link: '/docs/guides/one-place-for-settings/',
+      },
     ],
   },
   {
