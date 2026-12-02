@@ -36,7 +36,7 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
    ```
 
    `mg_phone` passes for `034 12 345 67` or `+261 34 12 345 67` and fails for `031 12 345 67`.
-   `mg_ariary` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON. Messages come in English
+   `mg_ariary` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON, from 0 up; `mg_ariary:negative` also accepts negative amounts such as refunds. Messages come in English
    and French.
 
 3. ### Cast model attributes
