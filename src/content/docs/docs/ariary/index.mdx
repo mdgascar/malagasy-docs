@@ -242,6 +242,27 @@ Reading and converting never round. When a number cannot hold the amount exactly
   </TabItem>
 </Tabs>
 
+## While the user types
+
+`formatAmountInput` groups an amount field as it is typed, with the same separators as `formatAriary`. It keeps only digits and the decimal separator and never reads the amount, so it never throws for the text.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatAmountInput } from '@mdgascar/ariary';
+
+    formatAmountInput('1500'); // '1 500'
+    formatAmountInput('Ar 1500,'); // '1 500,'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Ariary::formatInput('1500'); // '1 500'
+    Ariary::formatInput('Ar 1500,'); // '1 500,'
+    ```
+  </TabItem>
+</Tabs>
+
 ## Errors
 
 | Input | Error code |

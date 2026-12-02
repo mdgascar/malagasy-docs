@@ -242,6 +242,27 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
   </TabItem>
 </Tabs>
 
+## Pendant la saisie
+
+`formatAmountInput` groupe un champ de montant au fil de la frappe, avec les mêmes séparateurs que `formatAriary`. Il garde seulement les chiffres et le séparateur décimal et ne lit jamais le montant : il ne lève donc jamais d’exception pour le texte.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatAmountInput } from '@mdgascar/ariary';
+
+    formatAmountInput('1500'); // '1 500'
+    formatAmountInput('Ar 1500,'); // '1 500,'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Ariary::formatInput('1500'); // '1 500'
+    Ariary::formatInput('Ar 1500,'); // '1 500,'
+    ```
+  </TabItem>
+</Tabs>
+
 ## Erreurs
 
 | Entrée | Code d’erreur |

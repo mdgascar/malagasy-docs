@@ -153,6 +153,27 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
+## Pendant la saisie
+
+`formatPhoneInput` groupe ce qui est déjà tapé, comme un numéro complet. Il garde seulement les chiffres et un `+` au début, et ne vérifie jamais le numéro : il ne lève donc jamais d’exception.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatPhoneInput } from '@mdgascar/phone-number';
+
+    formatPhoneInput('0341234'); // '034 12 34'
+    formatPhoneInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    PhoneNumber::formatInput('0341234'); // '034 12 34'
+    PhoneNumber::formatInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+</Tabs>
+
 ## Erreurs
 
 | Entrée                                              | Code d’erreur         |

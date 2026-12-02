@@ -153,6 +153,27 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
+## While the user types
+
+`formatPhoneInput` groups what has been typed so far, like a finished number. It keeps only digits and a leading `+`, and it never checks the number, so it never throws.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatPhoneInput } from '@mdgascar/phone-number';
+
+    formatPhoneInput('0341234'); // '034 12 34'
+    formatPhoneInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    PhoneNumber::formatInput('0341234'); // '034 12 34'
+    PhoneNumber::formatInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+</Tabs>
+
 ## Errors
 
 | Input                                              | Error code         |

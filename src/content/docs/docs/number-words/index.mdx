@@ -204,6 +204,28 @@ The whole part comes first, then `faingo` (the comma), then the digits after the
 
 <Aside title="PHP: declare(strict_types=1)">`NumberWords::spell()` keeps each type as it is: `spell(2.5)` is `roa faingo dimy`. Declare `strict_types=1` in your files anyway: without it, PHP quietly turns a float passed to any `int` parameter into an int, so `2.5` becomes `2` before the library sees it.</Aside>
 
+## Reading ordinals back
+
+`parseOrdinal` turns an ordinal back into the number, the inverse of `spellOrdinal`. `safeParseOrdinal` returns the error and `tryParseOrdinal` returns nothing instead of throwing.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseOrdinal } from '@mdgascar/number-words';
+
+    parseOrdinal('voalohany'); // 1
+    parseOrdinal('fahatelo'); // 3
+    parseOrdinal('fahiraika ambin\'ny folo'); // 11
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    NumberWords::parseOrdinal('voalohany')->value(); // 1
+    NumberWords::parseOrdinal('fahatelo')->value(); // 3
+    ```
+  </TabItem>
+</Tabs>
+
 ## Errors
 
 | Input | Error code |

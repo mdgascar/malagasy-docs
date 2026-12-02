@@ -177,6 +177,32 @@ Inutile de nettoyer les valeurs avant d'appeler la bibliothèque. Les dates et l
 
 Un texte avec un fuseau horaire (`Z`, `+03:00`, `-05:00`) est un instant, lu à **l'heure de Madagascar : UTC+3 toute l'année, sans heure d'été**. Une valeur de `new Date().toISOString()` n'a donc pas besoin de conversion, et le jour peut changer : `2026-11-23T22:30:00Z` est déjà le 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu dans ses propres champs locaux, comme avant.
 
+## Relire une date et une heure
+
+`parseDateTime` relit ce que `spellDateTime` écrit : une date dans n’importe quel style, puis `amin'ny` et l’heure en mots. `safeParseDateTime` et `tryParseDateTime` ne lèvent pas d’exception.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseDateTime } from '@mdgascar/date-time';
+
+    parseDateTime("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    // { year: 2026, month: 11, day: 23, hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    $value = MalagasyDateTime::parse("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    $value->date->day; // 23
+    $value->time->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
+## Millisecondes Unix et dates PHP
+
+`formatDate`, `spellTime` et `spellDateTime` acceptent aussi des millisecondes Unix, comme `Date.now()`, lues en heure de Madagascar. Un nombre est lu comme des millisecondes seulement entre 2001 et 2200 ; tout autre nombre donne `INVALID_TYPE`, car ce sont probablement des secondes. En PHP, utilisez `fromMilliseconds()` ou `fromDateTime()`.
+
 ## Erreurs
 
 | Entrée                                         | Code d’erreur       |

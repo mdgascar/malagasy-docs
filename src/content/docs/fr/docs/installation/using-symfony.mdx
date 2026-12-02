@@ -43,7 +43,7 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
    `MalagasyPhone` accepte `034 12 345 67` ou `+261 34 12 345 67` et refuse
    `031 12 345 67`. `AriaryAmount` accepte `Ar 1 500`, `1 500,50` ou `1500` venant de JSON, à partir de 0 (`sign: AllowedSign::Any` accepte aussi les montants négatifs).
-   Les messages existent en anglais et en français.
+   Les messages existent en anglais et en français. `MalagasyText(ReadableText::Date)` (aussi `Words`, `Ordinal`, `Time`, `DateTime`) accepte le texte que la bibliothèque lit, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`). Dans Twig, `|mg_phone_input` et `|mg_amount_input` groupent un champ pendant la saisie.
 
 3. ### Enregistrer des objets valeur avec Doctrine
 

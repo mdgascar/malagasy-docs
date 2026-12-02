@@ -1,6 +1,6 @@
 ---
 title: Parsing and errors
-description: Every malagasy-intl function rejects bad input with the same four error codes in every language. Parsers come in three forms, so you choose between exceptions, error codes and plain absence.
+description: Every malagasy-intl function rejects bad input with the same error codes in every language. Parsers come in three forms, so you choose between exceptions, error codes and plain absence.
 kicker: Getting started
 ---
 
@@ -103,3 +103,30 @@ Every writing function has two safe forms, named like the parsers: `safe…` ret
 <Results fn="safeFormatDate" layout="table" calls={[['2026-11-23'], ['2026-02-30']]} />
 
 In PHP the forms are `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Ariary::tryFromText()`, `MalagasyDate::tryFromString()`, `MalagasyTime::tryFromString()` and the others, each with its `safe…()` twin.
+
+## Messages for your users
+
+Each error code has a ready message in English and French, so a form can show why an input was rejected without you writing the text.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { describeError, safeParsePhone } from '@mdgascar/malagasy-intl';
+
+    const result = safeParsePhone('031 12 345 67');
+    if (!result.success) describeError(result.error, 'fr'); // the French message of UNKNOWN_OPERATOR
+    describeError('INVALID_FORMAT'); // 'This value is not written in a format we can read.'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MalagasyIntl\ErrorCode;
+    use Mdgascar\MalagasyIntl\MessageLocale;
+
+    ErrorCode::InvalidFormat->describe(); // 'This value is not written in a format we can read.'
+    ErrorCode::InvalidFormat->describe(MessageLocale::French);
+    ```
+  </TabItem>
+</Tabs>
+
+The messages are written for the end user of a form, not for developers. For one object that holds every writer and the messages, see [Choose your settings once](/malagasy-intl-docs/docs/guides/one-place-for-settings/).

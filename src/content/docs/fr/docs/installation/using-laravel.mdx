@@ -37,7 +37,7 @@ import InstallMethods from '../../../../../components/InstallMethods.astro';
 
    `mg_phone` accepte `034 12 345 67` ou `+261 34 12 345 67` et refuse `031 12 345 67`.
    `mg_ariary` accepte `Ar 1 500`, `1 500,50` ou `1500` venant de JSON, à partir de 0 ; `mg_ariary:negative` accepte aussi les montants négatifs, comme les remboursements. Les messages existent
-   en anglais et en français.
+   en anglais et en français. `mg_words`, `mg_ordinal`, `mg_date`, `mg_time` et `mg_datetime` acceptent le texte que la bibliothèque lit, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`, `fahatelo`). Dans Blade, `@mgPhoneInput($old)` et `@mgAmountInput($old)` groupent un champ pendant la saisie.
 
 3. ### Typer les attributs du modèle
 

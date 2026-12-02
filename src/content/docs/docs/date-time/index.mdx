@@ -177,6 +177,32 @@ You do not need to clean values before calling the library. Dates and times as d
 
 Text with a time zone (`Z`, `+03:00`, `-05:00`) is an instant, and it is read in **Madagascar time: UTC+3 all year, with no daylight saving**. So a value from `new Date().toISOString()` needs no conversion, and the day can change: `2026-11-23T22:30:00Z` is already 24 November, 01:30, in Madagascar. A `Date` or `DateTime` object is read in its own local fields, as before.
 
+## Reading a date and time back
+
+`parseDateTime` reads what `spellDateTime` writes: a date in any style, then `amin'ny` and the time in words. `safeParseDateTime` and `tryParseDateTime` do not throw.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseDateTime } from '@mdgascar/date-time';
+
+    parseDateTime("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    // { year: 2026, month: 11, day: 23, hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    $value = MalagasyDateTime::parse("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    $value->date->day; // 23
+    $value->time->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
+## Unix milliseconds and PHP dates
+
+`formatDate`, `spellTime` and `spellDateTime` also take Unix milliseconds, such as `Date.now()`, read in Madagascar time. A number is read as milliseconds only between 2001 and 2200; any other number is `INVALID_TYPE`, because it is probably seconds. In PHP, use `fromMilliseconds()` or `fromDateTime()`.
+
 ## Errors
 
 | Input                                         | Error code       |
