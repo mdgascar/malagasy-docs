@@ -77,7 +77,7 @@ import Results from '../../../../components/docs/Results.astro';
 
 ## Saying the time
 
-`spellTime` says a time of day in Malagasy: the hour on a 12-hour clock, then `sy` and the minutes counted with `minitra`, then the part of the day (`alina` 0–3 and 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` reads it back.
+`spellTime` says a time of day in Malagasy: the hour on a 12-hour clock and `ora` (hour), then `sy` and the minutes counted with `minitra`, then the part of the day (`alina` 0–3 and 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` reads it back.
 
 <DayParts />
 
@@ -88,19 +88,19 @@ import Results from '../../../../components/docs/Results.astro';
     ```ts
     import { parseTime, spellTime } from '@mdgascar/date-time';
 
-    spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
-    spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
-    spellTime('17:45'); // "amin'ny dimy sy dimy amby efapolo minitra tolakandro"
-    parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
+    spellTime('07:15'); // "amin'ny fito ora sy dimy ambin'ny folo minitra maraina"
+    spellTime('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
+    spellTime('17:45'); // "amin'ny dimy ora sy dimy amby efapolo minitra tolakandro"
+    parseTime("amin'ny roa ora sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     use Mdgascar\MalagasyIntl\DateTime\MalagasyTime;
 
-    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
-    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy telopolo minitra tolakandro"
-    MalagasyTime::parse("amin'ny roa sy telopolo minitra tolakandro")->hour; // 14
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito ora sy dimy ambin'ny folo minitra maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa ora sy telopolo minitra tolakandro"
+    MalagasyTime::parse("amin'ny roa ora sy telopolo minitra tolakandro")->hour; // 14
     ```
   </TabItem>
 </Tabs>
@@ -116,8 +116,8 @@ import Results from '../../../../components/docs/Results.astro';
     ```ts
     import { spellDateTime } from '@mdgascar/date-time';
 
-    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
-    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
+    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -125,7 +125,7 @@ import Results from '../../../../components/docs/Results.astro';
     use Mdgascar\MalagasyIntl\DateTime\DateStyle;
     use Mdgascar\MalagasyIntl\DateTime\MalagasyDateTime;
 
-    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
     MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
     ```
   </TabItem>
@@ -158,6 +158,52 @@ Weekdays use ISO numbers: Monday is 1, Sunday is 7.
     ```
   </TabItem>
 </Tabs>
+
+## Input from databases and APIs
+
+You do not need to clean values before calling the library. Dates and times as databases and APIs write them are read directly:
+
+- a **time after a date** is ignored by `formatDate` (`2026-11-23 14:30:45`);
+- a **month or day with one digit** (`2026-1-5`) is read;
+- **seconds** are dropped, never rounded: `14:30:59` is said as 14:30;
+- `9h30` and `14h` work like `09:30` and `14:00`;
+- numeric dates may use `-` or `.` as well as `/` (`23-11-2026`, `23.11.2026`).
+
+<Results fn="formatDate" layout="table" labels={['one-digit month and day', 'a time after the date', 'a time zone (UTC)', 'a time zone that changes the day']} calls={[['2026-1-5'], ['2026-11-23 14:30:45'], ['2026-11-23T14:30:00Z'], ['2026-11-23T22:30:00Z']]} />
+
+<Results fn="spellTime" layout="table" labels={['hours and minutes', 'with seconds', 'with an h', 'with a time zone']} calls={[['14:30'], ['14:30:45'], ['9h30'], ['14:30Z']]} />
+
+### Time zones
+
+Text with a time zone (`Z`, `+03:00`, `-05:00`) is an instant, and it is read in **Madagascar time: UTC+3 all year, with no daylight saving**. So a value from `new Date().toISOString()` needs no conversion, and the day can change: `2026-11-23T22:30:00Z` is already 24 November, 01:30, in Madagascar. A `Date` or `DateTime` object is read in its own local fields, as before.
+
+## Reading a date and time back
+
+<TryItBox module="date" variant="readDateTime" />
+
+`parseDateTime` reads what `spellDateTime` writes: a date in any style, then `amin'ny` and the time in words. `safeParseDateTime` and `tryParseDateTime` do not throw.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseDateTime } from '@mdgascar/date-time';
+
+    parseDateTime("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    // { year: 2026, month: 11, day: 23, hour: 14, minute: 30 }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    $value = MalagasyDateTime::parse("23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro");
+    $value->date->day; // 23
+    $value->time->hour; // 14
+    ```
+  </TabItem>
+</Tabs>
+
+## Unix milliseconds and PHP dates
+
+`formatDate`, `spellTime` and `spellDateTime` also take Unix milliseconds, such as `Date.now()`, read in Madagascar time. A number is read as milliseconds only between 2001 and 2200; any other number is `INVALID_TYPE`, because it is probably seconds. In PHP, use `fromMilliseconds()` or `fromDateTime()`.
 
 ## Errors
 

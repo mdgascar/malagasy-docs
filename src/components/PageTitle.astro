@@ -4,21 +4,25 @@
  */
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 
-const PAGE_TITLE_ID = '_top'; // Starlight links "Overview" in the table of contents to this id.
+/** Starlight links "Overview" in the table of contents to this id. */
+const PAGE_TITLE_ID = '_top';
 
 const route = Astro.locals.starlightRoute;
 const { title, description, kicker, template } = route.entry.data;
 
 type Entry = StarlightRouteData['sidebar'][number];
+
 function groupOfCurrent(entries: Entry[], parent?: string): string | undefined {
   for (const entry of entries) {
-    if (entry.type === 'link' && entry.isCurrent) return parent;
-    if (entry.type === 'group') {
-      const found = groupOfCurrent(entry.entries, entry.label);
-      if (found !== undefined) return found;
-    }
+    const found = groupOfEntry(entry, parent);
+    if (found !== undefined) return found;
   }
   return undefined;
+}
+
+function groupOfEntry(entry: Entry, parent: string | undefined): string | undefined {
+  if (entry.type === 'link') return entry.isCurrent ? parent : undefined;
+  return groupOfCurrent(entry.entries, entry.label);
 }
 
 const label = kicker ?? groupOfCurrent(route.sidebar);

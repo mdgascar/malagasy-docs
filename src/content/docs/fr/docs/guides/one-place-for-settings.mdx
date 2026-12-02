@@ -1,0 +1,51 @@
+---
+title: Choisir ses réglages une fois
+description: Un objet avec toutes les fonctions d’écriture de la bibliothèque et vos choix intégrés, en TypeScript et en PHP.
+kicker: Guides
+---
+
+Chaque fonction d’écriture a des options : le système de nombres, la présentation de l’argent, le format du téléphone, le style de date. Les passer à chaque appel est du bruit. Choisissez-les une fois, puis appelez des fonctions simples partout.
+
+## TypeScript
+
+```ts
+import { createMalagasy } from '@mdgascar/malagasy-intl';
+
+const mg = createMalagasy({ phoneFormat: 'international' });
+
+mg.words(21); // 'iraika amby roapolo'
+mg.ordinal(3); // 'fahatelo'
+mg.money(1500); // '1 500 Ar'
+mg.phone('0341234567'); // '+261 34 12 345 67'
+mg.date('2026-11-23'); // '23 Novambra 2026'
+mg.time('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
+mg.error('INVALID_FORMAT', 'fr'); // un message pour l’utilisateur, en français
+```
+
+## PHP
+
+```php
+use Mdgascar\MalagasyIntl\Malagasy;
+use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumberFormat;
+
+$mg = new Malagasy(phoneFormat: PhoneNumberFormat::International);
+
+$mg->words(21);           // 'iraika amby roapolo'
+$mg->phone('0341234567'); // '+261 34 12 345 67'
+$mg->date('2026-11-23');  // '23 Novambra 2026'
+```
+
+## Réglages
+
+| Réglage       | Valeurs                                          | Par défaut                    |
+| ------------- | ------------------------------------------------ | ----------------------------- |
+| `system`      | mots `standard` ou `traditional`                 | `standard`                    |
+| `ariary`      | les options de présentation de `formatAriary`    | `1 500 Ar`                    |
+| `phoneFormat` | `national`, `international` ou `e164`            | `national`                    |
+| `dateStyle`   | `long`, `full`, `medium`, `short` ou `numeric`   | le défaut de la bibliothèque (long) |
+
+En TypeScript, un réglage qui n’existe pas donne `INVALID_TYPE`. En PHP le constructeur est typé : impossible de se tromper de nom.
+
+## Dates depuis `Date.now()`
+
+`date`, `time` et `dateTime` acceptent aussi des millisecondes Unix, comme `Date.now()`, et un objet date PHP. Un nombre est lu comme des millisecondes seulement entre 2001 et 2200 ; tout autre nombre donne `INVALID_TYPE`, car ce sont probablement des secondes.

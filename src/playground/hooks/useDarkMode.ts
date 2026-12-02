@@ -1,14 +1,14 @@
 /** Follows the docs' theme: Starlight sets data-theme on <html>. */
 import { useEffect, useState } from 'react';
 
-const read = () => document.documentElement.dataset['theme'] === 'dark';
+const isDarkTheme = () => document.documentElement.dataset['theme'] === 'dark';
 
 export function useDarkMode(): boolean {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    setDark(read());
+    setDark(isDarkTheme());
     const observer = new MutationObserver(() => {
-      setDark(read());
+      setDark(isDarkTheme());
     });
     observer.observe(document.documentElement, {
       attributes: true,

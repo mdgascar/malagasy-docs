@@ -1,8 +1,11 @@
 /** Extra <head> tags from the Mdgascar brand kit: icons, theme colour, link previews. */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 
-const SITE = 'https://mdgascar.github.io/malagasy-intl-docs';
-const BRAND_COLOR = '#11141A'; // ink behind the MG logo
+import { BASE_PATH, BRAND_COLOR, SITE_URL } from './brand.ts';
+
+const FAVICON_SIZE = '192x192';
+const SOCIAL_BANNER_WIDTH = '1280';
+const SOCIAL_BANNER_HEIGHT = '640';
 
 export const head: NonNullable<StarlightUserConfig['head']> = [
   {
@@ -10,17 +13,17 @@ export const head: NonNullable<StarlightUserConfig['head']> = [
     attrs: {
       rel: 'icon',
       type: 'image/png',
-      sizes: '192x192',
-      href: '/malagasy-intl-docs/brand/favicon-192.png',
+      sizes: FAVICON_SIZE,
+      href: `${BASE_PATH}/brand/favicon-192.png`,
     },
   },
   {
     tag: 'link',
-    attrs: { rel: 'apple-touch-icon', href: '/malagasy-intl-docs/brand/favicon-180.png' },
+    attrs: { rel: 'apple-touch-icon', href: `${BASE_PATH}/brand/favicon-180.png` },
   },
   { tag: 'meta', attrs: { name: 'theme-color', content: BRAND_COLOR } },
-  { tag: 'meta', attrs: { property: 'og:image', content: `${SITE}/brand/social-banner.png` } },
-  { tag: 'meta', attrs: { property: 'og:image:width', content: '1280' } },
-  { tag: 'meta', attrs: { property: 'og:image:height', content: '640' } },
+  { tag: 'meta', attrs: { property: 'og:image', content: `${SITE_URL}/brand/social-banner.png` } },
+  { tag: 'meta', attrs: { property: 'og:image:width', content: SOCIAL_BANNER_WIDTH } },
+  { tag: 'meta', attrs: { property: 'og:image:height', content: SOCIAL_BANNER_HEIGHT } },
   { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 ];

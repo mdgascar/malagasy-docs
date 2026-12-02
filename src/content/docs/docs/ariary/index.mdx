@@ -34,12 +34,12 @@ Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousan
     ```ts
     import { formatAriary } from '@mdgascar/ariary';
 
-    formatAriary(1500); // 'Ar 1 500'
-    formatAriary(1500.5); // 'Ar 1 500,5'
-    formatAriary(2026000, { grouping: 'dot' }); // 'Ar 2.026.000'
-    formatAriary(1234567.89, { grouping: 'dot' }); // 'Ar 1.234.567,89'
+    formatAriary(1500); // '1 500 Ar'
+    formatAriary(1500.5); // '1 500,5 Ar'
+    formatAriary(2026000, { grouping: 'dot' }); // '2.026.000 Ar'
+    formatAriary(1234567.89, { grouping: 'dot' }); // '1.234.567,89 Ar'
     formatAriary(1500, { symbolPosition: 'after' }); // '1 500 Ar'
-    formatAriary(1500, { currencyDisplay: 'code' }); // 'MGA 1 500'
+    formatAriary(1500, { currencyDisplay: 'code' }); // '1 500 MGA'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -49,12 +49,12 @@ Amounts are numbers, whole or decimal, with no upper limit in the rules. Thousan
     use Mdgascar\MalagasyIntl\Ariary\Grouping;
     use Mdgascar\MalagasyIntl\Ariary\SymbolPosition;
 
-    Ariary::fromInt(1500)->format(); // 'Ar 1 500'
-    Ariary::fromFloat(1500.5)->format(); // 'Ar 1 500,5'
-    Ariary::fromInt(2026000)->format(Grouping::Dot); // 'Ar 2.026.000'
-    Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // 'Ar 1.234.567,89'
+    Ariary::fromInt(1500)->format(); // '1 500 Ar'
+    Ariary::fromFloat(1500.5)->format(); // '1 500,5 Ar'
+    Ariary::fromInt(2026000)->format(Grouping::Dot); // '2.026.000 Ar'
+    Ariary::fromFloat(1234567.89)->format(Grouping::Dot); // '1.234.567,89 Ar'
     Ariary::fromInt(1500)->format(position: SymbolPosition::After); // '1 500 Ar'
-    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // 'MGA 1 500'
+    Ariary::fromInt(1500)->format(currency: CurrencyDisplay::Code); // '1 500 MGA'
     ```
   </TabItem>
 </Tabs>
@@ -67,11 +67,11 @@ How amounts are written and read, in one place:
 
 | | Writing (`formatAriary`) | Reading (`parseAriary`) |
 | --- | --- | --- |
-| Thousands | A no-break space by default (`Ar 1 500`), or a dot (`Ar 1.500`) | A space, a no-break space, a narrow no-break space or a dot, the same one throughout; groups of three |
-| Decimals | A comma by default (`Ar 1 500,50`) | A comma by default: `1,500` is 1.5 Ar |
+| Thousands | A no-break space by default (`1 500 Ar`), or a dot (`1.500 Ar`) | A space, a no-break space, a narrow no-break space or a dot, the same one throughout; groups of three |
+| Decimals | A comma by default (`1 500,50 Ar`) | A comma by default: `1,500` is 1.5 Ar |
 | Currency | `Ar` before the amount by default, or after it, or the code `MGA` | `Ar`, `MGA` or `Ariary`, before or after, or none |
-| No grouping | Opt-in: `{ grouping: 'none' }` writes `Ar 1500,50` | The same option reads only plain numbers: `1500,50` |
-| English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `Ar 1,500.50` | The same options read `1,500.50` |
+| No grouping | Opt-in: `{ grouping: 'none' }` writes `1500,50 Ar` | The same option reads only plain numbers: `1500,50` |
+| English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `1,500.50 Ar` | The same options read `1,500.50` |
 | Rejected | | Signs, leading zeros, other currencies, mixed separators, groups of the wrong size |
 
 ## Reading amounts typed by users
@@ -100,7 +100,7 @@ With `grouping: 'none'`, only digits and one decimal mark are accepted: the stri
 | --- | --- | --- | --- |
 | `grouping` | `'space'` (default), `'dot'`, `'comma'`, `'none'` | The thousands separator written | The only thousands separator accepted; without it, spaces and dots |
 | `decimal` | `'comma'` (default), `'dot'` | The decimal mark written | The decimal mark accepted |
-| `symbolPosition` | `'before'` (default), `'after'` | `Ar 1 500` or `1 500 Ar` | Not an option: both positions are read |
+| `symbolPosition` | `'after'` (default), `'before'` | `1 500 Ar` or `Ar 1 500` | Not an option: both positions are read |
 | `currencyDisplay` | `'symbol'` (default), `'code'` | `Ar` or `MGA` | Not an option: `Ar`, `MGA` and `Ariary` are read |
 | `as` | `'number'` (default), `'text'` | | A number, or the exact digits as text |
 
@@ -145,7 +145,7 @@ Every option defaults to the Malagasy way. For text written in another conventio
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // 'Ar 1,500.5'
+    formatAriary(1500.5, { grouping: 'comma', decimal: 'dot' }); // '1,500.5 Ar'
     parseAriary('1,500.50', { grouping: 'comma', decimal: 'dot' }); // 1500.5
     parseAriary('1,500', { grouping: 'comma', decimal: 'dot' }); // 1500
     formatAriary(1500, { grouping: 'comma' }); // throws MalagasyIntlError INVALID_TYPE: same as the decimal comma
@@ -155,7 +155,7 @@ Every option defaults to the Malagasy way. For text written in another conventio
     ```php
     use Mdgascar\MalagasyIntl\Ariary\DecimalSeparator;
 
-    Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // 'Ar 1,500.5'
+    Ariary::fromFloat(1500.5)->format(Grouping::Comma, decimal: DecimalSeparator::Dot); // '1,500.5 Ar'
     Ariary::parse('1,500.50', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500.5
     Ariary::parse('1,500', Grouping::Comma, DecimalSeparator::Dot)->amount(); // 1500
     Ariary::fromInt(1500)->format(Grouping::Comma); // throws MalagasyIntlException, ErrorCode::InvalidType
@@ -186,6 +186,14 @@ For receipts and cheques: the amount in Malagasy words followed by `ariary`. Dec
   </TabItem>
 </Tabs>
 
+## Negative amounts
+
+A negative amount takes the minus sign right before the digits: a refund, a balance, a debt. It reads back the same way. Amounts in words and FMG conversions stay from 0.
+
+<Results fn="formatAriary" layout="table" calls={[[-1500], [-1500, { symbolPosition: 'before' }], ['-0.5']]} />
+
+<Results fn="safeParseAriary" layout="table" calls={[['-1 500 Ar'], ['Ar -1 500'], ['- 1 500'], ['1 500-']]} />
+
 ## Old Malagasy francs (FMG)
 
 5 FMG = 1 Ar. The conversion is exact in decimal, so francs that do not divide by 5 give decimal ariary, never a rounding artefact.
@@ -199,8 +207,8 @@ For receipts and cheques: the amount in Malagasy words followed by `ariary`. Dec
     fmgToAriary(7501); // 1500.2
     ariaryToFmg(1500); // 7500
     ariaryToFmg(0.07); // 0.35 (exact, never 0.35000000000000003)
-    formatFmg(7500); // 'Fmg 7 500'
-    formatFmg(7500.5); // 'Fmg 7 500,5'
+    formatFmg(7500); // '7 500 Fmg'
+    formatFmg(7500.5); // '7 500,5 Fmg'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -209,8 +217,8 @@ For receipts and cheques: the amount in Malagasy words followed by `ariary`. Dec
     Ariary::fromFmg(7501)->amount(); // 1500.2
     Ariary::fromInt(1500)->toFmg(); // 7500
     Ariary::fromFloat(0.07)->toFmg(); // 0.35 (exact)
-    Ariary::formatFmg(7500); // 'Fmg 7 500'
-    Ariary::formatFmg(7500.5); // 'Fmg 7 500,5'
+    Ariary::formatFmg(7500); // '7 500 Fmg'
+    Ariary::formatFmg(7500.5); // '7 500,5 Fmg'
     ```
   </TabItem>
 </Tabs>
@@ -223,13 +231,36 @@ Reading and converting never round. When a number cannot hold the amount exactly
   <TabItem label="JavaScript">
     ```ts
     parseAriary('1 500,50 Ar', { as: 'text' }); // '1500.5'
-    formatAriary('1500.25'); // 'Ar 1 500,25' (text in, written exactly)
+    formatAriary('1500.25'); // '1 500,25 Ar' (text in, written exactly)
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     Ariary::parse('1 500,50 Ar')->digits; // '1500.5'
-    Ariary::fromText('1500.25')->format(); // 'Ar 1 500,25'
+    Ariary::fromText('1500.25')->format(); // '1 500,25 Ar'
+    ```
+  </TabItem>
+</Tabs>
+
+## While the user types
+
+<TryItBox module="ariary" variant="typeAmount" examples={['1500', '1500,5']} />
+
+`formatAmountInput` groups an amount field as it is typed, with the same separators as `formatAriary`. It keeps only digits and the decimal separator and never reads the amount, so it never throws for the text.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatAmountInput } from '@mdgascar/ariary';
+
+    formatAmountInput('1500'); // '1 500'
+    formatAmountInput('Ar 1500,'); // '1 500,'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Ariary::formatInput('1500'); // '1 500'
+    Ariary::formatInput('Ar 1500,'); // '1 500,'
     ```
   </TabItem>
 </Tabs>

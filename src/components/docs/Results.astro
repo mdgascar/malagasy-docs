@@ -7,7 +7,7 @@
  * <Results fn="spell" calls={[[21], [2026]]} />
  */
 import * as library from '../../../ports/js/packages/malagasy-intl/src/index.ts';
-import { toLocale } from '../../i18n/ui.ts';
+import { toLocale, t } from '../../i18n/ui.ts';
 
 type Layout = 'cards' | 'table';
 
@@ -24,14 +24,11 @@ interface Props {
 const { fn, calls, labels = [], layout = 'cards' } = Astro.props;
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const text = {
-  en: { case: 'Case', call: 'Call', result: 'Result', caption: 'Results computed by the library' },
-  fr: {
-    case: 'Cas',
-    call: 'Appel',
-    result: 'Résultat',
-    caption: 'Résultats calculés par la bibliothèque',
-  },
-}[locale];
+  case: t(locale, 'results.case'),
+  call: t(locale, 'results.call'),
+  result: t(locale, 'results.result'),
+  caption: t(locale, 'results.caption'),
+};
 
 const target = library[fn];
 if (typeof target !== 'function') throw new Error(`Results: ${String(fn)} is not a function`);
@@ -57,6 +54,7 @@ function isSafeResult(
 function showResult(value: unknown): string {
   if (isSafeResult(value))
     return value.success ? showResult(value.data) : `✗ ${value.error?.code ?? ''}`;
+  if (value === undefined) return 'undefined';
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
@@ -130,7 +128,7 @@ const rows = calls.map((args, index) => ({
   }
   .mg-result-arrow {
     color: var(--sl-color-accent);
-    font-weight: 700;
+    font-weight: 600;
   }
   .mg-result-value {
     font-size: var(--sl-text-base);

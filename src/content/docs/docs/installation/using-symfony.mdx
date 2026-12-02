@@ -42,8 +42,8 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
    ```
 
    `MalagasyPhone` passes for `034 12 345 67` or `+261 34 12 345 67` and fails for
-   `031 12 345 67`. `AriaryAmount` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON.
-   Messages come in English and French.
+   `031 12 345 67`. `AriaryAmount` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON, from 0 up (`sign: AllowedSign::Any` also accepts negative amounts).
+   Messages come in English and French. `MalagasyText(ReadableText::Date)` (also `Words`, `Ordinal`, `Time`, `DateTime`) passes for text the library reads, in digits or Malagasy words (`2026-11-23`, `23 Novambra 2026`). In Twig, `|mg_phone_input` and `|mg_amount_input` group a field as the user types.
 
 3. ### Store value objects with Doctrine
 
@@ -62,7 +62,7 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 4. ### Print values in Twig
 
    ```twig title="templates/order/show.html.twig"
-   {{ order.total|ariary }}       {# Ar 1 500 #}
+   {{ order.total|ariary }}       {# 1 500 Ar #}
    {{ order.phone|mg_phone }}     {# 034 12 345 67 #}
    {{ 2026|mg_spell }}            {# enina amby roapolo sy roa arivo #}
    {{ 30000000|mg_spell('traditional') }} {# telo safatsiroa #}

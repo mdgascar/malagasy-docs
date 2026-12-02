@@ -7,7 +7,7 @@
  * <NumberParts value={2026} parts={[6, 20, 2000]} />
  */
 import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
-import { toLocale } from '../../i18n/ui.ts';
+import { toLocale, t } from '../../i18n/ui.ts';
 
 interface Props {
   value: number;
@@ -17,10 +17,7 @@ interface Props {
 
 const { value, parts } = Astro.props;
 const locale = toLocale(Astro.locals.starlightRoute.locale);
-const text = {
-  en: { said: 'Said', order: 'smallest part first' },
-  fr: { said: 'Se dit', order: 'la plus petite partie d’abord' },
-}[locale];
+const text = { said: t(locale, 'numberParts.said'), order: t(locale, 'numberParts.order') };
 
 if (parts.reduce((sum, part) => sum + part, 0) !== value) {
   throw new Error(`NumberParts: the parts of ${String(value)} do not add up`);
@@ -91,7 +88,7 @@ const pieces = parts.map((part, index) => ({
   .mg-parts-value {
     font-family: var(--font-mono);
     font-size: var(--sl-text-2xl);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--sl-color-white);
   }
   .mg-parts-order {

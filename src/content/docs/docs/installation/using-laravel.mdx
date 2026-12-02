@@ -36,8 +36,8 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
    ```
 
    `mg_phone` passes for `034 12 345 67` or `+261 34 12 345 67` and fails for `031 12 345 67`.
-   `mg_ariary` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON. Messages come in English
-   and French.
+   `mg_ariary` passes for `Ar 1 500`, `1 500,50` or `1500` from JSON, from 0 up; `mg_ariary:negative` also accepts negative amounts such as refunds. Messages come in English
+   and French. `mg_words`, `mg_ordinal`, `mg_date`, `mg_time` and `mg_datetime` pass for text the library reads, in digits or Malagasy words (`2026-11-23`, `23 Novambra 2026`, `fahatelo`). In Blade, `@mgPhoneInput($old)` and `@mgAmountInput($old)` group a field as the user types.
 
 3. ### Cast model attributes
 
@@ -63,7 +63,7 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
 4. ### Print values in Blade
 
    ```blade title="resources/views/orders/show.blade.php"
-   @ariary($order->total)      {{-- Ar 1 500 --}}
+   @ariary($order->total)      {{-- 1 500 Ar --}}
    @mgPhone($order->phone)     {{-- 034 12 345 67 --}}
    @mgSpell(2026)              {{-- enina amby roapolo sy roa arivo --}}
    @mgSpell(30000000, \Mdgascar\MalagasyIntl\NumberWords\NumberSystem::Traditional) {{-- telo safatsiroa --}}

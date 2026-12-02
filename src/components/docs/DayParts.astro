@@ -8,17 +8,20 @@
  */
 import { DAY_PARTS } from '../../../ports/js/packages/date-time/src/generated/date-formats.ts';
 import { spellTime } from '../../../ports/js/packages/date-time/src/index.ts';
-import { toLocale } from '../../i18n/ui.ts';
+import { toLocale, t } from '../../i18n/ui.ts';
 
 const HOURS_PER_DAY = 24;
 const LAST_HOUR = HOURS_PER_DAY - 1;
 const PERCENT = 100;
+const SCALE_HOURS = [0, 6, 12, 18, LAST_HOUR];
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const text = {
-  en: { caption: 'Parts of the day', part: 'Part of the day', hours: 'Hours', example: 'Example' },
-  fr: { caption: 'Moments de la journée', part: 'Moment', hours: 'Heures', example: 'Exemple' },
-}[locale];
+  caption: t(locale, 'dayParts.caption'),
+  part: t(locale, 'dayParts.part'),
+  hours: t(locale, 'dayParts.hours'),
+  example: t(locale, 'dayParts.example'),
+};
 
 /** Runs of hours with the same part of the day: 0–3 alina, 4–11 maraina, … */
 const runs = DAY_PARTS.reduce<{ word: string; from: number; to: number }[]>((all, word, hour) => {
@@ -45,11 +48,9 @@ const rows = runs.map((run) => ({
     ))}
   </div>
   <div class="mg-day-scale" aria-hidden="true">
-    <span>00</span>
-    <span>06</span>
-    <span>12</span>
-    <span>18</span>
-    <span>{LAST_HOUR}</span>
+    {SCALE_HOURS.map((hour) => (
+      <span>{pad(hour)}</span>
+    ))}
   </div>
   <table>
     <caption>{text.caption}</caption>

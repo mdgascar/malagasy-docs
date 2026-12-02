@@ -11,6 +11,7 @@ interface Props {
   readonly value: string;
   readonly language: LanguageId;
   readonly dark: boolean;
+  readonly label: string;
   readonly onChange: (value: string) => void;
   readonly onRun: () => void;
 }
@@ -29,7 +30,7 @@ const lightTheme = EditorView.theme({
   '.cm-gutters': { backgroundColor: 'transparent', border: 'none' },
 });
 
-export default function Editor({ value, language, dark, onChange, onRun }: Props) {
+export default function Editor({ value, language, dark, label, onChange, onRun }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const languageSlot = useRef(new Compartment());
@@ -60,7 +61,7 @@ export default function Editor({ value, language, dark, onChange, onRun }: Props
           EditorView.updateListener.of((update) => {
             if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
           }),
-          EditorView.contentAttributes.of({ 'aria-label': 'Code editor' }),
+          EditorView.contentAttributes.of({ 'aria-label': label }),
         ],
       }),
     });

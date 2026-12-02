@@ -1,6 +1,7 @@
 /** PHP runner: php-wasm in a Web Worker, booted once (about 8 MB, cached by the browser). */
 import {
   RUN_TIMEOUT_MS,
+  timeoutError,
   type LogLine,
   type RunError,
   type RunResult,
@@ -9,6 +10,7 @@ import {
 
 /** First boot downloads PHP; give it longer than a normal run. */
 const BOOT_TIMEOUT_MS = 60_000;
+const TRAILING_NEWLINE = /\n$/;
 
 interface Reply {
   readonly type: 'ready' | 'done';
@@ -41,6 +43,24 @@ function ask(worker: Worker, message: object, timeoutMs: number): Promise<Reply 
   });
 }
 
+function failure(error: RunError, durationMs: number): RunResult {
+  return { logs: [], error, durationMs };
+}
+
+function toRunError(reply: Reply): RunError | undefined {
+  if (!reply.error) return undefined;
+  const { code, message } = reply.error;
+  return code ? { code, message } : { message };
+}
+
+function toResult(reply: Reply, started: number): RunResult {
+  const stdout = (reply.stdout ?? '').replace(TRAILING_NEWLINE, '');
+  const logs: LogLine[] =
+    stdout === '' ? [] : stdout.split('\n').map((text) => ({ kind: 'log', text }));
+  const error = toRunError(reply);
+  return { logs, durationMs: performance.now() - started, ...(error ? { error } : {}) };
+}
+
 export function createPhpRunner(): Runner {
   let worker = newWorker();
   let booting: Promise<void> | undefined;
@@ -57,6 +77,12 @@ export function createPhpRunner(): Runner {
     return booting;
   };
 
+  const restart = () => {
+    worker.terminate();
+    worker = newWorker();
+    booting = undefined;
+  };
+
   return {
     id: 'php',
     label: 'PHP',
@@ -66,30 +92,14 @@ export function createPhpRunner(): Runner {
       try {
         await load();
       } catch (error) {
-        return {
-          logs: [],
-          error: { message: error instanceof Error ? error.message : String(error) },
-          durationMs: 0,
-        };
+        return failure({ message: error instanceof Error ? error.message : String(error) }, 0);
       }
       const reply = await ask(worker, { type: 'run', code }, RUN_TIMEOUT_MS);
       if (reply === undefined) {
-        worker.terminate();
-        worker = newWorker();
-        booting = undefined;
-        return {
-          logs: [],
-          error: { message: `Stopped after ${String(RUN_TIMEOUT_MS / 1000)} s (infinite loop?).` },
-          durationMs: performance.now() - started,
-        };
+        restart();
+        return failure(timeoutError(), performance.now() - started);
       }
-      const stdout = (reply.stdout ?? '').replace(/\n$/, '');
-      const logs: LogLine[] =
-        stdout === '' ? [] : stdout.split('\n').map((text) => ({ kind: 'log', text }));
-      const error: RunError | undefined = reply.error
-        ? { message: reply.error.message, ...(reply.error.code ? { code: reply.error.code } : {}) }
-        : undefined;
-      return { logs, durationMs: performance.now() - started, ...(error ? { error } : {}) };
+      return toResult(reply, started);
     },
   };
 }
