@@ -8,7 +8,7 @@ import type { ModuleId } from '../playground/types.ts';
 
 interface Props {
   module: ModuleId;
-  /** Another call of the module (ordinal, readWords, readDate, spellTime, spellDateTime); its main call when omitted. */
+  /** Another call of the module (ordinal, readWords, readOrdinal, readDate, readDateTime, typePhone, typeAmount, spellTime, spellDateTime); its main call when omitted. */
   variant?: TryVariant;
   /** Starting input; the module's default when omitted. */
   input?: string;

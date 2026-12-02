@@ -8,12 +8,31 @@ import type { ModuleId } from '../../playground/types.ts';
 import { ariary } from './ariary.ts';
 import { date } from './date.ts';
 import { phone } from './phone.ts';
-import { ordinal, readDate, readWords, spellDateTimeModule, spellTimeModule } from './readers.ts';
+import {
+  ordinal,
+  readDate,
+  readDateTime,
+  readOrdinal,
+  readWords,
+  spellDateTimeModule,
+  spellTimeModule,
+  typeAmount,
+  typePhone,
+} from './readers.ts';
 import type { TryModule } from './types.ts';
 import { words } from './words.ts';
 
 /** A widget for another call of the module than its main one. */
-export type TryVariant = 'ordinal' | 'readWords' | 'readDate' | 'spellTime' | 'spellDateTime';
+export type TryVariant =
+  | 'ordinal'
+  | 'readWords'
+  | 'readOrdinal'
+  | 'readDate'
+  | 'readDateTime'
+  | 'typePhone'
+  | 'typeAmount'
+  | 'spellTime'
+  | 'spellDateTime';
 
 interface Props {
   readonly module: ModuleId;
@@ -37,7 +56,11 @@ const MODULES: Record<ModuleId, TryModule> = { words, phone, ariary, date };
 const VARIANTS: Record<TryVariant, TryModule> = {
   ordinal,
   readWords,
+  readOrdinal,
   readDate,
+  readDateTime,
+  typePhone,
+  typeAmount,
   spellTime: spellTimeModule,
   spellDateTime: spellDateTimeModule,
 };

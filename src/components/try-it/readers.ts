@@ -4,14 +4,18 @@
  */
 import {
   parseDate,
+  parseDateTime,
   spellDateTime,
   spellTime,
 } from '../../../ports/js/packages/date-time/src/index.ts';
 import {
+  parseOrdinal,
   parseWords,
   spellOrdinal,
   type NumberSystem,
 } from '../../../ports/js/packages/number-words/src/index.ts';
+import { formatAmountInput } from '../../../ports/js/packages/ariary/src/index.ts';
+import { formatPhoneInput } from '../../../ports/js/packages/phone-number/src/index.ts';
 import {
   attempt,
   jsSystemArgument,
@@ -98,6 +102,71 @@ export const spellDateTimeModule: TryModule = {
       js: call,
       php: `MalagasyDateTime::fromString(${quote(input)})->spell()`,
       snippet: snippet('spellDateTime', call),
+    };
+  },
+};
+
+export const readOrdinal: TryModule = {
+  initialInput: 'fahatelo',
+  options: [],
+  inputType: 'text',
+  compute(input) {
+    const call = `parseOrdinal(${quote(input)})`;
+    return {
+      ...attempt(() => String(parseOrdinal(input))),
+      js: call,
+      php: `NumberWords::parseOrdinal(${quote(input)})->value()`,
+      snippet: snippet('parseOrdinal', call),
+    };
+  },
+};
+
+export const readDateTime: TryModule = {
+  initialInput: "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro",
+  options: [],
+  inputType: 'text',
+  compute(input) {
+    const call = `parseDateTime(${quote(input)})`;
+    return {
+      ...attempt(() => {
+        const { year, month, day, hour, minute } = parseDateTime(input);
+        const date = `year: ${String(year)}, month: ${String(month)}, day: ${String(day)}`;
+        return `{ ${date}, hour: ${String(hour)}, minute: ${String(minute)} }`;
+      }),
+      js: call,
+      php: `MalagasyDateTime::parse(${quote(input)})`,
+      snippet: snippet('parseDateTime', call),
+    };
+  },
+};
+
+export const typePhone: TryModule = {
+  initialInput: '0341234',
+  options: [],
+  inputType: 'text',
+  compute(input) {
+    const call = `formatPhoneInput(${quote(input)})`;
+    return {
+      ...attempt(() => formatPhoneInput(input)),
+      js: call,
+      php: `PhoneNumber::formatInput(${quote(input)})`,
+      snippet: snippet('formatPhoneInput', call),
+    };
+  },
+};
+
+export const typeAmount: TryModule = {
+  initialInput: '1500',
+  options: [],
+  inputType: 'text',
+  inputMode: 'numeric',
+  compute(input) {
+    const call = `formatAmountInput(${quote(input)})`;
+    return {
+      ...attempt(() => formatAmountInput(input)),
+      js: call,
+      php: `Ariary::formatInput(${quote(input)})`,
+      snippet: snippet('formatAmountInput', call),
     };
   },
 };
