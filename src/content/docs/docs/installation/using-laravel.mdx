@@ -27,11 +27,9 @@ import InstallMethods from '../../../../components/InstallMethods.astro';
    Use the string rules, or the rule objects if you prefer classes.
 
    ```php title="app/Http/Controllers/OrderController.php"
-   use Mdgascar\MalagasyIntl\Laravel\Rules\AriaryAmount;
-
    $request->validate([
        'phone' => ['required', 'mg_phone'],
-       'total' => ['required', new AriaryAmount()], // or 'mg_ariary'
+       'total' => ['required', 'mg_ariary'], // or an AriaryAmount parameter of rules()
    ]);
    ```
 
