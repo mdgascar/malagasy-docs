@@ -122,6 +122,8 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
+`parsePhone` reads a `(0)` written right after the country code (`+261 (0)34 12 345 67`) and a number stored as a whole number (`341234567`: a database column lost the leading `0`). Other types are `INVALID_TYPE`.
+
 ## Checking user input
 
 `isValid` never throws. `safeParse` tells you why a number was rejected, `tryParse` gives you the number or nothing.

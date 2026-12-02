@@ -77,7 +77,7 @@ import Results from '../../../../../components/docs/Results.astro';
 
 ## Dire l'heure
 
-`spellTime` dit une heure en malgache : l'heure sur 12 heures, puis `sy` et les minutes comptées avec `minitra`, puis le moment de la journée (`alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` la relit.
+`spellTime` dit une heure en malgache : l'heure sur 12 heures et `ora` (heure), puis `sy` et les minutes comptées avec `minitra`, puis le moment de la journée (`alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` la relit.
 
 <DayParts />
 
@@ -88,19 +88,19 @@ import Results from '../../../../../components/docs/Results.astro';
     ```ts
     import { parseTime, spellTime } from '@mdgascar/date-time';
 
-    spellTime('07:15'); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
-    spellTime('14:30'); // "amin'ny roa sy telopolo minitra tolakandro"
-    spellTime('17:45'); // "amin'ny dimy sy dimy amby efapolo minitra tolakandro"
-    parseTime("amin'ny roa sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
+    spellTime('07:15'); // "amin'ny fito ora sy dimy ambin'ny folo minitra maraina"
+    spellTime('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
+    spellTime('17:45'); // "amin'ny dimy ora sy dimy amby efapolo minitra tolakandro"
+    parseTime("amin'ny roa ora sy telopolo minitra tolakandro"); // { hour: 14, minute: 30 }
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
     use Mdgascar\MalagasyIntl\DateTime\MalagasyTime;
 
-    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito sy dimy ambin'ny folo minitra maraina"
-    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa sy telopolo minitra tolakandro"
-    MalagasyTime::parse("amin'ny roa sy telopolo minitra tolakandro")->hour; // 14
+    MalagasyTime::fromString('07:15')->spell(); // "amin'ny fito ora sy dimy ambin'ny folo minitra maraina"
+    MalagasyTime::fromString('14:30')->spell(); // "amin'ny roa ora sy telopolo minitra tolakandro"
+    MalagasyTime::parse("amin'ny roa ora sy telopolo minitra tolakandro")->hour; // 14
     ```
   </TabItem>
 </Tabs>
@@ -116,8 +116,8 @@ import Results from '../../../../../components/docs/Results.astro';
     ```ts
     import { spellDateTime } from '@mdgascar/date-time';
 
-    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
-    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+    spellDateTime('2026-11-23T14:30'); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
+    spellDateTime('2026-11-23T14:30', 'full'); // "Alatsinainy 23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -125,7 +125,7 @@ import Results from '../../../../../components/docs/Results.astro';
     use Mdgascar\MalagasyIntl\DateTime\DateStyle;
     use Mdgascar\MalagasyIntl\DateTime\MalagasyDateTime;
 
-    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa sy telopolo minitra tolakandro"
+    MalagasyDateTime::fromString('2026-11-23T14:30')->spell(); // "23 Novambra 2026 amin'ny roa ora sy telopolo minitra tolakandro"
     MalagasyDateTime::fromDateTime(new DateTimeImmutable())->spell(DateStyle::Full);
     ```
   </TabItem>
@@ -158,6 +158,24 @@ Les jours utilisent la numérotation ISO : lundi vaut 1, dimanche 7.
     ```
   </TabItem>
 </Tabs>
+
+## Saisies venant des bases de données et des API
+
+Inutile de nettoyer les valeurs avant d'appeler la bibliothèque. Les dates et les heures comme les écrivent les bases de données et les API sont lues directement :
+
+- une **heure après une date** est ignorée par `formatDate` (`2026-11-23 14:30:45`) ;
+- un **mois ou un jour à un chiffre** (`2026-1-5`) est lu ;
+- les **secondes** sont retirées, jamais arrondies : `14:30:59` se dit 14:30 ;
+- `9h30` et `14h` valent `09:30` et `14:00` ;
+- les dates numériques acceptent `-` ou `.` comme `/` (`23-11-2026`, `23.11.2026`).
+
+<Results fn="formatDate" layout="table" labels={['mois et jour à un chiffre', 'une heure après la date', 'un fuseau horaire (UTC)', 'un fuseau qui change le jour']} calls={[['2026-1-5'], ['2026-11-23 14:30:45'], ['2026-11-23T14:30:00Z'], ['2026-11-23T22:30:00Z']]} />
+
+<Results fn="spellTime" layout="table" labels={['heures et minutes', 'avec des secondes', 'avec un h', 'avec un fuseau']} calls={[['14:30'], ['14:30:45'], ['9h30'], ['14:30Z']]} />
+
+### Fuseaux horaires
+
+Un texte avec un fuseau horaire (`Z`, `+03:00`, `-05:00`) est un instant, lu à **l'heure de Madagascar : UTC+3 toute l'année, sans heure d'été**. Une valeur de `new Date().toISOString()` n'a donc pas besoin de conversion, et le jour peut changer : `2026-11-23T22:30:00Z` est déjà le 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu dans ses propres champs locaux, comme avant.
 
 ## Erreurs
 

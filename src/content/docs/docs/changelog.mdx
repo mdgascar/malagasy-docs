@@ -14,6 +14,14 @@ Each entry is a spec version: the rules, data and test vectors every package imp
 - `ariary`: Negative amounts are written and read with the minus sign right before the digits: `-1 500 Ar`, `Ar -1 500`. Amounts in words and FMG conversions stay from 0.
 - Every writing function has safe forms that never throw: `safeFormatAriary` / `tryFormatAriary`, `safeSpell` / `trySpell`, `safeFormatDate` / `tryFormatDate` and the others.
 
+## 0.16.0 (2026-12-02)
+
+- **Breaking**: `spellTime` and `spellDateTime` say `ora` (hour) after the hour: `14:30` → `amin'ny roa ora sy telopolo minitra tolakandro`, `14:00` → `amin'ny roa ora tolakandro`. `parseTime` reads only this spelling.
+- `date-time`: Text from databases and APIs is read directly: a time after a date (`2026-11-23 14:30:45`), a month or day with one digit (`2026-1-5`), seconds (dropped, never rounded), `9h30`, and `-` or `.` in numeric dates (`23-11-2026`).
+- `date-time`: Text with a time zone (`Z`, `+03:00`) is an instant, read in Madagascar time (UTC+3, no daylight saving): `2026-11-23T22:30:00Z` is 24 November.
+- `phone-number`: `parsePhone` reads `+261 (0)34 12 345 67` and a whole number (`341234567`).
+- JavaScript accepts `bigint` wherever an amount or a number is read.
+
 ## 0.14.0 (2026-11-30)
 
 - `ariary`: New option `grouping: 'none'`: no thousands separator. `formatAriary(1500.5, { grouping: 'none' })` → `Ar 1500,5`; reading then accepts only digits and one decimal mark, so `1 500` is `INVALID_FORMAT`. The defaults do not change.

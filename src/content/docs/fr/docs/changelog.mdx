@@ -8,6 +8,14 @@ Chaque entrée est une version de la spécification : les règles, les données 
 
 **Rupture** signale un résultat qui change pour une entrée qui fonctionnait déjà.
 
+## 0.16.0 (2026-12-02)
+
+- **Rupture** : `spellTime` et `spellDateTime` disent `ora` (heure) après l'heure : `14:30` → `amin'ny roa ora sy telopolo minitra tolakandro`, `14:00` → `amin'ny roa ora tolakandro`. `parseTime` ne lit que cette forme.
+- `date-time` : Les textes des bases de données et des API sont lus directement : une heure après une date (`2026-11-23 14:30:45`), un mois ou un jour à un chiffre (`2026-1-5`), des secondes (retirées, jamais arrondies), `9h30`, et `-` ou `.` dans les dates numériques (`23-11-2026`).
+- `date-time` : Un texte avec un fuseau horaire (`Z`, `+03:00`) est un instant, lu à l'heure de Madagascar (UTC+3, sans heure d'été) : `2026-11-23T22:30:00Z` est le 24 novembre.
+- `phone-number` : `parsePhone` lit `+261 (0)34 12 345 67` et un nombre entier (`341234567`).
+- JavaScript accepte `bigint` partout où un montant ou un nombre est lu.
+
 ## 0.14.0 (2026-11-30)
 
 - `ariary` : Nouvelle option `grouping: 'none'` : sans séparateur de milliers. `formatAriary(1500.5, { grouping: 'none' })` → `Ar 1500,5` ; la lecture n'accepte alors que des chiffres et un séparateur décimal, donc `1 500` donne `INVALID_FORMAT`. Les valeurs par défaut ne changent pas.

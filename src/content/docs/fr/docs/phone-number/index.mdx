@@ -122,6 +122,8 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
+`parsePhone` lit un `(0)` écrit juste après l'indicatif (`+261 (0)34 12 345 67`) et un nombre entier (`341234567` : une colonne de base de données a perdu le `0` du début). Les autres types donnent `INVALID_TYPE`.
+
 ## Vérifier une saisie
 
 `isValid` ne lève jamais d’erreur. `safeParse` indique pourquoi un numéro est refusé, `tryParse` renvoie le numéro ou rien.
