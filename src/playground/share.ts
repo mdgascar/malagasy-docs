@@ -1,5 +1,8 @@
-/** Share links: language, module and code compressed into the URL hash. No backend. */
-import lzString from 'lz-string'; // CommonJS: named imports do not work during prerendering.
+/**
+ * Share links: language, module and code compressed into the URL hash. No backend. lz-string is
+ * CommonJS, so it is imported as a default: named imports do not work during prerendering.
+ */
+import lzString from 'lz-string';
 import { MODULES, type LanguageId, type ModuleId } from './types.ts';
 
 const PREFIX = '#v1:';

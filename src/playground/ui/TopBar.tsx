@@ -1,5 +1,5 @@
 /** Top bar: brand, module picker, language switch and the Reset, Run, Share and Docs actions. */
-import { isAvailable, LANGUAGES } from '../runners/index.ts';
+import { LANGUAGES } from '../runners/index.ts';
 import type { PlaygroundText } from '../text.ts';
 import { MODULES, type LanguageId, type ModuleId } from '../types.ts';
 
@@ -56,11 +56,10 @@ export default function TopBar(props: Props) {
               type="button"
               role="radio"
               aria-checked={language === candidate.id}
-              disabled={!isAvailable(candidate.id)}
               onClick={() => {
                 onChoose(candidate.id, module);
               }}
-              className="rounded-md px-3 py-1 text-sm font-medium aria-checked:bg-accent-600 aria-checked:text-white disabled:opacity-40"
+              className="rounded-md px-3 py-1 text-sm font-medium aria-checked:bg-accent-600 aria-checked:text-white"
             >
               {candidate.label}
             </button>

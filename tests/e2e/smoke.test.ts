@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const MODULE_SLUGS = ['number-words', 'phone-number', 'ariary', 'date-time'];
+const INSTALL_STEPS = 4;
 const locales = [
   { prefix: '', lang: 'en' },
   { prefix: 'fr/', lang: 'fr' },
@@ -11,7 +13,7 @@ for (const { prefix, lang } of locales) {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.mg-kicker')).toBeVisible();
-    await expect(page.locator('.sl-steps > li')).toHaveCount(4);
+    await expect(page.locator('.sl-steps > li')).toHaveCount(INSTALL_STEPS);
   });
 }
 
@@ -36,7 +38,7 @@ test('header links to docs, playground and spec', async ({ page, isMobile }) => 
   await expect(page).toHaveURL(/\/docs\/spec\/$/);
 });
 
-for (const module of ['number-words', 'phone-number', 'ariary', 'date-time']) {
+for (const module of MODULE_SLUGS) {
   test(`${module}: usage page, rules page and JS reference`, async ({ page }) => {
     await page.goto(`docs/${module}/`);
     await expect(page.locator('.mg-kicker')).toHaveText('Modules');
@@ -77,11 +79,11 @@ test('untranslated pages fall back to English with a notice', async ({ page }) =
 test('the landing shows real calls and the invoice they print', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Malagasy data, right in one call.',
+    'Malagasy data, right in one call',
   );
   const demo = page.getByRole('region', { name: 'Code and its result' });
   const invoice = demo.getByRole('article', { name: 'Faktiora' });
-  await expect(invoice.getByText('Ar 150 000')).toBeVisible();
+  await expect(invoice.getByText('150 000 Ar')).toBeVisible();
   await expect(invoice).toContainText('Alatsinainy 23 Novambra 2026');
   await demo.getByRole('tab', { name: 'receipt.php' }).click();
   await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible();

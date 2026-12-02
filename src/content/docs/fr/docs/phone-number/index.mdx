@@ -122,6 +122,8 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
+`parsePhone` lit un `(0)` écrit juste après l'indicatif (`+261 (0)34 12 345 67`) et un nombre entier (`341234567` : une colonne de base de données a perdu le `0` du début). Les autres types donnent `INVALID_TYPE`.
+
 ## Vérifier une saisie
 
 `isValid` ne lève jamais d’erreur. `safeParse` indique pourquoi un numéro est refusé, `tryParse` renvoie le numéro ou rien.
@@ -147,6 +149,29 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
     $result->error?->errorCode; // ErrorCode::UnknownOperator
 
     PhoneNumber::tryParse('031 12 345 67'); // null
+    ```
+  </TabItem>
+</Tabs>
+
+## Pendant la saisie
+
+<TryItBox module="phone" variant="typePhone" examples={['0341234', '+26134']} />
+
+`formatPhoneInput` groupe ce qui est déjà tapé, comme un numéro complet. Il garde seulement les chiffres et un `+` au début, et ne vérifie jamais le numéro : il ne lève donc jamais d’exception.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatPhoneInput } from '@mdgascar/phone-number';
+
+    formatPhoneInput('0341234'); // '034 12 34'
+    formatPhoneInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    PhoneNumber::formatInput('0341234'); // '034 12 34'
+    PhoneNumber::formatInput('+26134'); // '+261 34'
     ```
   </TabItem>
 </Tabs>

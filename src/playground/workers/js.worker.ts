@@ -1,7 +1,7 @@
 /**
  * Runs one JavaScript snippet as an ES module. console output is sent back line by line.
- * / <reference lib="webworker" />
  */
+import { errorCodeOf } from '../error-code.ts';
 
 interface RunMessage {
   readonly code: string;
@@ -12,8 +12,8 @@ type Kind = 'log' | 'warn' | 'error';
 function show(value: unknown): string {
   if (typeof value === 'string') return value;
   if (value instanceof Error) {
-    const code = (value as { code?: unknown }).code;
-    return `${value.name}${typeof code === 'string' ? ` [${code}]` : ''}: ${value.message}`;
+    const code = errorCodeOf(value);
+    return `${value.name}${code === undefined ? '' : ` [${code}]`}: ${value.message}`;
   }
   if (value === undefined) return 'undefined';
   if (typeof value === 'function') return `[Function ${value.name || 'anonymous'}]`;
@@ -43,11 +43,10 @@ addEventListener('message', (event: MessageEvent<RunMessage>) => {
       postMessage({ type: 'done' });
     })
     .catch((error: unknown) => {
-      const code = (error as { code?: unknown }).code;
       postMessage({
         type: 'done',
         error: {
-          code: typeof code === 'string' ? code : undefined,
+          code: errorCodeOf(error),
           message: error instanceof Error ? `${error.name}: ${error.message}` : show(error),
         },
       });

@@ -204,6 +204,30 @@ La partie entière vient d’abord, puis `faingo` (la virgule), puis les chiffre
 
 <Aside title="PHP : declare(strict_types=1)">`NumberWords::spell()` garde chaque type tel quel : `spell(2.5)` donne `roa faingo dimy`. Déclarez tout de même `strict_types=1` dans vos fichiers : sans cela, PHP transforme sans prévenir un flottant passé à un paramètre `int` en entier, et `2.5` devient `2` avant que la bibliothèque le voie.</Aside>
 
+## Relire les ordinaux
+
+<TryItBox module="words" variant="readOrdinal" examples={['voalohany', 'fahatelo', 'fahefatra']} />
+
+`parseOrdinal` retrouve le nombre à partir d’un ordinal, l’inverse de `spellOrdinal`. `safeParseOrdinal` renvoie l’erreur et `tryParseOrdinal` ne renvoie rien au lieu de lever une exception.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parseOrdinal } from '@mdgascar/number-words';
+
+    parseOrdinal('voalohany'); // 1
+    parseOrdinal('fahatelo'); // 3
+    parseOrdinal('fahiraika ambin\'ny folo'); // 11
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    NumberWords::parseOrdinal('voalohany')->value(); // 1
+    NumberWords::parseOrdinal('fahatelo')->value(); // 3
+    ```
+  </TabItem>
+</Tabs>
+
 ## Erreurs
 
 | Entrée | Code d’erreur |

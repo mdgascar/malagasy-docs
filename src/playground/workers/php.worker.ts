@@ -1,6 +1,5 @@
 /**
  * Runs PHP 8.4 (php-wasm) with the malagasy-intl PHP port loaded through a PSR-4 autoloader.
- * / <reference lib="webworker" />
  */
 import { PHP, setPhpIniEntries } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
@@ -61,34 +60,36 @@ interface Request {
   readonly code?: string;
 }
 
+interface PhpFailure {
+  readonly code: string | null;
+  readonly message: string;
+}
+
+function errorOf(response: { errors: string; exitCode: number }): PhpFailure | undefined {
+  const markerAt = response.errors.indexOf(ERROR_MARKER);
+  if (markerAt >= 0) {
+    return JSON.parse(response.errors.slice(markerAt + ERROR_MARKER.length)) as PhpFailure;
+  }
+  if (response.exitCode === 0) return undefined;
+  return {
+    code: null,
+    message: response.errors.trim() || `PHP exited with code ${String(response.exitCode)}.`,
+  };
+}
+
+async function handle(request: Request): Promise<void> {
+  if (request.type === 'boot') {
+    php ??= await boot(request.libraryUrl ?? '');
+    postMessage({ type: 'ready' });
+    return;
+  }
+  if (php === undefined) throw new Error('PHP is not loaded yet.');
+  const response = await php.run({ code: request.code ?? '' });
+  postMessage({ type: 'done', stdout: response.text, error: errorOf(response) });
+}
+
 addEventListener('message', (event: MessageEvent<Request>) => {
-  const request = event.data;
-  void (async () => {
-    try {
-      if (request.type === 'boot') {
-        php ??= await boot(request.libraryUrl ?? '');
-        postMessage({ type: 'ready' });
-        return;
-      }
-      if (php === undefined) throw new Error('PHP is not loaded yet.');
-      const response = await php.run({ code: request.code ?? '' });
-      const markerAt = response.errors.indexOf(ERROR_MARKER);
-      const error =
-        markerAt >= 0
-          ? (JSON.parse(response.errors.slice(markerAt + ERROR_MARKER.length)) as {
-              code: string | null;
-              message: string;
-            })
-          : response.exitCode !== 0
-            ? {
-                code: null,
-                message:
-                  response.errors.trim() || `PHP exited with code ${String(response.exitCode)}.`,
-              }
-            : undefined;
-      postMessage({ type: 'done', stdout: response.text, error });
-    } catch (error) {
-      postMessage({ type: 'done', stdout: '', error: { code: null, message: phpMessage(error) } });
-    }
-  })();
+  handle(event.data).catch((error: unknown) => {
+    postMessage({ type: 'done', stdout: '', error: { code: null, message: phpMessage(error) } });
+  });
 });

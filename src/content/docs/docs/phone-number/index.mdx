@@ -122,6 +122,8 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
   </TabItem>
 </Tabs>
 
+`parsePhone` reads a `(0)` written right after the country code (`+261 (0)34 12 345 67`) and a number stored as a whole number (`341234567`: a database column lost the leading `0`). Other types are `INVALID_TYPE`.
+
 ## Checking user input
 
 `isValid` never throws. `safeParse` tells you why a number was rejected, `tryParse` gives you the number or nothing.
@@ -147,6 +149,29 @@ Three formats: `e164` for storage and APIs, `international` for people abroad, `
     $result->error?->errorCode; // ErrorCode::UnknownOperator
 
     PhoneNumber::tryParse('031 12 345 67'); // null
+    ```
+  </TabItem>
+</Tabs>
+
+## While the user types
+
+<TryItBox module="phone" variant="typePhone" examples={['0341234', '+26134']} />
+
+`formatPhoneInput` groups what has been typed so far, like a finished number. It keeps only digits and a leading `+`, and it never checks the number, so it never throws.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { formatPhoneInput } from '@mdgascar/phone-number';
+
+    formatPhoneInput('0341234'); // '034 12 34'
+    formatPhoneInput('+26134'); // '+261 34'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    PhoneNumber::formatInput('0341234'); // '034 12 34'
+    PhoneNumber::formatInput('+26134'); // '+261 34'
     ```
   </TabItem>
 </Tabs>
