@@ -17,6 +17,7 @@
     "hooks": "lefthook install",
     "astro": "astro",
     "sync": "node scripts/sync-spec.ts && node scripts/bundle-js.ts && node scripts/pack-php.ts",
+    "boundaries": "node tools/simplify-boundaries/index.ts",
     "style-check": "node tools/style-check/index.ts"
   },
   "dependencies": {
@@ -40,7 +41,8 @@
     "react-dom": "19.3.1",
     "sharp": "^0.35.5",
     "sucrase": "3.35.1",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

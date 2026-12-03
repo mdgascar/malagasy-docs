@@ -78,6 +78,15 @@ export const sidebar: Sidebar = [
           translations: { fr: 'Utilisation' },
           link: `/docs/${module.slug}/`,
         },
+        ...(module.slug === 'places'
+          ? [
+              {
+                label: 'Check on a map',
+                translations: { fr: 'Vérifier sur la carte' },
+                link: '/docs/places/map/',
+              },
+            ]
+          : []),
         {
           label: 'Rules and sources',
           translations: { fr: 'Règles et sources' },

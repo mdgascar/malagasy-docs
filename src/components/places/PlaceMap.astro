@@ -1,0 +1,653 @@
+---
+/**
+ * An interactive map of the places data over Madagascar: the accepted area (bounds), the simplified
+ * region and district shapes and the points of every level, so anyone can check the data by eye.
+ * A click asks what nearestPlace answers at that spot. The points are fetched when a layer is
+ * turned on; everything is drawn from the same data the libraries use.
+ */
+import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import { EARTH_RADIUS_KM, MAP_BOUNDS, MAP_LEVELS } from './map-data.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = (key: string) => t(locale, key as UiKey);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const strings = Object.fromEntries(
+  [
+    'map.outside',
+    'map.noShape',
+    'map.none',
+    'map.loading',
+    'map.km',
+    'map.km2',
+    'map.latitude',
+    'map.longitude',
+    'map.area',
+    'map.distance',
+    'map.nearest',
+    'map.contains',
+    ...MAP_LEVELS.map((level) => `places.level.${level}`),
+  ].map((key) => [key, s(key)]),
+);
+const config = {
+  base,
+  radiusKm: EARTH_RADIUS_KM,
+  bounds: MAP_BOUNDS,
+  strings,
+};
+---
+
+<div class="mg-map not-content" data-map data-config={JSON.stringify(config)}>
+  <div class="mg-map-stage">
+    <canvas data-canvas role="img" aria-label={s('map.hint')}></canvas>
+    <div class="mg-map-zoom">
+      <button type="button" data-zoom="in" aria-label={s('map.zoomIn')}>
+        +
+      </button>
+      <button type="button" data-zoom="out" aria-label={s('map.zoomOut')}>
+        -
+      </button>
+      <button type="button" data-zoom="fit" aria-label={s('map.fit')}>
+        &#9635;
+      </button>
+    </div>
+    <p class="mg-map-cursor">
+      <span>{s('map.cursor')}</span> <code data-cursor>-</code>
+    </p>
+    <p class="mg-map-status" data-status hidden>
+      {s('map.loading')}
+    </p>
+  </div>
+  <p class="mg-map-hint">{s('map.hint')}</p>
+  <div class="mg-map-side">
+    <fieldset class="mg-map-layers">
+      <legend>{s('map.layers')}</legend>
+      <label>
+        <input type="checkbox" data-layer="bounds" checked /> {s('map.bounds')}
+      </label>
+      <label>
+        <input type="checkbox" data-layer="region-shape" checked /> {s('map.regions')}
+      </label>
+      <label>
+        <input type="checkbox" data-layer="district-shape" /> {s('map.districts')}
+      </label>
+      {MAP_LEVELS.map((level) => (
+        <label>
+          <input type="checkbox" data-layer={`${level}-points`} checked={level === 'region'} />
+          {s(`map.points.${level}`)}
+        </label>
+      ))}
+    </fieldset>
+    <label class="mg-map-level">
+      {s('map.level')}
+      <select data-level>
+        {MAP_LEVELS.map((level) => (
+          <option value={level} selected={level === 'district'}>
+            {s(`places.level.${level}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="mg-map-result" data-result aria-live="polite">
+      <h3>{s('map.result')}</h3>
+      <p data-empty>{s('map.empty')}</p>
+      <dl data-answer hidden></dl>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Level = 'region' | 'district' | 'commune' | 'fokontany';
+  type Point = [string, string, number, number, number];
+  type Polygon = number[][];
+  type Shapes = Record<string, Polygon[]>;
+  type Config = {
+    base: string;
+    radiusKm: number;
+    bounds: Record<'minLatitude' | 'maxLatitude' | 'minLongitude' | 'maxLongitude', number>;
+    strings: Record<string, string>;
+  };
+
+  const LEVELS: Level[] = ['region', 'district', 'commune', 'fokontany'];
+  const POINT_COLORS: Record<Level, string> = {
+    region: '#b42318',
+    district: '#175cd3',
+    commune: '#067647',
+    fokontany: '#6d28d9',
+  };
+  const POINT_RADIUS: Record<Level, number> = {
+    region: 5,
+    district: 3.5,
+    commune: 2.5,
+    fokontany: 1.5,
+  };
+  const SHAPE_STROKE: Record<'region' | 'district', string> = {
+    region: 'rgba(60, 60, 60, 0.9)',
+    district: 'rgba(60, 60, 60, 0.45)',
+  };
+  const SHAPE_FILL = 'rgba(234, 179, 8, 0.12)';
+  const BOUNDS_COLOR = '#b45309';
+  const MARK_COLOR = '#111111';
+  const MID_LATITUDE = -19;
+  const DEGREES_TO_RADIANS = Math.PI / 180;
+  const ZOOM_STEP = 1.4;
+  const WHEEL_STEP = 1.0015;
+  const MIN_SCALE_FACTOR = 0.8;
+  const MAX_SCALE_FACTOR = 400;
+  const FIT_MARGIN = 0.92;
+  const HALF = 2;
+  const CLICK_DRAG_PIXELS = 4;
+  const DISTANCE_DECIMALS = 3;
+  const COORDINATE_DECIMALS = 5;
+  const LONGITUDE_SCALE = Math.cos(MID_LATITUDE * DEGREES_TO_RADIANS);
+
+  function element<T extends Element>(root: ParentNode, selector: string): T {
+    const found = root.querySelector<T>(selector);
+    if (found === null) throw new Error(`Missing ${selector} in the map.`);
+    return found;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-map]')) startMap(root);
+
+  function startMap(root: HTMLElement): void {
+    const config: Config = JSON.parse(root.dataset['config'] ?? '{}');
+    const canvas = element<HTMLCanvasElement>(root, '[data-canvas]');
+    const context = canvas.getContext('2d');
+    if (context === null) return;
+    const status = element<HTMLElement>(root, '[data-status]');
+    const cursor = element<HTMLElement>(root, '[data-cursor]');
+    const answer = element<HTMLElement>(root, '[data-answer]');
+    const empty = element<HTMLElement>(root, '[data-empty]');
+    const levelSelect = element<HTMLSelectElement>(root, '[data-level]');
+    const points: Partial<Record<Level, Point[]>> = {};
+    const shapes: Partial<Record<'region' | 'district', Shapes>> = {};
+    const shown = new Set<string>();
+    const view = { scale: 1, x: 0, y: 0 };
+    let marked: { latitude: number; longitude: number; code?: string } | undefined;
+
+    const toScreen = (latitude: number, longitude: number): [number, number] => [
+      view.x + longitude * LONGITUDE_SCALE * view.scale,
+      view.y - latitude * view.scale,
+    ];
+    const toGeo = (px: number, py: number): { latitude: number; longitude: number } => ({
+      longitude: (px - view.x) / (LONGITUDE_SCALE * view.scale),
+      latitude: (view.y - py) / view.scale,
+    });
+
+    function fit(): void {
+      const { bounds } = config;
+      const width = (bounds.maxLongitude - bounds.minLongitude) * LONGITUDE_SCALE;
+      const height = bounds.maxLatitude - bounds.minLatitude;
+      view.scale = FIT_MARGIN * Math.min(canvas.clientWidth / width, canvas.clientHeight / height);
+      const centerLongitude = (bounds.minLongitude + bounds.maxLongitude) / HALF;
+      const centerLatitude = (bounds.minLatitude + bounds.maxLatitude) / HALF;
+      view.x = canvas.clientWidth / HALF - centerLongitude * LONGITUDE_SCALE * view.scale;
+      view.y = canvas.clientHeight / HALF + centerLatitude * view.scale;
+    }
+
+    function resize(): void {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * ratio;
+      canvas.height = canvas.clientHeight * ratio;
+      context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw();
+    }
+
+    function drawShapes(layer: 'region' | 'district'): void {
+      const layerShapes = shapes[layer];
+      if (layerShapes === undefined || context === null) return;
+      context.lineWidth = 1;
+      context.strokeStyle = SHAPE_STROKE[layer];
+      context.fillStyle = SHAPE_FILL;
+      for (const polygons of Object.values(layerShapes)) {
+        for (const rings of polygons) {
+          context.beginPath();
+          for (const ring of rings) {
+            ring.forEach((value, index) => {
+              if (index % HALF !== 0) return;
+              const [px, py] = toScreen(ring[index + 1] as number, value);
+              if (index === 0) context.moveTo(px, py);
+              else context.lineTo(px, py);
+            });
+            context.closePath();
+          }
+          if (layer === 'region') context.fill('evenodd');
+          context.stroke();
+        }
+      }
+    }
+
+    function drawBounds(): void {
+      if (context === null) return;
+      const { bounds } = config;
+      const [left, top] = toScreen(bounds.maxLatitude, bounds.minLongitude);
+      const [right, bottom] = toScreen(bounds.minLatitude, bounds.maxLongitude);
+      context.save();
+      context.setLineDash([8, 5]);
+      context.lineWidth = 2;
+      context.strokeStyle = BOUNDS_COLOR;
+      context.strokeRect(left, top, right - left, bottom - top);
+      context.restore();
+    }
+
+    function drawPoints(level: Level): void {
+      const levelPoints = points[level];
+      if (levelPoints === undefined || context === null) return;
+      context.fillStyle = POINT_COLORS[level];
+      const radius = POINT_RADIUS[level];
+      for (const [, , latitude, longitude] of levelPoints) {
+        const [px, py] = toScreen(latitude, longitude);
+        if (px < 0 || py < 0 || px > canvas.clientWidth || py > canvas.clientHeight) continue;
+        context.beginPath();
+        context.arc(px, py, radius, 0, Math.PI * HALF);
+        context.fill();
+      }
+    }
+
+    function drawMark(): void {
+      if (marked === undefined || context === null) return;
+      const [px, py] = toScreen(marked.latitude, marked.longitude);
+      context.strokeStyle = MARK_COLOR;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(px, py, 7, 0, Math.PI * HALF);
+      context.moveTo(px - 11, py);
+      context.lineTo(px + 11, py);
+      context.moveTo(px, py - 11);
+      context.lineTo(px, py + 11);
+      context.stroke();
+    }
+
+    function draw(): void {
+      if (context === null) return;
+      context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      if (shown.has('region-shape')) drawShapes('region');
+      if (shown.has('district-shape')) drawShapes('district');
+      if (shown.has('bounds')) drawBounds();
+      for (const level of [...LEVELS].reverse())
+        if (shown.has(`${level}-points`)) drawPoints(level);
+      drawMark();
+    }
+
+    async function fetchJson<T>(url: string): Promise<T> {
+      status.hidden = false;
+      try {
+        return (await (await fetch(url)).json()) as T;
+      } finally {
+        status.hidden = true;
+      }
+    }
+
+    async function ensurePoints(level: Level): Promise<Point[]> {
+      points[level] ??= await fetchJson<Point[]>(`${config.base}/data/places-points-${level}.json`);
+      return points[level] as Point[];
+    }
+
+    async function ensureShapes(layer: 'region' | 'district'): Promise<void> {
+      if (shapes[layer] !== undefined) return;
+      const all = await fetchJson<Record<'region' | 'district', Shapes>>(
+        `${config.base}/data/places-boundaries.json`,
+      );
+      shapes.region = all.region;
+      shapes.district = all.district;
+    }
+
+    function haversineKm(fromLat: number, fromLon: number, toLat: number, toLon: number): number {
+      const lat1 = fromLat * DEGREES_TO_RADIANS;
+      const lat2 = toLat * DEGREES_TO_RADIANS;
+      const halfLat = (lat2 - lat1) / HALF;
+      const halfLon = ((toLon - fromLon) * DEGREES_TO_RADIANS) / HALF;
+      const chord =
+        Math.sin(halfLat) ** HALF + Math.cos(lat1) * Math.cos(lat2) * Math.sin(halfLon) ** HALF;
+      return HALF * config.radiusKm * Math.atan2(Math.sqrt(chord), Math.sqrt(1 - chord));
+    }
+
+    function isInside(latitude: number, longitude: number): boolean {
+      const { bounds } = config;
+      return (
+        latitude >= bounds.minLatitude &&
+        latitude <= bounds.maxLatitude &&
+        longitude >= bounds.minLongitude &&
+        longitude <= bounds.maxLongitude
+      );
+    }
+
+    function ringContains(ring: number[], latitude: number, longitude: number): boolean {
+      let inside = false;
+      const count = ring.length / HALF;
+      for (
+        let current = 0, previous = count - 1;
+        current < count;
+        previous = current, current += 1
+      ) {
+        const currentLon = ring[current * HALF] as number;
+        const currentLat = ring[current * HALF + 1] as number;
+        const previousLon = ring[previous * HALF] as number;
+        const previousLat = ring[previous * HALF + 1] as number;
+        const crosses =
+          currentLat > latitude !== previousLat > latitude &&
+          longitude <
+            ((previousLon - currentLon) * (latitude - currentLat)) / (previousLat - currentLat) +
+              currentLon;
+        if (crosses) inside = !inside;
+      }
+      return inside;
+    }
+
+    function containing(
+      layer: 'region' | 'district',
+      latitude: number,
+      longitude: number,
+    ): string | undefined {
+      const layerShapes = shapes[layer];
+      if (layerShapes === undefined) return undefined;
+      return Object.entries(layerShapes).find(([, polygons]) =>
+        polygons.some(
+          ([outer, ...holes]) =>
+            outer !== undefined &&
+            ringContains(outer, latitude, longitude) &&
+            !holes.some((hole) => ringContains(hole, latitude, longitude)),
+        ),
+      )?.[0];
+    }
+
+    function row(label: string, value: string): string {
+      return `<dt>${label}</dt><dd>${value}</dd>`;
+    }
+
+    function describe(point: Point, level: Level, distanceKm?: number): string {
+      const strings = config.strings;
+      const lines = [
+        row(
+          strings['map.nearest'] ?? '',
+          `${strings[`places.level.${level}`] ?? level}: <code>${point[0]}</code> ${point[1]}`,
+        ),
+        row(strings['map.latitude'] ?? '', String(point[2])),
+        row(strings['map.longitude'] ?? '', String(point[3])),
+        row(strings['map.area'] ?? '', `${String(point[4])} ${strings['map.km2'] ?? ''}`),
+      ];
+      if (distanceKm !== undefined) {
+        lines.push(
+          row(
+            strings['map.distance'] ?? '',
+            `${distanceKm.toFixed(DISTANCE_DECIMALS)} ${strings['map.km'] ?? ''}`,
+          ),
+        );
+      }
+      return lines.join('');
+    }
+
+    async function ask(latitude: number, longitude: number): Promise<void> {
+      marked = { latitude, longitude };
+      empty.hidden = true;
+      answer.hidden = false;
+      const strings = config.strings;
+      const head = `${row(strings['map.latitude'] ?? '', latitude.toFixed(COORDINATE_DECIMALS))}${row(strings['map.longitude'] ?? '', longitude.toFixed(COORDINATE_DECIMALS))}`;
+      if (!isInside(latitude, longitude)) {
+        answer.innerHTML = `${head}<dt>OUT_OF_RANGE</dt><dd>${strings['map.outside'] ?? ''}</dd>`;
+        draw();
+        return;
+      }
+      const level = levelSelect.value as Level;
+      const levelPoints = await ensurePoints(level);
+      const nearest = levelPoints.reduce(
+        (best, point) => {
+          const distance = haversineKm(latitude, longitude, point[2], point[3]);
+          return distance < best.distance ? { point, distance } : best;
+        },
+        { point: levelPoints[0] as Point, distance: Infinity },
+      );
+      marked = { latitude, longitude, code: nearest.point[0] };
+      const shapeLayer = level === 'region' || level === 'district' ? level : undefined;
+      let inside = `<dd>${strings['map.noShape'] ?? ''}</dd>`;
+      if (shapeLayer !== undefined) {
+        await ensureShapes(shapeLayer);
+        const code = containing(shapeLayer, latitude, longitude);
+        const place =
+          code === undefined
+            ? undefined
+            : (await ensurePoints(shapeLayer)).find((point) => point[0] === code);
+        inside =
+          place === undefined
+            ? `<dd>${strings['map.none'] ?? ''}</dd>`
+            : `<dd><code>${place[0]}</code> ${place[1]}</dd>`;
+      }
+      answer.innerHTML = `${head}${describe(nearest.point, level, nearest.distance)}<dt>${strings['map.contains'] ?? ''}</dt>${inside}`;
+      draw();
+    }
+
+    function zoomAt(px: number, py: number, factor: number): void {
+      const fitted = view.scale;
+      const next = Math.min(
+        Math.max(view.scale * factor, fitted * MIN_SCALE_FACTOR),
+        fitted * MAX_SCALE_FACTOR,
+      );
+      const ratio = next / view.scale;
+      view.x = px - (px - view.x) * ratio;
+      view.y = py - (py - view.y) * ratio;
+      view.scale = next;
+      draw();
+    }
+
+    for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
+      const layer = checkbox.dataset['layer'] ?? '';
+      async function apply(): Promise<void> {
+        if (!checkbox.checked) shown.delete(layer);
+        else {
+          shown.add(layer);
+          if (layer.endsWith('-points')) await ensurePoints(layer.replace('-points', '') as Level);
+          if (layer.endsWith('-shape'))
+            await ensureShapes(layer.replace('-shape', '') as 'region' | 'district');
+        }
+        draw();
+      }
+      checkbox.addEventListener('change', () => void apply());
+      void apply();
+    }
+
+    let drag: { x: number; y: number; moved: number } | undefined;
+    canvas.addEventListener('pointerdown', (event) => {
+      drag = { x: event.clientX, y: event.clientY, moved: 0 };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      const box = canvas.getBoundingClientRect();
+      const spot = toGeo(event.clientX - box.left, event.clientY - box.top);
+      cursor.textContent = `${spot.latitude.toFixed(COORDINATE_DECIMALS)}, ${spot.longitude.toFixed(COORDINATE_DECIMALS)}`;
+      if (drag === undefined) return;
+      view.x += event.clientX - drag.x;
+      view.y += event.clientY - drag.y;
+      drag = {
+        x: event.clientX,
+        y: event.clientY,
+        moved: drag.moved + Math.abs(event.movementX) + Math.abs(event.movementY),
+      };
+      draw();
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      const wasClick = drag !== undefined && drag.moved < CLICK_DRAG_PIXELS;
+      drag = undefined;
+      if (!wasClick) return;
+      const box = canvas.getBoundingClientRect();
+      const spot = toGeo(event.clientX - box.left, event.clientY - box.top);
+      void ask(spot.latitude, spot.longitude);
+    });
+    canvas.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const box = canvas.getBoundingClientRect();
+        zoomAt(event.clientX - box.left, event.clientY - box.top, WHEEL_STEP ** -event.deltaY);
+      },
+      { passive: false },
+    );
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-zoom]')) {
+      button.addEventListener('click', () => {
+        const action = button.dataset['zoom'];
+        if (action === 'fit') {
+          fit();
+          draw();
+          return;
+        }
+        zoomAt(
+          canvas.clientWidth / HALF,
+          canvas.clientHeight / HALF,
+          action === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP,
+        );
+      });
+    }
+    levelSelect.addEventListener('change', () => {
+      if (marked !== undefined) void ask(marked.latitude, marked.longitude);
+    });
+    new ResizeObserver(() => {
+      fit();
+      resize();
+    }).observe(canvas);
+    fit();
+    resize();
+  }
+</script>
+
+<style>
+  .mg-map {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 1.5rem;
+  }
+
+  .mg-map-stage {
+    position: relative;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map canvas {
+    display: block;
+    width: 100%;
+    height: min(80vh, 42rem);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .mg-map-zoom {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mg-map-zoom button {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    font-size: var(--sl-text-base);
+    cursor: pointer;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-cursor,
+  .mg-map-status {
+    position: absolute;
+    left: 0.5rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: var(--sl-text-xs);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-cursor {
+    bottom: 0.5rem;
+  }
+
+  .mg-map-status {
+    top: 0.5rem;
+  }
+
+  .mg-map-hint {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+
+  .mg-map-side {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .mg-map-layers label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .mg-map-layers {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+  }
+
+  .mg-map-layers legend {
+    padding-inline: 0.25rem;
+    font-weight: 600;
+  }
+
+  .mg-map-level {
+    display: grid;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  .mg-map-level select {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-result {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map-result h3 {
+    margin: 0 0 0.5rem;
+    font-size: var(--sl-text-base);
+  }
+
+  .mg-map-result p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+
+  .mg-map-result dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+
+  .mg-map-result dt {
+    color: var(--sl-color-gray-3);
+  }
+
+  .mg-map-result dd {
+    margin: 0;
+  }
+</style>

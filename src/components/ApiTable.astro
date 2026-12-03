@@ -8,6 +8,7 @@ import dateTime from '../generated/api/date-time.json';
 import phoneNumber from '../generated/api/phone-number.json';
 import numberWords from '../generated/api/number-words.json';
 import places from '../generated/api/places.json';
+import { apiDescriptionsFr } from '../i18n/api-descriptions.fr.ts';
 
 interface Props {
   module: 'number-words' | 'phone-number' | 'ariary' | 'date-time' | 'places';
@@ -21,6 +22,9 @@ const rowsByModule = {
   places,
 };
 const rows = rowsByModule[Astro.props.module];
+const isFrench = Astro.currentLocale === 'fr';
+const described = (row: { does: string; name: string }) =>
+  isFrench ? (apiDescriptionsFr[row.name] ?? row.does) : row.does;
 
 /** Spec cells are short Markdown: escape HTML, then turn `code` spans into <code>. */
 function inline(markdown: string): string {
@@ -42,7 +46,7 @@ const languages = [
           {rows.map((row) => (
             <tr>
               <td class="mg-api-call" set:html={inline(row[language.key])} />
-              <td class="mg-api-does" set:html={inline(row.does)} />
+              <td class="mg-api-does" set:html={inline(described(row))} />
             </tr>
           ))}
         </tbody>

@@ -303,7 +303,7 @@ The great circle (haversine) distance between the two points on a sphere of radi
   </TabItem>
 </Tabs>
 
-The place of the level whose point is nearest to the given point; a tie goes to the lower code. It answers "nearest point", not "contains": near a boundary the place that contains the point can be another one. The checks run in this order: latitude and longitude finite numbers and the level text (`INVALID_TYPE`), a known level (`INVALID_FORMAT`), latitude and longitude in range and the point inside the box around Madagascar, latitude -26 to -11 and longitude 43 to 51 (`OUT_OF_RANGE`). In JavaScript, `UNKNOWN_PLACE` means no place of that level is loaded, which only happens for `fokontany` before `loadPlaces`.
+The place of the level whose point is nearest to the given point; a tie goes to the lower code. It answers "nearest point", not "contains": near a boundary the place that contains the point can be another one. The checks run in this order: latitude and longitude finite numbers and the level text (`INVALID_TYPE`), a known level (`INVALID_FORMAT`), latitude and longitude in range and the point inside the box around Madagascar, latitude -26 to -11 and longitude 43 to 51 (`OUT_OF_RANGE`). In JavaScript, `UNKNOWN_PLACE` means no place of that level is loaded, which only happens for `fokontany` before `loadPlaces`. You can [check the box on the map](/malagasy-docs/docs/places/map/).
 
 ## Load the fokontany (JavaScript)
 
