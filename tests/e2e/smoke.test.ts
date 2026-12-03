@@ -76,29 +76,24 @@ test('untranslated pages fall back to English with a notice', async ({ page }) =
   ).toBeVisible();
 });
 
-test('the landing shows real calls and the invoice they print', async ({ page }) => {
+test('the landing shows pictures of real results', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Malagasy data, right in one call',
   );
-  const demo = page.getByRole('region', { name: 'Code and its result' });
-  const invoice = demo.getByRole('article', { name: 'Faktiora' });
-  await expect(invoice.getByText('150 000 Ar')).toBeVisible();
-  await expect(invoice).toContainText('Alatsinainy 23 Novambra 2026');
-  await demo.getByRole('tab', { name: 'receipt.php' }).click();
-  await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible();
+  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
+  await expect(show.getByText('150 000 Ar')).toBeVisible();
+  await expect(show.getByText('Alatsinainy 23 Novambra 2026')).toBeVisible();
+  const stories = page.getByRole('region', { name: 'Made for the things people build' });
+  await expect(stories.getByText('Tsena Kely')).toBeVisible();
 });
 
-test('the landing shows where it runs, and the guides show every framework', async ({ page }) => {
-  await page.goto('');
-  await expect(page.getByRole('heading', { name: 'Works in any project' })).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/malagasy-intl-laravel')).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/malagasy-intl-symfony')).toBeVisible();
-  await page.goto('docs/guides/frameworks/');
+test('the guides show every framework and use case', async ({ page }) => {
+  await page.goto('docs/intl/guides/frameworks/');
   for (const name of ['React', 'Vue', 'Angular', 'Svelte', 'Laravel', 'Symfony']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
-  await page.goto('docs/guides/use-cases/');
+  await page.goto('docs/intl/guides/use-cases/');
   await expect(page.getByText('UNKNOWN_OPERATOR', { exact: false })).toBeVisible();
   await expect(page.getByText('telo safatsiroa', { exact: false })).toBeVisible();
 });
