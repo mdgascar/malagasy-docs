@@ -7,7 +7,6 @@
  * <ParseForms good="1 500 Ar" bad="abc" />
  */
 import {
-  MalagasyIntlError,
   parseAriary,
   safeParseAriary,
   tryParseAriary,
@@ -28,11 +27,15 @@ const text = {
   throws: t(locale, 'parseForms.throws'),
 };
 
+function hasCode(error: unknown): error is { code: string } {
+  return typeof error === 'object' && error !== null && 'code' in error;
+}
+
 function thrownCode(input: string): string {
   try {
     return String(parseAriary(input));
   } catch (error) {
-    if (error instanceof MalagasyIntlError) return `${text.throws} ${error.code}`;
+    if (hasCode(error)) return `${text.throws} ${error.code}`;
     throw error;
   }
 }
