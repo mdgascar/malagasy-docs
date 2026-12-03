@@ -216,8 +216,6 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
 <style>
   .mg-landing {
-    --mg-editor-bg: #0d1117;
-    --mg-editor-line: #30363d;
     max-width: 76rem;
     margin-inline: auto;
     padding-bottom: 4rem;
@@ -228,10 +226,10 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-hero h1 {
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    line-height: 1.05;
-    font-weight: 500;
-    letter-spacing: -0.03em;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     color: var(--sl-color-white);
   }
 
@@ -254,10 +252,10 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   .mg-btn {
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
-    padding: 0.45rem 1rem;
-    font-size: var(--sl-text-sm);
-    font-weight: 600;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
     text-decoration: none;
     color: var(--sl-color-white);
     box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
@@ -272,10 +270,6 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     background: var(--sl-color-accent);
     color: var(--sl-color-black);
     box-shadow: none;
-  }
-
-  :global(:root[data-theme='light']) .mg-btn-primary {
-    color: #fff;
   }
 
   .mg-btn-primary:hover {
@@ -297,7 +291,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-editor {
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     overflow: hidden;
     background: var(--mg-editor-bg);
     box-shadow: 0 0 0 1px var(--mg-editor-line);
@@ -323,14 +317,14 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     font-family: var(--font-mono);
     font-size: var(--sl-text-xs);
     cursor: pointer;
-    color: #8b949e;
+    color: var(--mg-code-muted);
     background: none;
   }
 
   .mg-editor button:hover,
   .mg-editor [aria-selected='true'] {
-    color: #e6edf3;
-    background: #21262d;
+    color: var(--mg-code-fg);
+    background: var(--mg-code-chip);
   }
 
   .mg-editor [aria-selected='true'] {
@@ -346,7 +340,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
-    background: #30363d;
+    background: var(--mg-editor-line);
   }
 
   .mg-code {
@@ -357,7 +351,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     line-height: 1.7;
-    color: #e6edf3;
+    color: var(--mg-code-fg);
     background: none;
   }
 
@@ -372,25 +366,25 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-code :global(.tk-keyword) {
-    color: #ff7b72;
+    color: var(--mg-tk-keyword);
   }
   .mg-code :global(.tk-string) {
-    color: #a5d6ff;
+    color: var(--mg-tk-string);
   }
   .mg-code :global(.tk-number) {
-    color: #79c0ff;
+    color: var(--mg-tk-number);
   }
   .mg-code :global(.tk-fn) {
-    color: #d2a8ff;
+    color: var(--mg-tk-fn);
   }
   .mg-code :global(.tk-type) {
-    color: #ffa657;
+    color: var(--mg-tk-type);
   }
   .mg-code :global(.tk-var) {
-    color: #ffa198;
+    color: var(--mg-tk-var);
   }
   .mg-code :global(.tk-punct) {
-    color: #8b949e;
+    color: var(--mg-code-muted);
   }
 
   .mg-section {
@@ -421,7 +415,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     padding: 1.25rem;
     box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
   }
@@ -481,14 +475,14 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   .mg-command code {
     padding: 0;
     font-size: var(--sl-text-xs);
-    color: #e6edf3;
+    color: var(--mg-code-fg);
     background: none;
     overflow-wrap: anywhere;
   }
 
   .mg-command code::before {
     content: '$ ';
-    color: #6e7681;
+    color: var(--mg-code-muted);
   }
 
   .mg-command button {
@@ -499,13 +493,13 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     font-size: var(--sl-text-xs);
     font-weight: 500;
     cursor: pointer;
-    color: #8b949e;
+    color: var(--mg-code-muted);
     background: none;
     transition: color 120ms ease-out;
   }
 
   .mg-command button:hover {
-    color: #e6edf3;
+    color: var(--mg-code-fg);
   }
 
   .mg-links {
@@ -682,7 +676,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
   .mg-inv-paid {
     padding: 0.125rem 0.625rem;
-    border-radius: 999px;
+    border-radius: 0.375rem;
     font-weight: 600;
     color: var(--sl-color-accent-high);
     background: var(--sl-color-accent-low);
@@ -690,7 +684,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
   .mg-badge {
     padding: 0.05rem 0.5rem;
-    border-radius: 999px;
+    border-radius: 0.375rem;
     font-size: var(--sl-text-xs);
     font-weight: 600;
     color: var(--sl-color-accent-high);

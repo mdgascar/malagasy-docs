@@ -66,7 +66,7 @@ export default function Playground({ text, homeHref, docsHref, logo }: Props) {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="flex h-dvh flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <TopBar
         text={text}
         homeHref={homeHref}

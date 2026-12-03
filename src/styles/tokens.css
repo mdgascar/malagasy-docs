@@ -17,18 +17,17 @@
   --color-accent-900: #003d16;
   --color-accent-950: #002d11;
 
-  /* Neutral grays: GitHub Primer. */
-  --color-gray-50: #f6f8fa;
-  --color-gray-100: #eff2f5;
-  --color-gray-200: #e6eaef;
-  --color-gray-300: #d1d9e0;
-  --color-gray-400: #b7bdc8;
-  --color-gray-500: #818b98;
-  --color-gray-600: #59636e;
-  --color-gray-700: #3d444d;
-  --color-gray-800: #262c36;
-  --color-gray-900: #151b23;
-  --color-gray-950: #0d1117; /* brand ink */
+  --color-gray-50: #f6f5f4;
+  --color-gray-100: #efedeb;
+  --color-gray-200: #e9e8e6;
+  --color-gray-300: #d4d1cc;
+  --color-gray-400: #a39e98;
+  --color-gray-500: #7d7973;
+  --color-gray-600: #615d59;
+  --color-gray-700: #3f3d3a;
+  --color-gray-800: #2b2a28;
+  --color-gray-900: #191919;
+  --color-gray-950: #0d0d0d; /* ink */
 
   /* Parts of the day in the time diagram (DayParts.astro): night, morning, noon, afternoon, evening. */
   --color-daypart-night: #1f2a44;

@@ -8,84 +8,132 @@
 @import './tokens.css';
 
 :root {
-  --sl-content-width: 48rem;
+  --sl-content-width: 50.25rem;
   --sl-nav-height: 3.75rem;
-  --sl-text-h1: 2.25rem;
+  --sl-text-h1: 2.625rem;
+  --sl-text-h2: 1.375rem;
   --mg-grid-line: var(--sl-color-hairline);
 }
 
-/* Colours: GitHub's Primer themes (github.com in dark and light), with Primer's green as the
-   accent. Dark: #3fb950 text on #0d1117 is 7.3:1; light: #1a7f37 on white is 5.1:1 (WCAG AA). */
 :root,
 ::backdrop {
-  --sl-color-white: #f0f6fc;
-  --sl-color-gray-1: #d1d7e0;
-  --sl-color-gray-2: #9198a1;
-  --sl-color-gray-3: #8b949e;
-  --sl-color-gray-4: #656c76;
-  --sl-color-gray-5: #3d444d;
-  --sl-color-gray-6: #151b23;
-  --sl-color-black: #0d1117;
-  --sl-color-bg-nav: #010409;
-  --sl-color-bg-sidebar: #0d1117;
-  --sl-color-hairline: #3d444d;
-  --sl-color-hairline-light: #2a313c;
-  --sl-color-accent-low: #0f2d1a;
+  --sl-color-white: #ebebeb;
+  --sl-color-gray-1: #d4d4d4;
+  --sl-color-gray-2: #9b9b9b;
+  --sl-color-gray-3: #8b8b8b;
+  --sl-color-gray-4: #6b6b6b;
+  --sl-color-gray-5: #2f2f2f;
+  --sl-color-gray-6: #252525;
+  --sl-color-black: #191919;
+  --sl-color-bg-nav: #191919;
+  --sl-color-bg-sidebar: #202020;
+  --sl-color-hairline: #2f2f2f;
+  --sl-color-hairline-light: #2a2a2a;
+  --sl-color-accent-low: #12301c;
   --sl-color-accent: #3fb950;
   --sl-color-accent-high: #56d364;
+  --mg-editor-bg: #202020;
+  --mg-editor-line: #2f2f2f;
+  --mg-code-fg: #ebebeb;
+  --mg-code-muted: #9b9b9b;
+  --mg-code-chip: #2f2f2f;
+  --mg-tk-keyword: #ff7b72;
+  --mg-tk-string: #a5d6ff;
+  --mg-tk-number: #79c0ff;
+  --mg-tk-fn: #d2a8ff;
+  --mg-tk-type: #ffa657;
+  --mg-tk-var: #ffa198;
 }
 
 :root[data-theme='light'],
 [data-theme='light'] ::backdrop {
-  --sl-color-white: #1f2328;
-  --sl-color-gray-1: #25292e;
-  --sl-color-gray-2: #59636e;
-  --sl-color-gray-3: #6e7781;
-  --sl-color-gray-4: #818b98;
-  --sl-color-gray-5: #d1d9e0;
-  --sl-color-gray-6: #f6f8fa;
+  --sl-color-white: #0d0d0d;
+  --sl-color-gray-1: #31302e;
+  --sl-color-gray-2: #615d59;
+  --sl-color-gray-3: #7d7973;
+  --sl-color-gray-4: #a39e98;
+  --sl-color-gray-5: #e9e8e6;
+  --sl-color-gray-6: #f6f5f4;
   --sl-color-gray-7: #ffffff;
   --sl-color-black: #ffffff;
-  --sl-color-bg-nav: #f6f8fa;
+  --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #ffffff;
-  --sl-color-hairline: #d1d9e0;
-  --sl-color-hairline-light: #e1e6eb;
-  --sl-color-accent-low: #dafbe1;
+  --sl-color-hairline: #e9e8e6;
+  --sl-color-hairline-light: #f0efed;
+  --sl-color-accent-low: #e6f4ea;
   --sl-color-accent: #1a7f37;
   --sl-color-accent-high: #116329;
+  --mg-editor-bg: #f6f5f4;
+  --mg-editor-line: #e9e8e6;
+  --mg-code-fg: #0d0d0d;
+  --mg-code-muted: #7d7973;
+  --mg-code-chip: #e9e8e6;
+  --mg-tk-keyword: #cf222e;
+  --mg-tk-string: #0a3069;
+  --mg-tk-number: #0550ae;
+  --mg-tk-fn: #8250df;
+  --mg-tk-type: #953800;
+  --mg-tk-var: #a40e26;
 }
 
 /* Header: thin bottom border, translucent background (Tailwind docs style). */
 .page > .header {
   border-bottom: 1px solid var(--mg-grid-line);
-  background-color: color-mix(in srgb, var(--sl-color-bg-nav) 85%, transparent);
-  backdrop-filter: blur(8px);
+  background-color: var(--sl-color-bg-nav);
 }
 
-/* Sidebar group headings: small, uppercase-free, strong; links quieter until active. */
 .sidebar-content .group-label .large {
-  font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-color-white);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  color: var(--sl-color-gray-3);
+}
+
+.sidebar-content a {
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--sl-color-gray-1);
+}
+
+.sidebar-content a:hover {
+  background: var(--sl-color-gray-6);
 }
 
 .sidebar-content a[aria-current='page'] {
-  background: transparent;
-  color: var(--sl-color-accent-high);
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--sl-color-accent);
 }
 
-/* Main column framed by thin vertical grid lines on wide screens. */
-@media (min-width: 72rem) {
-  .main-pane > .content-panel:first-child,
-  .main-pane > .content-panel {
-    border-inline: 1px solid var(--mg-grid-line);
-  }
+.sidebar-pane {
+  border-inline-end: 1px solid var(--sl-color-hairline);
 }
 
+.content-panel,
 .content-panel + .content-panel {
-  border-top-color: var(--mg-grid-line);
+  border-top: 0;
+}
+
+.right-sidebar-panel h2 {
+  font-size: var(--sl-text-xs);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+.right-sidebar-panel ul {
+  border-inline-start: 1px solid var(--sl-color-hairline);
+}
+
+.right-sidebar-panel a {
+  margin-inline-start: -1px;
+  border-inline-start: 1px solid transparent;
+}
+
+.right-sidebar-panel a[aria-current='true'] {
+  border-inline-start-color: var(--sl-color-accent);
+  color: var(--sl-color-white);
+  font-weight: 500;
 }
 
 /* Numbered steps: 01, 02 … in mono; text left, code right on wide screens. */
@@ -171,15 +219,15 @@
 .mg-kicker {
   margin-top: 1rem;
   font-size: var(--sl-text-sm);
-  font-weight: 600;
-  color: var(--sl-color-accent-high);
+  font-weight: 400;
+  color: var(--sl-color-gray-2);
 }
 
 .mg-lead {
-  margin-top: 0.75rem;
-  font-size: var(--sl-text-lg);
-  line-height: 1.6;
-  color: var(--sl-color-gray-2);
+  margin-top: 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-1);
 }
 
 /* Show code as typed: no ligatures (PHP's -> must not become an arrow). */
@@ -232,9 +280,7 @@ pre,
 .sl-markdown-content
   :is(h2, .sl-heading-wrapper.level-h2):not(:where(.not-content, .not-content *)) {
   margin-top: 4rem;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--sl-color-hairline);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.0125em;
 }
 
 .sl-markdown-content > :first-child:is(h2, .sl-heading-wrapper.level-h2) {
@@ -263,7 +309,7 @@ pre,
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   font-size: var(--sl-text-sm);
 }
 
@@ -299,9 +345,9 @@ pre,
 /* Inline code: a quiet box, GitHub style. */
 .sl-markdown-content :not(pre) > code:not(:where(.not-content, .not-content *)) {
   padding: 0.15em 0.4em;
-  border-radius: 0.375rem;
+  border-radius: 0.3125rem;
   background: var(--sl-color-gray-6);
-  border: 1px solid var(--sl-color-hairline-light);
+  border: 0;
   font-size: 0.875em;
 }
 
@@ -323,7 +369,7 @@ pre,
 /* Asides and link cards: breathing room. */
 .sl-markdown-content .starlight-aside {
   padding: 1.25rem 1.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
 }
 
 .sl-markdown-content .sl-link-card {

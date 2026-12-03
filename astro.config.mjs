@@ -55,6 +55,7 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
+        Sidebar: './src/components/Sidebar.astro',
       },
       expressiveCode: { defaultProps: { wrap: true } },
       editLink: { baseUrl: 'https://github.com/mdgascar/malagasy-docs/edit/dev/' },

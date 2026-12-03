@@ -25,9 +25,21 @@ async function languageOf(language: LanguageId): Promise<Extension> {
   return php({ plain: false });
 }
 
+const PAGE_DARK = '#191919';
+
+const darkSurface = EditorView.theme(
+  {
+    '&': { backgroundColor: PAGE_DARK },
+    '.cm-gutters': { backgroundColor: PAGE_DARK, border: 'none' },
+    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
+  },
+  { dark: true },
+);
+
 const lightTheme = EditorView.theme({
   '&': { backgroundColor: 'transparent' },
   '.cm-gutters': { backgroundColor: 'transparent', border: 'none' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
 });
 
 export default function Editor({ value, language, dark, label, onChange, onRun }: Props) {
@@ -57,7 +69,7 @@ export default function Editor({ value, language, dark, label, onChange, onRun }
           basicSetup,
           EditorView.lineWrapping,
           languageSlot.current.of(language === 'php' ? [] : typescript),
-          themeSlot.current.of(dark ? oneDark : lightTheme),
+          themeSlot.current.of(dark ? [darkSurface, oneDark] : lightTheme),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
           }),
@@ -88,7 +100,9 @@ export default function Editor({ value, language, dark, label, onChange, onRun }
   }, [language]);
 
   useEffect(() => {
-    view.current?.dispatch({ effects: themeSlot.current.reconfigure(dark ? oneDark : lightTheme) });
+    view.current?.dispatch({
+      effects: themeSlot.current.reconfigure(dark ? [darkSurface, oneDark] : lightTheme),
+    });
   }, [dark]);
 
   return (

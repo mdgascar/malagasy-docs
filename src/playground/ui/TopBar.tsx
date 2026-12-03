@@ -19,7 +19,7 @@ interface Props {
 export default function TopBar(props: Props) {
   const { text, language, module, onChoose } = props;
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-2.5 dark:border-gray-800">
+    <header className="flex flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-2.5 dark:border-gray-700">
       <a href={props.homeHref} className="flex items-center gap-2 font-semibold">
         <img src={props.logoSrc} alt="" width="42" height="28" />
         <span>malagasy-intl</span>
