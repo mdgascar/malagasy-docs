@@ -70,18 +70,17 @@ Formate, lit et convertit les montants en ariary malgache (code ISO 4217 MGA), l
      nombre, de sorte que tout montant formaté puisse être relu).
    - **Jamais de valeur arrondie.** Un montant qu’un nombre ne peut pas contenir exactement (trop
      de décimales, ou au-dessus du plus grand entier exact du portage) donne `PRECISION_LOSS`.
-     L’option `{ as: 'text' }` donne à la place les chiffres décimaux exacts :
-     `parseAriary('0,123456789012345678', { as: 'text' })` → `'0.123456789012345678'`.
+     L’option `{ as: 'text' }` donne à la place les chiffres décimaux exacts.
 5. **En lettres :** le nombre en lettres (voir le module number-words) suivi de `ariary` :
    `1500` → `dimanjato sy arivo ariary`, `1500.5` → `dimanjato sy arivo faingo dimy ariary`.
    L’option `system` des lettres s’applique (règle 12 de number-words) : `30 000 000` dans le
    système traditionnel → `telo safatsiroa ariary`. Le montant peut aussi être un texte décimal
-   (règle 13 de number-words), lu exactement, pour les montants trop longs pour un nombre :
-   `'2000000000000000.9'` → `roa tapitrisa lavitrisa faingo sivy ariary`. Un texte qui n’est pas
+   (règle 13 de number-words), lu exactement, pour les montants qu’un nombre ne peut pas contenir :
+   `'1500.25'` → `dimanjato sy arivo faingo dimy amby roapolo ariary`. Un texte qui n’est pas
    un décimal simple donne `INVALID_FORMAT`.
 6. **Franc malgache :** 1 Ar = 5 FMG. `fmgToAriary` divise par 5 et `ariaryToFmg` multiplie par
    5, tous deux exactement en décimal : `7501` FMG → `1500.2` Ar, `0.07` Ar → `0.35` FMG (jamais
-   un artefact d’arrondi binaire comme `0.35000000000000003`). Les francs peuvent aussi être
+   un artefact d’arrondi binaire). Les francs peuvent aussi être
    décimaux. Un résultat qu’un nombre ne peut pas contenir exactement donne `PRECISION_LOSS` ;
    `{ as: 'text' }` donne les chiffres exacts. `formatFmg` utilise la même présentation avec le
    symbole `Fmg`.

@@ -28,8 +28,8 @@ function featureGroup(project: Project, feature: Feature, apiLink: string): Grou
       ...(feature.slug === 'places'
         ? [item('Check on a map', 'Vérifier sur la carte', `${base}/map/`)]
         : []),
-      item('Rules and sources', 'Règles et sources', `${base}/rules/`),
       item('API reference', 'Référence de l’API', apiLink),
+      item('Rules and sources', 'Règles et sources', `${base}/rules/`),
     ],
   };
 }

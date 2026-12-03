@@ -1,6 +1,6 @@
 # number-words: Nombres en lettres malgaches
 
-Écrit tout nombre à partir de 0, entier ou décimal, en lettres malgaches selon la langue standard (officielle), écrit les ordinaux (fahatelo, troisième) et relit les mots pour retrouver le nombre. Les règles n’ont pas de limite supérieure ; chaque portage s’arrête à son plus grand entier exact (voir [Erreurs](#erreurs)). L’entrée est une valeur numérique, ou un texte décimal simple comme '2000000000000000.9' quand chaque chiffre doit être exact (règle 13). Les séparateurs de chiffres et les autres notations ne sont pas lus.
+Écrit tout nombre à partir de 0, entier ou décimal, en lettres malgaches selon la langue standard (officielle), écrit les ordinaux (fahatelo, troisième) et relit les mots pour retrouver le nombre. Les règles n’ont pas de limite supérieure ; chaque portage s’arrête à son plus grand entier exact (voir [Erreurs](#erreurs)). L’entrée est une valeur numérique, ou un texte décimal simple comme '1500.25' quand chaque chiffre doit être exact (règle 13). Les séparateurs de chiffres et les autres notations ne sont pas lus.
 
 ## Règles
 
@@ -50,7 +50,7 @@
 10. **Les décimales sont celles de la valeur numérique**, dans sa plus courte forme décimale
     exacte. Un nombre n’a pas de zéros finaux (`1.50` vaut `1.5`), et un nombre à valeur entière
     n’a pas de `faingo` (`1.0` → `iray`). Une valeur à virgule flottante binaire se lit telle
-    qu’elle est : `0.1 + 0.2` vaut `0.30000000000000004`, et non `0.3`.
+    qu’elle est.
 11. **Hors du périmètre :** les nombres négatifs (décision des mainteneurs du 2026-11-27).
 12. **Le système traditionnel** (option `system: traditional`) donne **à chaque puissance de dix à
     partir de 10³ son propre nom**. Il n’est pas employé dans l’écriture courante, mais il est
@@ -78,13 +78,10 @@ safatsiroa sy telo tsitamboisa sy roa lavitrisa sy iray alinkisa`.
     contenir. Les décimales après `faingo` se lisent dans le même système (règle 9). **Aucun nom
     n’existe au-delà de 10¹⁸** : un nombre de 10¹⁹ ou plus, que seul un texte décimal (règle 13)
     peut atteindre, s’écrit donc dans le système standard. La partie entière et les décimales
-    forment chacune un seul nombre ici : `'10000000000000000000'` → `folo lavitrisa lavitrisa`
-    dans les deux systèmes.
+    forment chacune un seul nombre ici.
 
 13. **Un texte décimal** est lu chiffre par chiffre, exactement, sans aucun arrondi en virgule
-    flottante : `'2000000000000000.9'` → `roa tapitrisa lavitrisa faingo sivy`, alors que le nombre
-    `2_000_000_000_000_000.9` vaut déjà `2000000000000001` avant que le moindre portage le voie.
-    Le texte se compose de chiffres, avec un `.` et des décimales facultatifs : `'12'`,
+    flottante : `'1500.25'` → `dimanjato sy arivo faingo dimy amby roapolo`. Le texte se compose de chiffres, avec un `.` et des décimales facultatifs : `'12'`,
     `'1500.25'`. Il n’admet ni signe, ni espace, ni séparateur, ni exposant, ni chiffre manquant
     d’un côté ou de l’autre de la virgule (`'.5'`, `'5.'`), et compte au plus 100 caractères
     (`limits.maxTextLength`). Tout le reste donne `INVALID_FORMAT`. Les zéros initiaux et les

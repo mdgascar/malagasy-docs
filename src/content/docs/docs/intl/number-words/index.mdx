@@ -132,19 +132,19 @@ Malagasy reads numbers from the smallest part up. The smaller part joins 10 with
 
 There is no upper limit in the rules: `lavitrisa` (10⁹), the largest group word, takes a count of any size. A count before a group word is one phrase joined by `amby`. Each language stops only where its numbers stop being exact: `Number.MAX_SAFE_INTEGER` in JavaScript, `PHP_INT_MAX` in PHP.
 
-<TryItBox module="words" input="1000000000" examples={['1000000', '1000000000', '2000000000']} />
+<TryItBox module="words" input="1000000" examples={['1000000', '25000000', '280000000']} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
+    spell(1000000); // 'iray tapitrisa'
     spell(280000000); // 'valopolo amby roanjato tapitrisa'
-    spell(1000000000); // 'iray lavitrisa'
     ```
   </TabItem>
   <TabItem label="PHP">
     ```php
-    NumberWords::spell(280000000); // 'valopolo amby roanjato tapitrisa'
-    NumberWords::spell(1000000000); // 'iray lavitrisa'
+    NumberWords::spell(1000000); // 'iray tapitrisa'
+    spell(280000000); // 'valopolo amby roanjato tapitrisa'
     ```
   </TabItem>
 </Tabs>
