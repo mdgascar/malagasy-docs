@@ -10,6 +10,7 @@ import {
   formatPhone,
   parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
+import { findPlace } from '../../../ports/address-js/packages/places/src/index.ts';
 import { AMOUNT, DATE, PHONE } from './samples.ts';
 
 export type FieldId = 'amount' | 'words' | 'phone' | 'date';
@@ -25,9 +26,10 @@ export const operatorName: string = OPERATOR_NAMES[parsePhone(PHONE).operator];
 
 const MODULE_EXAMPLE_NUMBER = 2026;
 const MODULE_EXAMPLE_AMOUNT = 1500.5;
+const PLACE_EXAMPLE_CODE = 'MG11102';
 
-/** One-line examples for the module grid, computed by the library. */
-export const modules = [
+/** One-line examples for the intl modules, computed by the library. */
+export const intlModules = [
   {
     id: 'words',
     call: `spell(${String(MODULE_EXAMPLE_NUMBER)})`,
@@ -50,15 +52,20 @@ export const modules = [
   },
 ] as const;
 
+/** One-line examples for the address modules, computed by the library. */
+export const addressModules = [
+  {
+    id: 'places',
+    call: `findPlace('${PLACE_EXAMPLE_CODE}')`,
+    result: findPlace(PLACE_EXAMPLE_CODE).name,
+  },
+] as const;
+
 export const installs = {
   js: [
-    'npm i @mdgascar/malagasy-intl',
-    'pnpm add @mdgascar/malagasy-intl',
-    'bun add @mdgascar/malagasy-intl',
+    { manager: 'npm', command: 'npm i @mdgascar/malagasy-intl' },
+    { manager: 'pnpm', command: 'pnpm add @mdgascar/malagasy-intl' },
+    { manager: 'bun', command: 'bun add @mdgascar/malagasy-intl' },
   ],
-  php: [
-    'composer require mdgascar/malagasy-intl',
-    'composer require mdgascar/malagasy-intl-laravel',
-    'composer require mdgascar/malagasy-intl-symfony',
-  ],
+  php: 'composer require mdgascar/malagasy-intl',
 } as const;

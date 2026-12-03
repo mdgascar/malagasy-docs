@@ -14,3 +14,7 @@
 	path = spec-address
 	url = https://github.com/mdgascar/malagasy-address-spec.git
 	branch = dev
+[submodule "ports/address-js"]
+	path = ports/address-js
+	url = https://github.com/mdgascar/malagasy-address-js
+	branch = dev

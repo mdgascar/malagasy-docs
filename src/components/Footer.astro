@@ -6,7 +6,9 @@ import wordmarkLight from '../assets/brand/wordmark-light.svg';
 import { links } from '../config/site.ts';
 import { localePath, t, toLocale } from '../i18n/ui.ts';
 
-const locale = toLocale(Astro.locals.starlightRoute.locale);
+const { locale: routeLocale, entry } = Astro.locals.starlightRoute;
+const locale = toLocale(routeLocale);
+const isLanding = entry.data.template === 'splash';
 const columns = [
   {
     title: t(locale, 'footer.docs'),
@@ -23,6 +25,8 @@ const columns = [
     items: [
       { label: 'npm · @mdgascar/*', href: links.npm },
       { label: 'Packagist · mdgascar/malagasy-intl', href: links.packagist },
+      { label: 'npm · @mdgascar/places', href: links.npmPlaces },
+      { label: 'Packagist · mdgascar/malagasy-address', href: links.packagistAddress },
     ],
   },
   {
@@ -33,6 +37,9 @@ const columns = [
       { label: 'malagasy-intl-php', href: links.php },
       { label: 'malagasy-intl-laravel', href: links.laravel },
       { label: 'malagasy-intl-symfony', href: links.symfony },
+      { label: 'malagasy-address-spec', href: links.addressSpec },
+      { label: 'malagasy-address-js', href: links.addressJs },
+      { label: 'malagasy-address-php', href: links.addressPhp },
       { label: 'malagasy-docs', href: links.docs },
     ],
   },
@@ -40,13 +47,15 @@ const columns = [
 ---
 
 <footer class="mg-footer">
-  <div class="mg-edit">
-    <EditLink />
-  </div>
+  {!isLanding && (
+    <div class="mg-edit">
+      <EditLink />
+    </div>
+  )}
   <div class="mg-columns">
     <a class="mg-org" href={links.github} aria-label={t(locale, 'a11y.org')}>
-      <img class="light:sl-hidden" src={wordmarkDark.src} alt="Mdgascar" width="151" height="40" />
-      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="Mdgascar" width="151" height="40" />
+      <img class="light:sl-hidden" src={wordmarkDark.src} alt="mdgascar" width="151" height="40" />
+      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="mdgascar" width="151" height="40" />
     </a>
     {columns.map((column) => (
       <div>
@@ -72,6 +81,11 @@ const columns = [
     padding-top: 2rem;
     border-top: 1px solid var(--mg-grid-line);
     font-size: var(--sl-text-sm);
+  }
+
+  :global(body:has(.mg-landing)) .mg-footer {
+    max-width: 76rem;
+    margin-inline: auto;
   }
 
   .mg-columns {

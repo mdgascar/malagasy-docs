@@ -41,22 +41,19 @@ export const en = {
   'home.demo': 'Code and its result',
   'home.lead':
     'Spell numbers, read +261 phone numbers, format Ariary amounts and dates. For JavaScript, TypeScript and PHP, with zero dependencies and the same result everywhere.',
-  'home.everywhere': 'Works in any project',
   'home.js.title': 'JavaScript and TypeScript',
-  'home.js.lead':
-    'Any JavaScript or TypeScript project, on the server or in the browser. Types are built in, so the editor knows every option and error code.',
-  'home.js.req':
-    'Node.js 22.18+, Bun, Deno and modern browsers · ESM and CommonJS · TypeScript types included · zero dependencies',
-  'home.js.docs': 'One package per module, or all of them',
   'home.php.title': 'PHP',
-  'home.php.lead':
-    'Any PHP 8.3+ project: plain PHP, WordPress or any framework through Composer, with ready-made packages for Laravel and Symfony.',
-  'home.php.req':
-    'PHP 8.3, 8.4, 8.5 · Laravel 12 and 13 · Symfony 7.4 LTS and 8 · zero dependencies',
-  'home.php.laravel': 'Validation rules, Eloquent casts, Blade directives',
-  'home.php.symfony': 'Constraints, Twig filters, Doctrine types',
-  'home.frameworks': 'Examples for every framework',
-  'home.requirements': 'Requirements',
+  'home.places': 'Places',
+  'home.result': 'The result, in Malagasy',
+  'home.install': 'Install',
+  'home.install.more': 'Laravel and Symfony packages, other frameworks',
+  'home.fact.dependencies': 'Zero dependencies',
+  'home.fact.coverage': '100% test coverage',
+  'home.fact.vectors': 'The same test vectors in JavaScript and PHP',
+  'home.intl': 'Intl',
+  'home.intl.about': 'Numbers, phones, money, dates',
+  'home.address': 'Address',
+  'home.address.about': 'From regions to fokontany',
   'dayParts.caption': 'Parts of the day',
   'dayParts.part': 'Part of the day',
   'dayParts.hours': 'Hours',

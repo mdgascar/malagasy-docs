@@ -6,8 +6,15 @@
  * editor tab and copies install commands. Every result shown is computed at build time (demo.ts).
  */
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
-import { INVOICE, JS_STACKS, MODULE_SLUG, PHP_STACKS } from './content.ts';
-import { fields, installs, modules, operatorName, type FieldId } from './demo.ts';
+import { INVOICE, MODULE_SLUG } from './content.ts';
+import {
+  addressModules,
+  fields,
+  installs,
+  intlModules,
+  operatorName,
+  type FieldId,
+} from './demo.ts';
 import { highlightHtml } from './highlight.ts';
 import { landingSamples } from './samples.ts';
 
@@ -25,11 +32,29 @@ const moduleLabel = {
   phone: s('play.module.phone'),
   ariary: s('play.module.ariary'),
   date: s('play.module.date'),
+  places: s('home.places'),
 };
+const families = [
+  { label: s('home.intl'), about: s('home.intl.about'), modules: intlModules },
+  { label: s('home.address'), about: s('home.address.about'), modules: addressModules },
+];
 const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 ---
 
 <div class="not-content mg-landing">
+  <section class="mg-hero">
+    <h1 id="_top">{s('home.title')}</h1>
+    <p class="mg-hero-lead">{s('home.lead')}</p>
+    <div class="mg-hero-actions">
+      <a class="mg-btn mg-btn-primary" href={doc('installation/using-npm')}>
+        {s('home.start')}
+      </a>
+      <a class="mg-btn" href={localePath(locale, '/play/')}>
+        {s('home.play')}
+      </a>
+    </div>
+  </section>
+
   <section class="mg-demo" aria-label={s('home.demo')} data-demo>
     <div class="mg-editor">
       <div class="mg-editor-bar">
@@ -58,133 +83,117 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
       ><code set:html={highlightHtml(sample.source)} /></pre>)}
     </div>
 
-    <article class="mg-invoice" lang="mg" aria-label={INVOICE.title}>
-      <header class="mg-inv-head">
-        <div>
-          <p class="mg-inv-shop">{INVOICE.shop}</p>
-          <p class="mg-inv-muted">{INVOICE.town}</p>
+    <div class="mg-result">
+      <article class="mg-invoice" lang="mg" aria-label={INVOICE.title}>
+        <header class="mg-inv-head">
+          <div>
+            <p class="mg-inv-shop">{INVOICE.shop}</p>
+            <p class="mg-inv-muted">{INVOICE.town}</p>
+          </div>
+          <div class="mg-inv-id">
+            <p class="mg-inv-kind">{INVOICE.title}</p>
+            <p class="mg-inv-muted">{INVOICE.number}</p>
+          </div>
+        </header>
+        <dl class="mg-inv-meta">
+          <dt>{INVOICE.date}</dt>
+          <dd>{initial('date')}</dd>
+          <dt>{INVOICE.customer}</dt>
+          <dd>
+            {initial('phone')}
+            <span class="mg-badge">{operatorName}</span>
+          </dd>
+        </dl>
+        <div class="mg-inv-total">
+          <span>{INVOICE.total}</span>
+          <strong>{initial('amount')}</strong>
         </div>
-        <div class="mg-inv-id">
-          <p class="mg-inv-kind">{INVOICE.title}</p>
-          <p class="mg-inv-muted">{INVOICE.number}</p>
-        </div>
-      </header>
-      <dl class="mg-inv-meta">
-        <dt>{INVOICE.date}</dt>
-        <dd>{initial('date')}</dd>
-        <dt>{INVOICE.customer}</dt>
-        <dd>
-          {initial('phone')}
-          <span class="mg-badge">{operatorName}</span>
-        </dd>
-      </dl>
-      <div class="mg-inv-total">
-        <span>{INVOICE.total}</span>
-        <strong>{initial('amount')}</strong>
-      </div>
-      <p class="mg-inv-words">{initial('words')}</p>
-      <footer class="mg-inv-foot">
-        <span class="mg-inv-paid">✓ {INVOICE.paid}</span>
-        <span>{INVOICE.thanks}</span>
-      </footer>
-    </article>
-  </section>
-
-  <section class="mg-hero">
-    <h1 id="_top">{s('home.title')}</h1>
-    <p class="mg-hero-lead">{s('home.lead')}</p>
-    <div class="mg-hero-actions">
-      <a class="mg-btn mg-btn-primary" href={doc('installation/using-npm')}>
-        {s('home.start')}
-      </a>
-      <a class="mg-btn" href={localePath(locale, '/play/')}>
-        {s('home.play')}
-      </a>
+        <p class="mg-inv-words">{initial('words')}</p>
+        <footer class="mg-inv-foot">
+          <span class="mg-inv-paid">✓ {INVOICE.paid}</span>
+          <span>{INVOICE.thanks}</span>
+        </footer>
+      </article>
+      <p class="mg-result-label">{s('home.result')}</p>
     </div>
   </section>
 
-  <section class="mg-section" aria-labelledby="mg-everywhere">
-    <h2 id="mg-everywhere">{s('home.everywhere')}</h2>
+  <ul class="mg-facts">
+    <li>{s('home.fact.dependencies')}</li>
+    <li>{s('home.fact.coverage')}</li>
+    <li>{s('home.fact.vectors')}</li>
+  </ul>
+
+  <section class="mg-section" aria-labelledby="mg-install">
+    <h2 id="mg-install">{s('home.install')}</h2>
     <div class="mg-platforms">
-      <article class="mg-platform">
+      <article class="mg-platform" data-install>
         <h3>{s('home.js.title')}</h3>
-        <p>{s('home.js.lead')}</p>
-        <ul class="mg-chips" aria-label={s('home.js.title')}>
-          {JS_STACKS.map((name) => (
-            <li>{name}</li>
-          ))}
-        </ul>
-        <p class="mg-req">
-          <strong>{s('home.requirements')}</strong> {s('home.js.req')}
-        </p>
-        <div class="mg-commands">
-          {installs.js.map((command) => (
-            <div class="mg-command">
-              <code>{command}</code>
-              <button
-                type="button"
-                data-copy={command}
-                data-label={s('home.copy')}
-                data-done={s('home.copied')}
-              >
-                {s('home.copy')}
-              </button>
-            </div>
+        <div role="tablist" class="mg-managers" aria-label={s('home.js.title')}>
+          {installs.js.map((install, index) => (
+            <button
+              type="button"
+              role="tab"
+              data-command={install.command}
+              aria-selected={index === 0 ? 'true' : 'false'}
+            >
+              {install.manager}
+            </button>
           ))}
         </div>
-        <p class="mg-links">
-          <a href={doc('installation/using-npm')}>npm</a>
-          <a href={doc('installation/using-malagasy-intl')}>{s('home.js.docs')}</a>
-          <a href={doc('guides/frameworks')}>{s('home.frameworks')}</a>
-        </p>
+        <div class="mg-command">
+          <code data-install-command>{installs.js[0].command}</code>
+          <button
+            type="button"
+            data-copy={installs.js[0].command}
+            data-label={s('home.copy')}
+            data-done={s('home.copied')}
+          >
+            {s('home.copy')}
+          </button>
+        </div>
+        <a class="mg-link" href={doc('installation/using-npm')}>
+          npm
+        </a>
       </article>
       <article class="mg-platform">
         <h3>{s('home.php.title')}</h3>
-        <p>{s('home.php.lead')}</p>
-        <ul class="mg-chips" aria-label={s('home.php.title')}>
-          {PHP_STACKS.map((name) => (
-            <li>{name}</li>
-          ))}
-        </ul>
-        <p class="mg-req">
-          <strong>{s('home.requirements')}</strong> {s('home.php.req')}
-        </p>
-        <div class="mg-commands">
-          {installs.php.map((command) => (
-            <div class="mg-command">
-              <code>{command}</code>
-              <button
-                type="button"
-                data-copy={command}
-                data-label={s('home.copy')}
-                data-done={s('home.copied')}
-              >
-                {s('home.copy')}
-              </button>
-            </div>
-          ))}
+        <div class="mg-command">
+          <code>{installs.php}</code>
+          <button
+            type="button"
+            data-copy={installs.php}
+            data-label={s('home.copy')}
+            data-done={s('home.copied')}
+          >
+            {s('home.copy')}
+          </button>
         </div>
-        <p class="mg-links">
-          <a href={doc('installation/using-composer')}>Composer</a>
-          <a href={doc('installation/using-laravel')}>Laravel: {s('home.php.laravel')}</a>
-          <a href={doc('installation/using-symfony')}>Symfony: {s('home.php.symfony')}</a>
-          <a href={doc('guides/frameworks') + '#php'}>{s('home.frameworks')}</a>
-        </p>
+        <a class="mg-link" href={doc('guides/frameworks')}>
+          {s('home.install.more')}
+        </a>
       </article>
     </div>
   </section>
 
   <section class="mg-section" aria-labelledby="mg-modules-title">
     <h2 id="mg-modules-title">{s('home.modules')}</h2>
-    <div class="mg-module-grid">
-      {modules.map((module) => (
-        <a class="mg-module" href={doc(MODULE_SLUG[module.id])}>
-          <span class="mg-module-name">{moduleLabel[module.id]}</span>
-          <code class="mg-module-call">{module.call}</code>
-          <span class="mg-module-result">{module.result}</span>
-        </a>
-      ))}
-    </div>
+    {families.map((family) => (
+      <div class="mg-family">
+        <h3>
+          {family.label} <span>{family.about}</span>
+        </h3>
+        <div class="mg-module-grid">
+          {family.modules.map((module) => (
+            <a class="mg-module" href={doc(MODULE_SLUG[module.id])}>
+              <span class="mg-module-name">{moduleLabel[module.id]}</span>
+              <code class="mg-module-call">{module.call}</code>
+              <span class="mg-module-result">{module.result}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
   </section>
 </div>
 
@@ -200,6 +209,19 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
       tab.addEventListener('click', () => {
         for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
         for (const code of codes) code.hidden = code.dataset.code !== tab.dataset.sample;
+      });
+    }
+  }
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-install]')) {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const command = box.querySelector<HTMLElement>('[data-install-command]');
+    const copy = box.querySelector<HTMLButtonElement>('[data-copy]');
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
+        if (command) command.textContent = tab.dataset.command ?? '';
+        if (copy) copy.dataset.copy = tab.dataset.command ?? '';
       });
     }
   }
@@ -222,7 +244,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-hero {
-    padding-block: 3rem 1rem;
+    padding-block: 3.5rem 0;
   }
 
   .mg-hero h1 {
@@ -280,7 +302,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
-    margin-top: 2rem;
+    margin-top: 3rem;
   }
 
   @media (min-width: 64rem) {
@@ -417,49 +439,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     gap: 0.6rem;
     border-radius: 0.75rem;
     padding: 1.25rem;
-    box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
-  }
-
-  .mg-platform > p {
-    color: var(--sl-color-gray-2);
-    font-size: var(--sl-text-sm);
-    line-height: 1.6;
-  }
-
-  .mg-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .mg-chips li {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-2);
-  }
-
-  .mg-chips li:not(:last-child)::after {
-    content: ' /';
-    color: var(--sl-color-gray-4);
-  }
-
-  .mg-platform .mg-req {
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-req strong {
-    margin-inline-end: 0.35rem;
-    color: var(--sl-color-white);
-  }
-
-  .mg-commands {
-    display: grid;
-    gap: 0.35rem;
+    background: var(--sl-color-gray-6);
   }
 
   .mg-command {
@@ -502,23 +482,76 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     color: var(--mg-code-fg);
   }
 
-  .mg-links {
+  .mg-result {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    margin-top: auto;
-    font-size: var(--sl-text-sm);
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .mg-links a {
+  .mg-result-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+
+  .mg-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 2rem 0 0;
+    padding: 0.875rem 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    list-style: none;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    color: var(--sl-color-gray-1);
+  }
+
+  .mg-facts li::before {
+    content: '✓ ';
     color: var(--sl-color-accent-high);
-    font-weight: 600;
+  }
+
+  .mg-managers {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .mg-managers button {
+    border: 0;
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    color: var(--sl-color-gray-2);
+    background: none;
+  }
+
+  .mg-managers [aria-selected='true'] {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-5);
+  }
+
+  .mg-link {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-accent-high);
+  }
+
+  .mg-family {
+    margin-top: 1.5rem;
+  }
+
+  .mg-family h3 span {
+    margin-inline-start: 0.5rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 400;
+    color: var(--sl-color-gray-3);
   }
 
   .mg-module-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
     border-top: 1px solid var(--sl-color-gray-5);
     border-left: 1px solid var(--sl-color-gray-5);
   }
@@ -603,7 +636,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-invoice {
-    align-self: start;
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
