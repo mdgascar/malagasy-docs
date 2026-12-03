@@ -76,7 +76,7 @@ Deux options restreignent une recherche : `level` garde un seul niveau, et `with
 
 ## Laravel et Symfony
 
-Les deux adaptateurs ont les mêmes deux fonctions : une règle de validation et un moyen d'écrire un lieu avec ses parents.
+Les deux adaptateurs ont les mêmes trois fonctions : une règle de validation, un moyen d'écrire un lieu avec ses parents, et un moyen de stocker un lieu par son code.
 
 <Tabs syncKey="framework">
   <TabItem label="Laravel">
@@ -89,6 +89,13 @@ Les deux adaptateurs ont les mêmes deux fonctions : une règle de validation et
     ```blade
     @mgPlace($user->commune) {{-- Ankadinandriana, Antananarivo Avaradrano, Analamanga --}}
     ```
+
+    ```php
+    protected function casts(): array
+    {
+        return ['commune' => AsPlace::class];
+    }
+    ```
   </TabItem>
   <TabItem label="Symfony">
     ```php
@@ -99,10 +106,15 @@ Les deux adaptateurs ont les mêmes deux fonctions : une règle de validation et
     ```twig
     {{ user.commune|mg_place }} {# Ankadinandriana, Antananarivo Avaradrano, Analamanga #}
     ```
+
+    ```php
+    #[ORM\Column(type: 'mg_place')]
+    private ?Place $commune = null;
+    ```
   </TabItem>
 </Tabs>
 
-Le niveau est facultatif, et `within` n'accepte que les lieux sous un code.
+Le niveau est facultatif, et `within` n'accepte que les lieux sous un code. Le cast et le type de colonne stockent le code et le relisent comme un `Place` avec ses parents.
 
 ## D'où viennent les données
 

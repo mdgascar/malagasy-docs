@@ -76,7 +76,7 @@ Two options narrow a search: `level` keeps one level, and `within` keeps the pla
 
 ## Laravel and Symfony
 
-Both adapters have the same two features: a validation rule and a way to print a place with its parents.
+Both adapters have the same three features: a validation rule, a way to print a place with its parents, and a way to store a place as its code.
 
 <Tabs syncKey="framework">
   <TabItem label="Laravel">
@@ -89,6 +89,13 @@ Both adapters have the same two features: a validation rule and a way to print a
     ```blade
     @mgPlace($user->commune) {{-- Ankadinandriana, Antananarivo Avaradrano, Analamanga --}}
     ```
+
+    ```php
+    protected function casts(): array
+    {
+        return ['commune' => AsPlace::class];
+    }
+    ```
   </TabItem>
   <TabItem label="Symfony">
     ```php
@@ -99,10 +106,15 @@ Both adapters have the same two features: a validation rule and a way to print a
     ```twig
     {{ user.commune|mg_place }} {# Ankadinandriana, Antananarivo Avaradrano, Analamanga #}
     ```
+
+    ```php
+    #[ORM\Column(type: 'mg_place')]
+    private ?Place $commune = null;
+    ```
   </TabItem>
 </Tabs>
 
-The level is optional, and `within` accepts only the places below a code.
+The level is optional, and `within` accepts only the places below a code. The cast and the column type store the code and read it back as a `Place` with its parents.
 
 ## Where the data comes from
 

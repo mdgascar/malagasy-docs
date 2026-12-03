@@ -1,0 +1,40 @@
+---
+title: Places API
+description: Every public function and method of @mdgascar/places and mdgascar/malagasy-address.
+kicker: Reference
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Errors are `MalagasyAddressError` in JavaScript and `MalagasyAddressException` in PHP. Both carry the same code: `INVALID_TYPE`, `INVALID_FORMAT` or `UNKNOWN_PLACE`.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Function | Returns | Error codes |
+    | --- | --- | --- |
+    | `findPlace(code)` | `PlaceWithParents` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `safeFindPlace(code)` | `SafeParseResult<PlaceWithParents>` | never |
+    | `tryFindPlace(code)` | `PlaceWithParents \| undefined` | never |
+    | `listPlaces(parentCode?)` | `Place[]` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `searchPlaces(text, options?)` | `PlaceWithParents[]` | `INVALID_FORMAT`, `INVALID_TYPE`, `UNKNOWN_PLACE` |
+    | `formatPlace(code)` | `string` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `loadPlaces({ read, regions? })` | `Promise<PlaceBook>` with the same functions and the fokontany | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `fetchBlobReader(baseUrl)` | `BlobReader` | never |
+
+    `SearchOptions` is `{ level?, within? }`: `level` is `'region'`, `'district'`, `'commune'` or `'fokontany'`; `within` is a place code.
+  </TabItem>
+  <TabItem label="PHP">
+    | Method | Returns | Error codes |
+    | --- | --- | --- |
+    | `Places::find(string $code)` | `Place` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `Places::safeFind(mixed $code)` | `SafeParseResult<Place>` | never |
+    | `Places::tryFind(mixed $code)` | `?Place` | never |
+    | `Places::list(?string $parentCode)` | `list<Place>` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `Places::search(string $text, ?PlaceLevel $level, ?string $within)` | `list<Place>` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `Places::format(string $code)` | `string` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    `Place` has `code`, `level`, `name` and `parents`. `PlaceLevel` is an enum: `Region`, `District`, `Commune`, `Fokontany`. All classes live under `Mdgascar\MalagasyAddress\Places`. The fokontany are built in.
+  </TabItem>
+</Tabs>
+
+Wrong argument types raise PHP's own `TypeError`; the spec reports them as `INVALID_TYPE`.

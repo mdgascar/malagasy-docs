@@ -99,6 +99,11 @@ export const sidebar: Sidebar = [
         })),
       },
       {
+        label: 'Places API',
+        translations: { fr: 'API Lieux' },
+        link: '/docs/reference/places/',
+      },
+      {
         label: 'PHP API',
         translations: { fr: 'API PHP' },
         link: '/docs/reference/php/',

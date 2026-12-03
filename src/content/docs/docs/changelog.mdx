@@ -8,6 +8,14 @@ Each entry is a spec version: the rules, data and test vectors every package imp
 
 **Breaking** marks an output that changes for an input that worked before.
 
+## Places 0.1.0 (not released yet)
+
+The first version of the places spec: the regions, districts, communes and fokontany of Madagascar from the OCHA COD-AB list.
+
+- `findPlace`, `listPlaces`, `searchPlaces` and `formatPlace`. A search puts the best match first and takes `level` and `within`.
+- `formatPlace('MG11102')` → `Antananarivo Avaradrano, Analamanga`.
+- Laravel and Symfony: a validation rule with `level` and `within`, `@mgPlace` and `mg_place` to print a place, an Eloquent cast and a Doctrine type.
+
 ## 0.15.0 (2026-11-30)
 
 - `ariary`: **Breaking**: the symbol goes after the amount by default: `formatAriary(1500)` → `1 500 Ar` (was `Ar 1 500`). `{ symbolPosition: 'before' }` keeps `Ar 1 500`.
