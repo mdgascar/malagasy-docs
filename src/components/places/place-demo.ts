@@ -15,10 +15,10 @@ const DATA_DIR = fileURLToPath(
 const readBlob: BlobReader = async (path) =>
   JSON.parse(await readFile(`${DATA_DIR}${path}`, 'utf8'));
 
-const DEMO_FOKONTANY_CODE = 'MG11121001012';
-const DEMO_DISTRICT_CODE = 'MG11121';
+const DEMO_FOKONTANY_CODE = 'MG11117110005';
+const DEMO_DISTRICT_CODE = 'MG11117';
 const DEMO_REGION_CODE = 'MG11';
-const DEMO_SEARCH_TEXT = 'mahamasina';
+const DEMO_SEARCH_TEXT = 'itaosy';
 const SHOWN_NAMES = 3;
 const NAME_SEPARATOR = ', ';
 

@@ -27,24 +27,25 @@ test('install methods link to each other', async ({ page }) => {
   );
 });
 
-test('header links to docs, playground and spec', async ({ page, isMobile }) => {
+test('header links to the projects and the playground', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the header nav is in the mobile menu');
   await page.goto('');
   const nav = page.getByRole('navigation', { name: 'Site' });
   await nav.getByRole('link', { name: 'Play' }).click();
   await expect(page).toHaveURL(/\/play\/$/);
   await page.goBack();
-  await nav.getByRole('link', { name: 'Spec' }).click();
-  await expect(page).toHaveURL(/\/docs\/spec\/$/);
+  await nav.getByText('Project').hover();
+  await nav.getByRole('link', { name: 'Address' }).click();
+  await expect(page).toHaveURL(/\/docs\/address\/$/);
 });
 
 for (const module of MODULE_SLUGS) {
   test(`${module}: usage page, rules page and JS reference`, async ({ page }) => {
-    await page.goto(`docs/${module}/`);
-    await expect(page.locator('.mg-kicker')).toHaveText('Modules');
+    await page.goto(`docs/intl/${module}/`);
+    await expect(page.locator('.mg-kicker')).toHaveText('Malagasy Intl');
     await expect(page.locator('table.mg-api tr').first()).toBeVisible();
 
-    await page.goto(`docs/${module}/rules/`);
+    await page.goto(`docs/intl/${module}/rules/`);
     await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible();
 
     await page.goto(`docs/intl/reference/js/${module}/`);
@@ -53,7 +54,7 @@ for (const module of MODULE_SLUGS) {
 }
 
 test('the language tab choice is shared across code blocks', async ({ page }) => {
-  await page.goto('docs/ariary/');
+  await page.goto('docs/intl/ariary/');
   await page.getByRole('tab', { name: 'PHP' }).first().click();
   await expect(page.getByText('Ariary::fromInt(1500)->spell()').first()).toBeVisible();
 });
@@ -61,7 +62,7 @@ test('the language tab choice is shared across code blocks', async ({ page }) =>
 test('translated pages are written in their language', async ({ page }) => {
   await page.goto('fr/docs/intl/installation/using-composer/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Bien démarrer avec malagasy-intl pour PHP',
+    'Premiers pas avec malagasy-intl pour PHP',
   );
   await expect(page.getByRole('link', { name: /Avec Composer/ })).toHaveAttribute(
     'aria-current',
@@ -70,7 +71,7 @@ test('translated pages are written in their language', async ({ page }) => {
 });
 
 test('untranslated pages fall back to English with a notice', async ({ page }) => {
-  await page.goto('fr/docs/intl/phone-number/rules/');
+  await page.goto('fr/docs/intl/reference/js/ariary/');
   await expect(
     page.getByText('Ce contenu n’est pas encore disponible dans votre langue.'),
   ).toBeVisible();

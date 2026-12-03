@@ -48,10 +48,10 @@ console.log(monthName(6));
   searchPlaces,
 } from '@mdgascar/places';
 
-console.log(findPlace('MG11102430').name);
-console.log(formatPlace('MG11102'));
+console.log(findPlace('MG11117110').name);
+console.log(formatPlace('MG11117'));
 console.log(listPlaces('MG11').length);
-console.log(searchPlaces('avaradrano', { level: 'district' })[0]?.name);
+console.log(searchPlaces('itaosy', { level: 'commune' })[0]?.name);
 console.log(nearestPlace(-18.9, 47.52, 'region').name);
 console.log(distanceBetween('MG11', 'MG12'));
 `,
@@ -107,10 +107,10 @@ echo MalagasyDate::monthName(6), "\\n";
 use Mdgascar\\MalagasyAddress\\Places\\PlaceLevel;
 use Mdgascar\\MalagasyAddress\\Places\\Places;
 
-echo Places::find('MG11102430')->name, "\\n";
-echo Places::format('MG11102'), "\\n";
+echo Places::find('MG11117110')->name, "\\n";
+echo Places::format('MG11117'), "\\n";
 echo count(Places::list('MG11')), "\\n";
-echo Places::search('avaradrano', PlaceLevel::District)[0]->name, "\\n";
+echo Places::search('itaosy', PlaceLevel::Commune)[0]->name, "\\n";
 echo Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name, "\\n";
 echo Places::distance('MG11', 'MG12'), "\\n";
 `,
