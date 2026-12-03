@@ -20,7 +20,7 @@ interface Props {
   readonly text: PlaygroundText;
   readonly homeHref: string;
   readonly docsHref: string;
-  readonly logo: { readonly light: string; readonly dark: string };
+  readonly logo: string;
 }
 
 const AUTO_RUN_DELAY_MS = 400;
@@ -71,7 +71,7 @@ export default function Playground({ text, homeHref, docsHref, logo }: Props) {
         text={text}
         homeHref={homeHref}
         docsHref={docsHref}
-        logoSrc={dark ? logo.dark : logo.light}
+        logoSrc={logo}
         language={state.language}
         module={state.module}
         copied={copied}

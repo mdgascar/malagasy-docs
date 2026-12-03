@@ -55,7 +55,7 @@ const moduleLabel = {
   <section class="mg-families" aria-label={s('home.modules')}>
     <a class="mg-family-card" href={doc('intl/number-words')}>
       <span class="mg-family-icon">
-        <Icon name="hash" size={26} />
+        <Icon name="hash" size={20} />
       </span>
       <span class="mg-family-name">{s('home.intl')}</span>
       <span class="mg-family-about">{s('home.intl.about')}</span>
@@ -68,7 +68,7 @@ const moduleLabel = {
     </a>
     <a class="mg-family-card mg-family-address" href={doc('address/places')}>
       <span class="mg-family-icon">
-        <Icon name="pin" size={26} />
+        <Icon name="pin" size={20} />
       </span>
       <span class="mg-family-name">{s('home.address')}</span>
       <span class="mg-family-about">{s('home.address.about')}</span>
@@ -85,7 +85,7 @@ const moduleLabel = {
 
   <section class="mg-section" aria-labelledby="mg-places-title">
     <h2 id="mg-places-title">
-      <Icon name="pin" size={28} /> {s('home.places.title')}
+      <Icon name="pin" size={22} /> {s('home.places.title')}
     </h2>
     <p class="mg-section-lead">{s('home.places.lead')}</p>
     <PlaceChain locale={locale} />
@@ -204,7 +204,7 @@ const moduleLabel = {
   }
 
   .mg-section {
-    margin-top: 4rem;
+    margin-top: 3.5rem;
   }
 
   .mg-section h2 {
@@ -237,10 +237,10 @@ const moduleLabel = {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1.25rem;
-    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
     text-decoration: none;
-    background: var(--sl-color-gray-6);
+    background: var(--mg-card-bg);
     box-shadow: inset 0 0 0 1px var(--sl-color-hairline);
   }
 
@@ -304,7 +304,7 @@ const moduleLabel = {
   }
   .mg-family-icon {
     margin-bottom: 0.5rem;
-    color: var(--sl-color-accent-high);
+    color: var(--sl-color-gray-2);
   }
   .mg-landing :global(.mg-pre) {
     opacity: 0;
@@ -322,9 +322,6 @@ const moduleLabel = {
       transition:
         transform 160ms ease,
         border-color 160ms ease;
-    }
-    .mg-family-card:hover {
-      transform: translateY(-3px);
     }
   }
 </style>

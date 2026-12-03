@@ -27,7 +27,7 @@ test('runs the JavaScript starter for every module', async ({ page }) => {
     phone: 'UNKNOWN_OPERATOR',
     ariary: AMOUNT_WORDS,
     date: 'Alatsinainy 23 Novambra 2026',
-    places: 'Antananarivo Avaradrano, Analamanga',
+    places: '4e Arrondissement, Analamanga',
   };
   await page.goto('play/');
   const output = page.getByTestId('output');

@@ -412,10 +412,6 @@ pre,
       transform 160ms ease,
       border-color 160ms ease;
   }
-  .sl-link-card:hover,
-  .card:hover {
-    transform: translateY(-2px);
-  }
   .sidebar-content a {
     transition:
       background-color 120ms ease,
@@ -424,4 +420,11 @@ pre,
   html {
     scroll-behavior: smooth;
   }
+}
+
+.site-title {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: var(--sl-text-xl);
+  letter-spacing: 0.01em;
 }

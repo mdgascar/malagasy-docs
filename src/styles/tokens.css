@@ -1,6 +1,7 @@
 /* Design tokens shared by the docs (global.css) and the playground (play.css). */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'Caesar Dressing', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
   /* Accent: yellow. 600 (#9a6700) is the light-theme accent, 5.5:1 on white; 500 (#d29922) the
@@ -37,6 +38,9 @@
   --color-daypart-evening: #8a63d2;
   --color-daypart-text: #1f2328;
   --color-daypart-night-text: #f0f6fc;
+
+  /* A very light gray for cards, in light and dark: a few percent of the text colour over the page. */
+  --mg-card-bg: color-mix(in srgb, var(--sl-color-white) 4%, var(--sl-color-bg));
 
   /* Tints that give cards their colour: each card picks one, mixed into its background. */
   --tint-green: #1a9e4b;

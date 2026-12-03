@@ -22,10 +22,7 @@ export default defineConfig({
       title: 'md.gascar',
       description:
         'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
-      logo: {
-        light: './src/assets/brand/mark-light.svg',
-        dark: './src/assets/brand/mark-dark.svg',
-      },
+      logo: { src: './src/assets/brand/mark.png', alt: '' },
       favicon: '/brand/favicon-32.png',
       head,
       defaultLocale: 'root',
@@ -43,6 +40,7 @@ export default defineConfig({
       customCss: [
         '@fontsource-variable/inter',
         '@fontsource-variable/jetbrains-mono',
+        '@fontsource/caesar-dressing',
         './src/styles/global.css',
       ],
       components: {

@@ -1,8 +1,7 @@
 ---
 /** Footer like tailwindcss.com: link columns + one copyright line. The edit link stays. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
-import wordmarkDark from '../assets/brand/wordmark-dark.svg';
-import wordmarkLight from '../assets/brand/wordmark-light.svg';
+import mark from '../assets/brand/mark.png';
 import { links } from '../config/site.ts';
 import Icon from './Icon.astro';
 import type { IconName } from './icons.ts';
@@ -67,8 +66,8 @@ const columns: {
   )}
   <div class="mg-columns">
     <a class="mg-org" href={links.github} aria-label={t(locale, 'a11y.org')}>
-      <img class="light:sl-hidden" src={wordmarkDark.src} alt="md.gascar" width="151" height="40" />
-      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="md.gascar" width="151" height="40" />
+      <img src={mark.src} alt="" width="32" height="32" />
+      <span>md.gascar</span>
     </a>
     {columns.map((column) => (
       <div>
@@ -114,9 +113,15 @@ const columns: {
     margin-top: 1.5rem;
   }
 
-  .mg-org img {
-    width: 11.5rem;
-    height: auto;
+  .mg-org {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    align-self: start;
+    font-family: var(--font-brand);
+    font-size: var(--sl-text-xl);
+    color: var(--sl-color-white);
+    text-decoration: none;
   }
 
   .mg-column-title {

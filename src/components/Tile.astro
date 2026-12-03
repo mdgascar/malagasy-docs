@@ -21,7 +21,7 @@ const { icon, title, description, href } = Astro.props;
 
 <a class="mg-tile not-content" href={href}>
   <span class="mg-tile-icon" aria-hidden="true">
-    <Icon name={icon} size={22} />
+    <Icon name={icon} size={18} />
   </span>
   <span class="mg-tile-title">{title}</span>
   <span class="mg-tile-about">{description}</span>
@@ -32,21 +32,21 @@ const { icon, title, description, href } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 1.125rem 1.25rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.875rem;
-    background: var(--sl-color-bg-nav);
+    border-radius: 0.5rem;
+    background: var(--mg-card-bg);
     text-decoration: none;
   }
   .mg-tile-icon {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 0.5rem;
-    border-radius: 0.625rem;
-    color: var(--sl-color-accent-high);
-    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.375rem;
+    border-radius: 0.375rem;
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
   }
   .mg-tile-title {
     font-weight: 600;
@@ -61,9 +61,6 @@ const { icon, title, description, href } = Astro.props;
       transition:
         transform 160ms ease,
         border-color 160ms ease;
-    }
-    .mg-tile:hover {
-      transform: translateY(-3px);
     }
   }
   .mg-tile:hover {
