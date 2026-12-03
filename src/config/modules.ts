@@ -7,7 +7,7 @@ export const MODULES = [
 ] as const;
 
 /** The malagasy-address modules. */
-export const ADDRESS_MODULES = [{ slug: 'places', label: 'Places', fr: 'Lieux' }] as const;
+const ADDRESS_MODULES = [{ slug: 'places', label: 'Places', fr: 'Lieux' }] as const;
 
 /** One sidebar group per family of libraries. */
 export const FAMILIES = [
