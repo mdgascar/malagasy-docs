@@ -4,6 +4,7 @@ description: Every malagasy-intl function rejects bad input with the same error 
 kicker: Getting started
 ---
 
+import ParseForms from '../../../../components/docs/ParseForms.astro';
 import Results from '../../../../components/docs/Results.astro';
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -58,6 +59,8 @@ The codes are defined once in the spec, so a browser and a PHP server reject the
 ## Three ways to parse
 
 Functions that read text typed by users (phone numbers and Ariary amounts) come in three forms.
+
+<ParseForms good="1 500 Ar" bad="abc" />
 
 | Form        | On bad input                     | Use it when                               |
 | ----------- | -------------------------------- | ----------------------------------------- |

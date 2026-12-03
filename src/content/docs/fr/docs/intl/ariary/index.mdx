@@ -7,6 +7,7 @@ kicker: Malagasy Intl
 import { Aside, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../../../components/ApiTable.astro';
 import TryItBox from '../../../../../../components/TryItBox.astro';
+import Breakdown from '../../../../../../components/docs/Breakdown.astro';
 import Results from '../../../../../../components/docs/Results.astro';
 
 ## En bref
@@ -26,6 +27,8 @@ Saisissez un montant comme on l’écrit. Le résultat le montre formaté et en 
 ## Formatage
 
 Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les règles. Les milliers sont groupés par une espace insécable (ou un point), et les décimales suivent une virgule. La virgule n’est jamais un séparateur de milliers.
+
+<Breakdown fn="formatAriary" args={[1500.5]} parts={[{ text: '1 500', label: 'chiffres par groupes de trois' }, { text: ',5', label: 'décimales, après une virgule' }, { text: 'Ar', label: 'symbole' }]} caption="Chaque partie d’un montant" />
 
 <Results fn="formatAriary" layout="table" labels={['par défaut', 'groupes avec un point', 'symbole après', 'code ISO', 'style anglais', 'sans séparateur']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
 

@@ -4,6 +4,7 @@ description: Chaque fonction de malagasy-intl rejette une mauvaise entrée avec 
 kicker: Démarrer
 ---
 
+import ParseForms from '../../../../../components/docs/ParseForms.astro';
 import Results from '../../../../../components/docs/Results.astro';
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -58,6 +59,8 @@ Les codes sont définis une seule fois dans la spécification : un navigateur et
 ## Trois façons de lire
 
 Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de téléphone, montants en ariary) existent en trois formes.
+
+<ParseForms good="1 500 Ar" bad="abc" />
 
 | Forme       | Sur une mauvaise entrée          | À utiliser quand                          |
 | ----------- | -------------------------------- | ----------------------------------------- |

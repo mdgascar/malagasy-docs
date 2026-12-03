@@ -8,6 +8,7 @@ import { Aside, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../../../components/ApiTable.astro';
 import TryItBox from '../../../../../../components/TryItBox.astro';
 import NumberParts from '../../../../../../components/docs/NumberParts.astro';
+import Breakdown from '../../../../../../components/docs/Breakdown.astro';
 import Results from '../../../../../../components/docs/Results.astro';
 
 ## En bref
@@ -70,6 +71,10 @@ Le malgache lit les nombres de la plus petite unité à la plus grande. La parti
 ## Ordinaux
 
 `spellOrdinal` écrit le rang : `faha` devant le nombre en lettres, `fah` devant une voyelle, et `voalohany` pour 1.
+
+<Breakdown fn="spellOrdinal" args={[3]} parts={[{ text: 'faha', label: 'préfixe de l’ordinal' }, { text: 'telo', label: 'trois' }]} caption="Un ordinal est le préfixe et le nombre" />
+
+<Breakdown fn="spellOrdinal" args={[4]} parts={[{ text: 'fah', label: 'préfixe devant une voyelle' }, { text: 'efatra', label: 'quatre' }]} caption="Devant une voyelle, le préfixe est raccourci" />
 
 <TryItBox module="words" variant="ordinal" examples={['1', '2', '3', '4', '10', '11', '21', '100']} />
 

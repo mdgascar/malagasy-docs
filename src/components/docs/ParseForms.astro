@@ -1,0 +1,104 @@
+---
+/**
+ * The three forms of a parser side by side, on one good and one bad input of the real library:
+ * what `parse`, `safeParse` and `tryParse` each give back. Computed at build time.
+ *
+ * @example
+ * <ParseForms good="1 500 Ar" bad="abc" />
+ */
+import {
+  MalagasyIntlError,
+  parseAriary,
+  safeParseAriary,
+  tryParseAriary,
+} from '../../../ports/js/packages/malagasy-intl/src/index.ts';
+import { toLocale, t } from '../../i18n/ui.ts';
+
+interface Props {
+  good: string;
+  bad: string;
+}
+
+const { good, bad } = Astro.props;
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+const text = {
+  form: t(locale, 'parseForms.form'),
+  good: t(locale, 'parseForms.good'),
+  bad: t(locale, 'parseForms.bad'),
+  throws: t(locale, 'parseForms.throws'),
+};
+
+function thrownCode(input: string): string {
+  try {
+    return String(parseAriary(input));
+  } catch (error) {
+    if (error instanceof MalagasyIntlError) return `${text.throws} ${error.code}`;
+    throw error;
+  }
+}
+
+function safeResult(input: string): string {
+  const result = safeParseAriary(input);
+  return result.success
+    ? `{ success: true, data: ${String(result.data)} }`
+    : `{ success: false, error: ${result.error.code} }`;
+}
+
+const rows = [
+  { form: 'parseAriary', good: thrownCode(good), bad: thrownCode(bad) },
+  { form: 'safeParseAriary', good: safeResult(good), bad: safeResult(bad) },
+  { form: 'tryParseAriary', good: String(tryParseAriary(good)), bad: String(tryParseAriary(bad)) },
+];
+---
+
+<div class="mg-forms not-content">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{text.form}</th>
+        <th scope="col">
+          {text.good} <code>'{good}'</code>
+        </th>
+        <th scope="col">
+          {text.bad} <code>'{bad}'</code>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <code>{row.form}</code>
+          </th>
+          <td>
+            <code>{row.good}</code>
+          </td>
+          <td class="mg-forms-bad">
+            <code>{row.bad}</code>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .mg-forms {
+    margin-block: 1.5rem;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sl-text-sm);
+  }
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .mg-forms-bad code {
+    color: var(--sl-color-white);
+  }
+</style>

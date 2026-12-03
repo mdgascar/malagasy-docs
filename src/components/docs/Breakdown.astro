@@ -1,0 +1,92 @@
+---
+/**
+ * One result of the real library taken apart: each piece of the output with a short label that
+ * says what it is. The output is computed at build time and the build fails if the pieces do
+ * not spell it, so a label can never describe a wrong result.
+ *
+ * @example
+ * <Breakdown fn="spellOrdinal" args={[3]} parts={[{ text: 'faha', label: 'prefix' }, { text: 'telo', label: 'three' }]} />
+ */
+import * as library from '../../../ports/js/packages/malagasy-intl/src/index.ts';
+
+interface Part {
+  readonly text: string;
+  readonly label: string;
+}
+
+interface Props {
+  fn: keyof typeof library;
+  args: readonly unknown[];
+  parts: readonly Part[];
+  caption?: string;
+}
+
+const { fn, args, parts, caption = '' } = Astro.props;
+const target = library[fn];
+if (typeof target !== 'function') throw new Error(`Breakdown: ${String(fn)} is not a function`);
+
+const output = String((target as (...values: readonly unknown[]) => unknown)(...args));
+const withoutSpaces = (text: string): string => text.replace(/\s+/g, '');
+if (withoutSpaces(parts.map((part) => part.text).join('')) !== withoutSpaces(output)) {
+  throw new Error(`Breakdown: the parts do not spell "${output}"`);
+}
+---
+
+<figure class="mg-breakdown not-content">
+  {caption !== '' && <figcaption>{caption}</figcaption>}
+  <p class="mg-breakdown-output">{output}</p>
+  <ol class="mg-breakdown-row">
+    {parts.map((part) => (
+      <li class="mg-breakdown-part">
+        <span class="mg-breakdown-text">{part.text}</span>
+        <span class="mg-breakdown-label">{part.label}</span>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .mg-breakdown {
+    margin-block: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  figcaption {
+    margin-bottom: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-breakdown-output {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-breakdown-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-breakdown-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  }
+  .mg-breakdown-text {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-breakdown-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+</style>

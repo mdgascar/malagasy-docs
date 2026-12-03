@@ -8,6 +8,7 @@ import { LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ApiTable from '../../../../../components/ApiTable.astro';
 import TryItBox from '../../../../../components/TryItBox.astro';
 import DayParts from '../../../../../components/docs/DayParts.astro';
+import Breakdown from '../../../../../components/docs/Breakdown.astro';
 import Results from '../../../../../components/docs/Results.astro';
 
 ## At a glance
@@ -25,6 +26,8 @@ import Results from '../../../../../components/docs/Results.astro';
 <ApiTable module="date-time" />
 
 ## Formatting a date
+
+<Breakdown fn="formatDate" args={['2026-11-23', 'full']} parts={[{ text: 'Alatsinainy', label: 'weekday (EEEE)' }, { text: '23', label: 'day (d)' }, { text: 'Novambra', label: 'month (MMMM)' }, { text: '2026', label: 'year (y)' }]} caption="The full style, part by part" />
 
 <Results fn="formatDate" layout="table" labels={['long', 'full', 'medium', 'short', 'numeric']} calls={[['2026-11-23', 'long'], ['2026-11-23', 'full'], ['2026-11-23', 'medium'], ['2026-11-23', 'short'], ['2026-11-23', 'numeric']]} />
 
@@ -80,6 +83,8 @@ import Results from '../../../../../components/docs/Results.astro';
 `spellTime` says a time of day in Malagasy: the hour on a 12-hour clock and `ora` (hour), then `sy` and the minutes counted with `minitra`, then the part of the day (`alina` 0–3 and 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` reads it back.
 
 <DayParts />
+
+<Breakdown fn="spellTime" args={['14:30']} parts={[{ text: 'amin\'ny', label: 'at' }, { text: 'roa', label: 'hour on a 12-hour clock' }, { text: 'ora', label: 'hour' }, { text: 'sy telopolo', label: 'and 30' }, { text: 'minitra', label: 'minutes' }, { text: 'tolakandro', label: 'part of the day' }]} caption="14:30, word by word" />
 
 <TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
 
