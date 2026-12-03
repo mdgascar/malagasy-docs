@@ -23,6 +23,7 @@ export const en = {
   'play.module.phone': 'Phone numbers',
   'play.module.ariary': 'Ariary amounts',
   'play.module.date': 'Dates',
+  'play.module.places': 'Places',
   'play.docs': 'Docs',
   'a11y.siteNav': 'Site',
   'a11y.org': 'Mdgascar on GitHub',
@@ -48,6 +49,10 @@ export const en = {
   'home.show.country': 'Country code',
   'home.show.prefix': 'Operator',
   'home.show.line': 'Line',
+  'home.uses.reminder': 'Reminders',
+  'home.uses.reminder.about': 'Times said aloud, with the part of the day',
+  'home.uses.hours': 'Opening hours',
+  'home.uses.hours.about': 'Schedules written the Malagasy way',
   'home.uses.title': 'Made for the things people build',
   'home.uses.lead':
     'Shops, forms, deliveries and paperwork: wherever Malagasy text, numbers and places show up.',

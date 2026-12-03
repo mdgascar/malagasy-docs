@@ -8,7 +8,7 @@
 import { localePath, t, type Locale } from '../../i18n/ui.ts';
 import PlaceChain from '../places/PlaceChain.astro';
 import PlaceFlow from '../places/PlaceFlow.astro';
-import { ICON_PATHS } from '../icons.ts';
+import Icon from '../Icon.astro';
 import Community from './Community.astro';
 import Showcase from './Showcase.astro';
 import Stories from './Stories.astro';
@@ -38,12 +38,15 @@ const moduleLabel = {
     <p class="mg-hero-lead">{s('home.lead')}</p>
     <div class="mg-hero-actions">
       <a class="mg-btn mg-btn-primary" href={doc('intl/installation/using-npm')}>
+        <Icon name="download" size={18} />
         {s('home.start')}
       </a>
       <a class="mg-btn" href={localePath(locale, '/map/')}>
+        <Icon name="map" size={18} />
         {s('home.map')}
       </a>
       <a class="mg-btn" href={localePath(locale, '/play/')}>
+        <Icon name="play" size={18} />
         {s('home.play')}
       </a>
     </div>
@@ -51,20 +54,9 @@ const moduleLabel = {
 
   <section class="mg-families" aria-label={s('home.modules')}>
     <a class="mg-family-card" href={doc('intl/number-words')}>
-      <svg
-        class="mg-family-icon"
-        viewBox="0 0 24 24"
-        width="28"
-        height="28"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d={ICON_PATHS.hash} />
-      </svg>
+      <span class="mg-family-icon">
+        <Icon name="hash" size={26} />
+      </span>
       <span class="mg-family-name">{s('home.intl')}</span>
       <span class="mg-family-about">{s('home.intl.about')}</span>
       <span class="mg-family-chips">
@@ -75,20 +67,9 @@ const moduleLabel = {
       <span class="mg-family-cta">{s('home.explore.intl')} →</span>
     </a>
     <a class="mg-family-card mg-family-address" href={doc('address/places')}>
-      <svg
-        class="mg-family-icon"
-        viewBox="0 0 24 24"
-        width="28"
-        height="28"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d={ICON_PATHS.pin} />
-      </svg>
+      <span class="mg-family-icon">
+        <Icon name="pin" size={26} />
+      </span>
       <span class="mg-family-name">{s('home.address')}</span>
       <span class="mg-family-about">{s('home.address.about')}</span>
       <span class="mg-family-chips">
@@ -103,7 +84,9 @@ const moduleLabel = {
   <Showcase locale={locale} />
 
   <section class="mg-section" aria-labelledby="mg-places-title">
-    <h2 id="mg-places-title">{s('home.places.title')}</h2>
+    <h2 id="mg-places-title">
+      <Icon name="pin" size={28} /> {s('home.places.title')}
+    </h2>
     <p class="mg-section-lead">{s('home.places.lead')}</p>
     <PlaceChain locale={locale} />
     <PlaceFlow locale={locale} />
@@ -115,9 +98,15 @@ const moduleLabel = {
   <Stories locale={locale} />
 
   <ul class="mg-facts">
-    <li>{s('home.fact.dependencies')}</li>
-    <li>{s('home.fact.coverage')}</li>
-    <li>{s('home.fact.vectors')}</li>
+    <li>
+      <Icon name="package" size={16} /> {s('home.fact.dependencies')}
+    </li>
+    <li>
+      <Icon name="shield" size={16} /> {s('home.fact.coverage')}
+    </li>
+    <li>
+      <Icon name="code" size={16} /> {s('home.fact.vectors')}
+    </li>
   </ul>
 
   <Community locale={locale} />
@@ -187,6 +176,7 @@ const moduleLabel = {
   .mg-btn {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     border-radius: 0.5rem;
     padding: 0.5rem 1rem;
     font-size: 0.9375rem;

@@ -1,7 +1,7 @@
 export type LanguageId = 'js' | 'php';
-export type ModuleId = 'words' | 'phone' | 'ariary' | 'date';
+export type ModuleId = 'words' | 'phone' | 'ariary' | 'date' | 'places';
 
-export const MODULES: readonly ModuleId[] = ['words', 'phone', 'ariary', 'date'];
+export const MODULES: readonly ModuleId[] = ['words', 'phone', 'ariary', 'date', 'places'];
 
 export interface LogLine {
   readonly kind: 'log' | 'warn' | 'error';

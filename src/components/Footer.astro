@@ -4,14 +4,23 @@ import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import wordmarkDark from '../assets/brand/wordmark-dark.svg';
 import wordmarkLight from '../assets/brand/wordmark-light.svg';
 import { links } from '../config/site.ts';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
 import { localePath, t, toLocale } from '../i18n/ui.ts';
 
 const { locale: routeLocale, entry } = Astro.locals.starlightRoute;
 const locale = toLocale(routeLocale);
 const isLanding = entry.data.template === 'splash';
-const columns = [
+const columns: {
+  title: string;
+  icon: IconName;
+  item: IconName;
+  items: { label: string; href: string }[];
+}[] = [
   {
     title: t(locale, 'footer.docs'),
+    icon: 'book',
+    item: 'download',
     items: [
       {
         label: t(locale, 'footer.installation'),
@@ -22,6 +31,8 @@ const columns = [
   },
   {
     title: t(locale, 'footer.packages'),
+    icon: 'package',
+    item: 'package',
     items: [
       { label: 'npm · @mdgascar/*', href: links.npm },
       { label: 'Packagist · mdgascar/malagasy-intl', href: links.packagist },
@@ -31,6 +42,8 @@ const columns = [
   },
   {
     title: t(locale, 'footer.community'),
+    icon: 'users',
+    item: 'github',
     items: [
       { label: 'malagasy-intl-spec', href: links.spec },
       { label: 'malagasy-intl-js', href: links.js },
@@ -54,16 +67,22 @@ const columns = [
   )}
   <div class="mg-columns">
     <a class="mg-org" href={links.github} aria-label={t(locale, 'a11y.org')}>
-      <img class="light:sl-hidden" src={wordmarkDark.src} alt="mdgascar" width="151" height="40" />
-      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="mdgascar" width="151" height="40" />
+      <img class="light:sl-hidden" src={wordmarkDark.src} alt="md.gascar" width="151" height="40" />
+      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="md.gascar" width="151" height="40" />
     </a>
     {columns.map((column) => (
       <div>
-        <p class="mg-column-title">{column.title}</p>
+        <p class="mg-column-title">
+          <Icon name={column.icon} size={16} />
+          {column.title}
+        </p>
         <ul>
           {column.items.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href}>
+                <Icon name={column.item} size={14} />
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>
@@ -125,5 +144,15 @@ const columns = [
   .mg-copyright {
     margin-top: 2rem;
     color: var(--sl-color-gray-3);
+  }
+  .mg-column-title :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.375rem;
+    color: var(--sl-color-accent-high);
+  }
+  .mg-columns li a :global(svg) {
+    vertical-align: -0.15em;
+    margin-inline-end: 0.375rem;
+    opacity: 0.7;
   }
 </style>

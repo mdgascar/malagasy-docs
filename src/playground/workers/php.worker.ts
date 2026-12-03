@@ -5,6 +5,8 @@ import { PHP, setPhpIniEntries } from '@php-wasm/universal';
 import { loadWebRuntime } from '@php-wasm/web';
 
 const LIBRARY_ROOT = '/malagasy-intl';
+const ADDRESS_ROOT = '/malagasy-address';
+const ADDRESS_PREFIX = 'address/';
 const PRELUDE = `${LIBRARY_ROOT}/prelude.php`;
 /** Marks the line the exception handler writes to stderr, so the runner can find it. */
 const ERROR_MARKER = '__MALAGASY_INTL_ERROR__';
@@ -12,14 +14,20 @@ const ERROR_MARKER = '__MALAGASY_INTL_ERROR__';
 /** Runs before every snippet (auto_prepend_file): autoload the port, report uncaught errors. */
 const preludeSource = `<?php
 spl_autoload_register(static function (string $class): void {
-    $prefix = 'Mdgascar\\\\MalagasyIntl\\\\';
-    if (str_starts_with($class, $prefix)) {
-        $file = '${LIBRARY_ROOT}/src/' . str_replace('\\\\', '/', substr($class, strlen($prefix))) . '.php';
+    $roots = [
+        'Mdgascar\\\\MalagasyIntl\\\\' => '${LIBRARY_ROOT}/src/',
+        'Mdgascar\\\\MalagasyAddress\\\\' => '${ADDRESS_ROOT}/src/',
+    ];
+    foreach ($roots as $prefix => $root) {
+        if (!str_starts_with($class, $prefix)) continue;
+        $file = $root . str_replace('\\\\', '/', substr($class, strlen($prefix))) . '.php';
         if (is_file($file)) require $file;
     }
 });
 set_exception_handler(static function (Throwable $error): void {
-    $code = $error instanceof Mdgascar\\MalagasyIntl\\MalagasyIntlException ? $error->errorCode->value : null;
+    $known = $error instanceof Mdgascar\\MalagasyIntl\\MalagasyIntlException
+        || $error instanceof Mdgascar\\MalagasyAddress\\MalagasyAddressException;
+    $code = $known ? $error->errorCode->value : null;
     file_put_contents('php://stderr', '${ERROR_MARKER}' . json_encode([
         'code' => $code,
         'message' => (new ReflectionClass($error))->getShortName() . ': ' . $error->getMessage(),
@@ -41,7 +49,9 @@ async function boot(libraryUrl: string): Promise<PHP> {
   const instance = new PHP(await loadWebRuntime('8.4'));
   const files = (await (await fetch(libraryUrl)).json()) as Record<string, string>;
   for (const [path, source] of Object.entries(files)) {
-    const fullPath = `${LIBRARY_ROOT}/src/${path}`;
+    const fullPath = path.startsWith(ADDRESS_PREFIX)
+      ? `${ADDRESS_ROOT}/src/${path.slice(ADDRESS_PREFIX.length)}`
+      : `${LIBRARY_ROOT}/src/${path}`;
     instance.mkdir(fullPath.slice(0, fullPath.lastIndexOf('/')));
     instance.writeFile(fullPath, source);
   }

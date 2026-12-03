@@ -4,13 +4,18 @@
  * an official paper. Values come from the libraries at build time.
  */
 import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
-import { formatDate, spellDateTime } from '../../../ports/js/packages/date-time/src/index.ts';
+import {
+  formatDate,
+  spellDateTime,
+  spellTime,
+} from '../../../ports/js/packages/date-time/src/index.ts';
 import {
   OPERATOR_NAMES,
   formatPhone,
   parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import Icon from '../Icon.astro';
 import { chain } from '../places/place-demo.ts';
 import { INVOICE } from './content.ts';
 import { AMOUNT } from './samples.ts';
@@ -31,14 +36,21 @@ const signups = SIGNUP_PHONES.map((number) => {
   const { operator } = parsePhone(number);
   return { number: formatPhone(number, 'national'), operator, name: OPERATOR_NAMES[operator] };
 });
+const REMINDER = { hour: 7, minute: 15 };
+const OPENING = { hour: 7, minute: 30 };
+const CLOSING = { hour: 17, minute: 0 };
+const clockOf = (time: { hour: number; minute: number }) =>
+  `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`;
 const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
 ---
 
 <section class="mg-stories" aria-labelledby="mg-stories-title">
-  <h2 id="mg-stories-title">{label('title')}</h2>
+  <h2 id="mg-stories-title">
+    <Icon name="store" size={28} /> {label('title')}
+  </h2>
   <p class="mg-stories-lead">{label('lead')}</p>
   <div class="mg-stories-grid">
-    <article class="mg-story">
+    <article class="mg-story mg-story-green">
       <div class="mg-visual mg-invoice" lang="mg">
         <p class="mg-inv-head">
           <strong>{INVOICE.shop}</strong>
@@ -51,11 +63,16 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
         <p class="mg-inv-words">{spellAriary(AMOUNT)}</p>
         <p class="mg-inv-paid">✓ {INVOICE.paid}</p>
       </div>
-      <h3>{label('shop')}</h3>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="store" size={20} />
+        </span>
+        {label('shop')}
+      </h3>
       <p>{label('shop.about')}</p>
     </article>
 
-    <article class="mg-story">
+    <article class="mg-story mg-story-blue">
       <div class="mg-visual mg-form">
         {signups.map((signup) => (
           <p class={`mg-field mg-operator-${signup.operator}`}>
@@ -64,11 +81,16 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
           </p>
         ))}
       </div>
-      <h3>{label('signup')}</h3>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="phone" size={20} />
+        </span>
+        {label('signup')}
+      </h3>
       <p>{label('signup.about')}</p>
     </article>
 
-    <article class="mg-story">
+    <article class="mg-story mg-story-amber">
       <div class="mg-visual mg-address">
         <ol>
           {chain.map((step) => (
@@ -79,11 +101,16 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
           ))}
         </ol>
       </div>
-      <h3>{label('delivery')}</h3>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="truck" size={20} />
+        </span>
+        {label('delivery')}
+      </h3>
       <p>{label('delivery.about')}</p>
     </article>
 
-    <article class="mg-story">
+    <article class="mg-story mg-story-violet">
       <div class="mg-visual mg-paper" lang="mg">
         <p class="mg-paper-stamp">{formatDate(OFFICIAL_DATE, 'full')}</p>
         <p class="mg-paper-time">{OFFICIAL_TIME}</p>
@@ -91,8 +118,47 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
         <span class="mg-paper-line"></span>
         <span class="mg-paper-line mg-paper-short"></span>
       </div>
-      <h3>{label('paper')}</h3>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="file" size={20} />
+        </span>
+        {label('paper')}
+      </h3>
       <p>{label('paper.about')}</p>
+    </article>
+
+    <article class="mg-story mg-story-rose">
+      <div class="mg-visual mg-reminder" lang="mg">
+        <p class="mg-reminder-clock">{clockOf(REMINDER)}</p>
+        <p class="mg-reminder-said">{spellTime(REMINDER)}</p>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="bell" size={20} />
+        </span>
+        {label('reminder')}
+      </h3>
+      <p>{label('reminder.about')}</p>
+    </article>
+
+    <article class="mg-story mg-story-teal">
+      <div class="mg-visual mg-hours" lang="mg">
+        <p>
+          <strong>{clockOf(OPENING)}</strong>
+          <span>{spellTime(OPENING)}</span>
+        </p>
+        <p>
+          <strong>{clockOf(CLOSING)}</strong>
+          <span>{spellTime(CLOSING)}</span>
+        </p>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="clock" size={20} />
+        </span>
+        {label('hours')}
+      </h3>
+      <p>{label('hours.about')}</p>
     </article>
   </div>
   <a class="mg-stories-link" href={localePath(locale, '/docs/intl/guides/use-cases/')}>
@@ -103,6 +169,11 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
 <style>
   .mg-stories {
     margin-top: 5rem;
+  }
+  h2 :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.25rem;
+    color: var(--sl-color-accent-high);
   }
   h2 {
     font-size: var(--sl-text-3xl);
@@ -136,15 +207,73 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
     font-size: var(--sl-text-base);
     color: var(--sl-color-gray-3);
   }
+  .mg-story-green {
+    --tint: var(--tint-green);
+  }
+  .mg-story-blue {
+    --tint: var(--tint-blue);
+  }
+  .mg-story-amber {
+    --tint: var(--tint-amber);
+  }
+  .mg-story-violet {
+    --tint: var(--tint-violet);
+  }
+  .mg-story-rose {
+    --tint: var(--tint-rose);
+  }
+  .mg-story-teal {
+    --tint: var(--tint-teal);
+  }
+  .mg-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-end: 0.75rem;
+    border-radius: 0.625rem;
+    vertical-align: middle;
+    color: var(--tint);
+    background: color-mix(in srgb, var(--tint) 18%, transparent);
+  }
+  .mg-reminder {
+    justify-content: center;
+  }
+  .mg-reminder-clock {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-5xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-reminder-said {
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-hours {
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .mg-hours p {
+    display: flex;
+    flex-direction: column;
+  }
+  .mg-hours strong {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-3xl);
+    color: var(--sl-color-white);
+  }
+  .mg-hours span {
+    color: var(--sl-color-gray-2);
+  }
   .mg-visual {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     min-height: 18rem;
     padding: 1.75rem;
-    border: 1px solid var(--sl-color-hairline);
+    border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--sl-color-hairline));
     border-radius: 0.875rem;
-    background: var(--sl-color-bg-nav);
+    background: color-mix(in srgb, var(--tint) 9%, var(--sl-color-bg-nav));
   }
   .mg-visual p {
     margin: 0;
@@ -209,7 +338,7 @@ const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
     font-weight: 600;
   }
   .mg-operator-yas {
-    --operator-color: #d9a400;
+    --operator-color: #1a9e4b;
   }
   .mg-operator-orange {
     --operator-color: #ff7900;

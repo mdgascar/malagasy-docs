@@ -38,6 +38,14 @@
   --color-daypart-text: #1f2328;
   --color-daypart-night-text: #f0f6fc;
 
+  /* Tints that give cards their colour: each card picks one, mixed into its background. */
+  --tint-green: #1a9e4b;
+  --tint-blue: #3b82f6;
+  --tint-amber: #f59e0b;
+  --tint-violet: #8b5cf6;
+  --tint-teal: #14b8a6;
+  --tint-rose: #e11d48;
+
   /* Red of the MG logo and the flag, for errors in examples and the playground. */
   --color-error: #e22b27;
 }

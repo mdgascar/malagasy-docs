@@ -25,6 +25,7 @@ export const fr: Record<UiKey, string> = {
   'play.module.phone': 'Numéros de téléphone',
   'play.module.ariary': 'Montants en ariary',
   'play.module.date': 'Dates',
+  'play.module.places': 'Lieux',
   'play.docs': 'Docs',
   'a11y.siteNav': 'Navigation du site',
   'a11y.org': 'Mdgascar sur GitHub',
@@ -50,6 +51,10 @@ export const fr: Record<UiKey, string> = {
   'home.show.country': 'Indicatif du pays',
   'home.show.prefix': 'Opérateur',
   'home.show.line': 'Ligne',
+  'home.uses.reminder': 'Rappels',
+  'home.uses.reminder.about': 'Des heures dites en toutes lettres, avec le moment de la journée',
+  'home.uses.hours': 'Horaires d’ouverture',
+  'home.uses.hours.about': 'Des horaires écrits à la malgache',
   'home.uses.title': 'Pensée pour ce que vous construisez',
   'home.uses.lead':
     'Boutiques, formulaires, livraisons et papiers officiels : partout où apparaissent du texte, des nombres et des lieux malgaches.',

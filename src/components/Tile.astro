@@ -6,7 +6,8 @@
  * @example
  * <Tile icon="phone" title="Phone numbers" description="Read and format +261 numbers" href="/docs/" />
  */
-import { ICON_PATHS, type IconName } from './icons.ts';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
 
 interface Props {
   icon: IconName;
@@ -20,18 +21,7 @@ const { icon, title, description, href } = Astro.props;
 
 <a class="mg-tile not-content" href={href}>
   <span class="mg-tile-icon" aria-hidden="true">
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d={ICON_PATHS[icon]} />
-    </svg>
+    <Icon name={icon} size={22} />
   </span>
   <span class="mg-tile-title">{title}</span>
   <span class="mg-tile-about">{description}</span>

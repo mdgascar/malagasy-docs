@@ -17,6 +17,7 @@ import {
   parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
 import { t, type Locale } from '../../i18n/ui.ts';
+import Icon from '../Icon.astro';
 import { AMOUNT, DATE, PHONE } from './samples.ts';
 
 interface Props {
@@ -73,12 +74,19 @@ const day = String(Number(DATE.slice(8, 10)));
 ---
 
 <section class="mg-show" aria-labelledby="mg-show-title">
-  <h2 id="mg-show-title">{text.title}</h2>
+  <h2 id="mg-show-title">
+    <Icon name="sparkles" size={28} /> {text.title}
+  </h2>
   <p class="mg-show-lead">{text.lead}</p>
   <div class="mg-show-grid">
     <article class="mg-card mg-card-money">
       <header>
-        <h3>{text.money}</h3>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="banknote" size={20} />
+          </span>
+          {text.money}
+        </h3>
         <p class="mg-card-about">{text.moneyAbout}</p>
       </header>
       <div class="mg-card-visual">
@@ -101,7 +109,12 @@ const day = String(Number(DATE.slice(8, 10)));
 
     <article class="mg-card mg-card-phone">
       <header>
-        <h3>{text.phone}</h3>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="phone" size={20} />
+          </span>
+          {text.phone}
+        </h3>
         <p class="mg-card-about">{text.phoneAbout}</p>
       </header>
       <div class="mg-card-visual">
@@ -130,7 +143,12 @@ const day = String(Number(DATE.slice(8, 10)));
 
     <article class="mg-card mg-card-time">
       <header>
-        <h3>{text.time}</h3>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="clock" size={20} />
+          </span>
+          {text.time}
+        </h3>
         <p class="mg-card-about">{text.timeAbout}</p>
       </header>
       <div class="mg-card-visual">
@@ -161,7 +179,12 @@ const day = String(Number(DATE.slice(8, 10)));
 
     <article class="mg-card mg-card-number">
       <header>
-        <h3>{text.number}</h3>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="hash" size={20} />
+          </span>
+          {text.number}
+        </h3>
         <p class="mg-card-about">{text.numberAbout}</p>
       </header>
       <div class="mg-card-visual">
@@ -183,7 +206,12 @@ const day = String(Number(DATE.slice(8, 10)));
 
     <article class="mg-card mg-card-date">
       <header>
-        <h3>{text.date}</h3>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="calendar" size={20} />
+          </span>
+          {text.date}
+        </h3>
         <p class="mg-card-about">{text.dateAbout}</p>
       </header>
       <div class="mg-card-visual">
@@ -343,6 +371,11 @@ const day = String(Number(DATE.slice(8, 10)));
   .mg-show {
     margin-top: 5rem;
   }
+  h2 :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.25rem;
+    color: var(--sl-color-accent-high);
+  }
   h2 {
     font-size: var(--sl-text-3xl);
     font-weight: 600;
@@ -366,9 +399,9 @@ const day = String(Number(DATE.slice(8, 10)));
     align-items: center;
     gap: 1.25rem;
     padding: 1.75rem;
-    border: 1px solid var(--sl-color-hairline);
+    border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--sl-color-hairline));
     border-radius: 0.875rem;
-    background: var(--sl-color-bg-nav);
+    background: color-mix(in srgb, var(--tint) 9%, var(--sl-color-bg-nav));
   }
   @media (min-width: 52rem) {
     .mg-card {
@@ -380,6 +413,32 @@ const day = String(Number(DATE.slice(8, 10)));
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+  .mg-card-money {
+    --tint: var(--tint-green);
+  }
+  .mg-card-phone {
+    --tint: var(--tint-blue);
+  }
+  .mg-card-time {
+    --tint: var(--tint-amber);
+  }
+  .mg-card-number {
+    --tint: var(--tint-violet);
+  }
+  .mg-card-date {
+    --tint: var(--tint-teal);
+  }
+  .mg-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-end: 0.75rem;
+    border-radius: 0.625rem;
+    vertical-align: middle;
+    color: var(--tint);
+    background: color-mix(in srgb, var(--tint) 18%, transparent);
   }
   .mg-card h3 {
     font-size: var(--sl-text-xl);
@@ -541,7 +600,7 @@ const day = String(Number(DATE.slice(8, 10)));
     accent-color: var(--sl-color-accent);
   }
   .mg-operator[data-operator='yas'] span {
-    background: #d9a400;
+    background: #1a9e4b;
   }
   .mg-operator[data-operator='orange'] span {
     background: #ff7900;

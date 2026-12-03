@@ -19,7 +19,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     starlight({
-      title: 'mdgascar',
+      title: 'md.gascar',
       description:
         'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
       logo: {

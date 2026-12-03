@@ -65,6 +65,19 @@ const isActive = (match: string) => current.includes(match);
   document.addEventListener('click', (event) => {
     for (const menu of menus) if (!menu.contains(event.target as Node)) menu.open = false;
   });
+  const HOVER_CLOSE_DELAY_MS = 150;
+  for (const menu of menus) {
+    let closing: ReturnType<typeof setTimeout> | undefined;
+    menu.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closing);
+      menu.open = true;
+    });
+    menu.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      closing = setTimeout(() => (menu.open = false), HOVER_CLOSE_DELAY_MS);
+    });
+  }
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') for (const menu of menus) menu.open = false;
   });

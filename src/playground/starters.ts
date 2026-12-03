@@ -39,6 +39,22 @@ console.log(formatDate('2026-11-23', 'full'));
 console.log(formatDate({ year: 1960, month: 6, day: 26 }));
 console.log(monthName(6));
 `,
+  places: `import {
+  distanceBetween,
+  findPlace,
+  formatPlace,
+  listPlaces,
+  nearestPlace,
+  searchPlaces,
+} from '@mdgascar/places';
+
+console.log(findPlace('MG11102430').name);
+console.log(formatPlace('MG11102'));
+console.log(listPlaces('MG11').length);
+console.log(searchPlaces('avaradrano', { level: 'district' })[0]?.name);
+console.log(nearestPlace(-18.9, 47.52, 'region').name);
+console.log(distanceBetween('MG11', 'MG12'));
+`,
 };
 
 const php: Record<ModuleId, string> = {
@@ -85,6 +101,18 @@ use Mdgascar\\MalagasyIntl\\DateTime\\MalagasyDate;
 echo MalagasyDate::fromString('2026-11-23')->format(DateStyle::Full), "\\n";
 echo MalagasyDate::fromParts(1960, 6, 26)->format(), "\\n";
 echo MalagasyDate::monthName(6), "\\n";
+`,
+  places: `<?php
+
+use Mdgascar\\MalagasyAddress\\Places\\PlaceLevel;
+use Mdgascar\\MalagasyAddress\\Places\\Places;
+
+echo Places::find('MG11102430')->name, "\\n";
+echo Places::format('MG11102'), "\\n";
+echo count(Places::list('MG11')), "\\n";
+echo Places::search('avaradrano', PlaceLevel::District)[0]->name, "\\n";
+echo Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name, "\\n";
+echo Places::distance('MG11', 'MG12'), "\\n";
 `,
 };
 
