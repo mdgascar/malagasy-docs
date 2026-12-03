@@ -8,6 +8,15 @@ Chaque entrée est une version de la spécification : les règles, les données 
 
 **Rupture** signale un résultat qui change pour une entrée qui fonctionnait déjà.
 
+## Lieux 0.1.0 (pas encore publié)
+
+Première version de la spécification des lieux : les régions, districts, communes et fokontany de Madagascar, d'après la liste COD-AB d'OCHA.
+
+- `findPlace`, `listPlaces`, `searchPlaces` et `formatPlace`. Une recherche met le meilleur résultat en premier et accepte `level` et `within`.
+- `formatPlace('MG11102')` → `Antananarivo Avaradrano, Analamanga`.
+- `locatePlace`, `nearestPlace` et `distanceBetween` : le point et la surface de chaque lieu d'après le COD-AB, le lieu le plus proche d'un point, et les km entre deux lieux. Nouveau code d'erreur `OUT_OF_RANGE`.
+- Laravel et Symfony : une règle de validation avec `level` et `within`, `@mgPlace` et `mg_place` pour écrire un lieu, un cast Eloquent et un type Doctrine.
+
 ## 0.16.0 (2026-12-02)
 
 - **Rupture** : `spellTime` et `spellDateTime` disent `ora` (heure) après l'heure : `14:30` → `amin'ny roa ora sy telopolo minitra tolakandro`, `14:00` → `amin'ny roa ora tolakandro`. `parseTime` ne lit que cette forme.

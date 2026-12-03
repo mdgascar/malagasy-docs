@@ -14,6 +14,7 @@ The first version of the places spec: the regions, districts, communes and fokon
 
 - `findPlace`, `listPlaces`, `searchPlaces` and `formatPlace`. A search puts the best match first and takes `level` and `within`.
 - `formatPlace('MG11102')` → `Antananarivo Avaradrano, Analamanga`.
+- `locatePlace`, `nearestPlace` and `distanceBetween`: the point and area of every place from the COD-AB, the nearest place to a point, and the km between two places. New error code `OUT_OF_RANGE`.
 - Laravel and Symfony: a validation rule with `level` and `within`, `@mgPlace` and `mg_place` to print a place, an Eloquent cast and a Doctrine type.
 
 ## 0.15.0 (2026-11-30)

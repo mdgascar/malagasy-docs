@@ -108,6 +108,31 @@ La recherche ignore la casse, les accents et la ponctuation et trouve les noms q
 
 Deux options restreignent une recherche : `level` garde un seul niveau, et `within` garde les lieux sous un code, ce qui permet de trouver un seul `Tanambao` parmi les 337. `formatPlace` écrit un résultat avec ses parents, pour l'afficher dans une liste.
 
+## Points, surfaces et distances
+
+Chaque lieu a un point (latitude et longitude) et une surface en km2, tirés du COD-AB. `nearestPlace` trouve le lieu d'un niveau dont le point est le plus proche d'un point de Madagascar, et `distanceBetween` mesure les km entre deux lieux. Le plus proche est le point le plus proche, pas le lieu qui contient le point : près d'une limite, ce peut être différent. Un point hors des limites ou hors de Madagascar donne `OUT_OF_RANGE`.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { distanceBetween, locatePlace, nearestPlace } from '@mdgascar/places';
+
+    locatePlace('MG11').areaKm2; // la surface d'Analamanga en km2
+    nearestPlace(-18.9, 47.52, 'region').name; // 'Analamanga'
+    distanceBetween('MG11', 'MG12'); // les km entre les deux régions
+    ```
+
+    Avec `loadPlaces`, les points des fokontany sont lus dans `geo/<région>.json`, à côté des noms.
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Places::locate('MG11')->areaKm2;                          // la surface d'Analamanga en km2
+    Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name;  // 'Analamanga'
+    Places::distance('MG11', 'MG12');                         // les km entre les deux régions
+    ```
+  </TabItem>
+</Tabs>
+
 ## Laravel et Symfony
 
 Les deux adaptateurs ont les mêmes trois fonctions : une règle de validation, un moyen d'écrire un lieu avec ses parents, et un moyen de stocker un lieu par son code.
@@ -152,4 +177,4 @@ Le niveau est facultatif, et `within` n'accepte que les lieux sous un code. Le c
 
 ## D'où viennent les données
 
-La liste est le COD-AB d'OCHA pour Madagascar (24 régions, 120 districts, 1 645 communes, 17 465 fokontany), un jeu de référence de l'ONU, pas une liste publiée par le gouvernement malgache. D'autres listes comptent autrement : voir les [règles et sources](/malagasy-docs/fr/docs/places/rules/).
+La liste est le [COD-AB d'OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), publié sur la Humanitarian Data Exchange sous CC BY-IGO (24 régions, 120 districts, 1 645 communes, 17 465 fokontany), un jeu de référence de l'ONU, pas une liste publiée par le gouvernement malgache. D'autres listes comptent autrement : voir les [règles et sources](/malagasy-docs/fr/docs/places/rules/).

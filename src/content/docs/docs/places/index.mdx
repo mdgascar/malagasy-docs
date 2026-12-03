@@ -108,6 +108,31 @@ Searching ignores case, accents and punctuation and finds names that contain the
 
 Two options narrow a search: `level` keeps one level, and `within` keeps the places below a code, which is how you find one `Tanambao` among the 337. `formatPlace` writes a result with its parents, to show in a list.
 
+## Points, areas and distances
+
+Every place has a point (latitude and longitude) and an area in km2, from the COD-AB. `nearestPlace` finds the place of a level whose point is nearest to a point in Madagascar, and `distanceBetween` measures the km between two places. Nearest means the nearest point, not the place that contains it: near a boundary they can differ. A point out of range or outside Madagascar is `OUT_OF_RANGE`.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { distanceBetween, locatePlace, nearestPlace } from '@mdgascar/places';
+
+    locatePlace('MG11').areaKm2; // the area of Analamanga in km2
+    nearestPlace(-18.9, 47.52, 'region').name; // 'Analamanga'
+    distanceBetween('MG11', 'MG12'); // the km between the two regions
+    ```
+
+    With `loadPlaces`, the fokontany points are read from `geo/<region>.json` next to the names.
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Places::locate('MG11')->areaKm2;                          // the area of Analamanga in km2
+    Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name;  // 'Analamanga'
+    Places::distance('MG11', 'MG12');                         // the km between the two regions
+    ```
+  </TabItem>
+</Tabs>
+
 ## Laravel and Symfony
 
 Both adapters have the same three features: a validation rule, a way to print a place with its parents, and a way to store a place as its code.
@@ -152,4 +177,4 @@ The level is optional, and `within` accepts only the places below a code. The ca
 
 ## Where the data comes from
 
-The list is the OCHA COD-AB for Madagascar (24 regions, 120 districts, 1 645 communes, 17 465 fokontany), a UN reference dataset, not a list published by the Malagasy government. Other lists count differently: see the [rules and sources](/malagasy-docs/docs/places/rules/).
+The list is the [OCHA COD-AB for Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), published on the Humanitarian Data Exchange under CC BY-IGO (24 regions, 120 districts, 1 645 communes, 17 465 fokontany), a UN reference dataset, not a list published by the Malagasy government. Other lists count differently: see the [rules and sources](/malagasy-docs/docs/places/rules/).

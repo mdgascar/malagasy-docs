@@ -6,7 +6,7 @@ kicker: Reference
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Errors are `MalagasyAddressError` in JavaScript and `MalagasyAddressException` in PHP. Both carry the same code: `INVALID_TYPE`, `INVALID_FORMAT` or `UNKNOWN_PLACE`.
+Errors are `MalagasyAddressError` in JavaScript and `MalagasyAddressException` in PHP. Both carry the same code: `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` or `OUT_OF_RANGE`.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -18,6 +18,9 @@ Errors are `MalagasyAddressError` in JavaScript and `MalagasyAddressException` i
     | `listPlaces(parentCode?)` | `Place[]` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
     | `searchPlaces(text, options?)` | `PlaceWithParents[]` | `INVALID_FORMAT`, `INVALID_TYPE`, `UNKNOWN_PLACE` |
     | `formatPlace(code)` | `string` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `locatePlace(code)` | `PlaceLocation` (`latitude`, `longitude`, `areaKm2`) | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `nearestPlace(latitude, longitude, level)` | `PlaceWithParents` | `INVALID_TYPE`, `INVALID_FORMAT`, `OUT_OF_RANGE` |
+    | `distanceBetween(codeA, codeB)` | `number` (km) | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
     | `loadPlaces({ read, regions? })` | `Promise<PlaceBook>` with the same functions and the fokontany | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
     | `fetchBlobReader(baseUrl)` | `BlobReader` | never |
 
@@ -32,6 +35,9 @@ Errors are `MalagasyAddressError` in JavaScript and `MalagasyAddressException` i
     | `Places::list(?string $parentCode)` | `list<Place>` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
     | `Places::search(string $text, ?PlaceLevel $level, ?string $within)` | `list<Place>` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
     | `Places::format(string $code)` | `string` | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `Places::locate(string $code)` | `PlaceLocation` (`latitude`, `longitude`, `areaKm2`) | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `Places::nearest(float $latitude, float $longitude, PlaceLevel $level)` | `Place` | `INVALID_TYPE`, `OUT_OF_RANGE` |
+    | `Places::distance(string $codeA, string $codeB)` | `float` (km) | `INVALID_FORMAT`, `UNKNOWN_PLACE` |
 
     `Place` has `code`, `level`, `name` and `parents`. `PlaceLevel` is an enum: `Region`, `District`, `Commune`, `Fokontany`. All classes live under `Mdgascar\MalagasyAddress\Places`. The fokontany are built in.
   </TabItem>
