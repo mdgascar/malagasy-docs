@@ -21,6 +21,14 @@ const STAT_STYLE: Record<string, { icon: IconName }> = {
   stars: { icon: 'star' },
   issues: { icon: 'issue' },
 };
+const CONTRIBUTING_URL = 'https://github.com/mdgascar/.github/blob/main/CONTRIBUTING.md';
+const HELP_WAYS: readonly { id: string; icon: IconName }[] = [
+  { id: 'idea', icon: 'sparkles' },
+  { id: 'feature', icon: 'code' },
+  { id: 'language', icon: 'package' },
+  { id: 'framework', icon: 'repo' },
+  { id: 'data', icon: 'book' },
+];
 const REPORT_URL = 'https://github.com/mdgascar/malagasy-intl-spec/issues';
 
 const { locale } = Astro.props;
@@ -189,6 +197,20 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
             <Icon name="sparkles" size={18} /> {label('community.help')}
           </h3>
           <p>{label('community.help.lead')}</p>
+          <ul class="mg-ways">
+            {HELP_WAYS.map((way) => (
+              <li>
+                <Icon name={way.icon} size={16} />
+                <span>
+                  <strong>{label(`community.help.${way.id}`)}</strong>
+                  {label(`community.help.${way.id}.about`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a class="mg-help-link" href={CONTRIBUTING_URL}>
+            {label('community.help.guide')} →
+          </a>
         </div>
       </aside>
     </div>
@@ -473,6 +495,32 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
     border: 1px solid var(--sl-color-hairline);
     border-radius: 0.5rem;
     background: var(--sl-color-bg-nav);
+  }
+  .mg-ways {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-ways li {
+    display: flex;
+    gap: 0.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-ways li :global(svg) {
+    flex: none;
+    margin-top: 0.125rem;
+  }
+  .mg-ways strong {
+    display: block;
+    color: var(--sl-color-white);
+  }
+  .mg-help-link {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-accent-high);
   }
   .mg-help p {
     margin: 0;

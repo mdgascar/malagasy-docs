@@ -22,7 +22,6 @@ export default defineConfig({
       title: 'md.gascar',
       description:
         'Malagasy number words, Madagascar phone numbers, Ariary amounts and dates, the same in every language.',
-      logo: { src: './src/assets/brand/mark.png', alt: '' },
       favicon: '/brand/favicon-32.png',
       head,
       defaultLocale: 'root',

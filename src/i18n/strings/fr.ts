@@ -91,7 +91,24 @@ export const fr: Record<UiKey, string> = {
   'home.feed.closed': 'Fermée',
   'home.feed.released': 'Version',
   'home.community.help': 'À vous !',
-  'home.community.help.lead': 'Contribuez à un projet open source officiel.',
+  'home.community.help.lead':
+    'Contribuez à un projet open source officiel. Toute idée, correction ou portage est le bienvenu, d’un premier ticket à un nouveau langage entier.',
+  'home.community.help.idea': 'Proposer une idée',
+  'home.community.help.idea.about':
+    'Un besoin que les développeurs malgaches refont sans cesse ? Ouvrez un ticket.',
+  'home.community.help.feature': 'Créer une fonctionnalité',
+  'home.community.help.feature.about':
+    'Prenez un ticket ouvert, ou proposez-en un : module, option ou contrôle.',
+  'home.community.help.language': 'Ajouter un langage',
+  'home.community.help.language.about':
+    'Python, Go, Ruby, Java, C# : portez la spec et passez les vecteurs de test communs.',
+  'home.community.help.framework': 'Ajouter un framework',
+  'home.community.help.framework.about':
+    'Django, Rails, Spring, Next.js, Filament : apportez les règles à votre stack.',
+  'home.community.help.data': 'Vérifier les données',
+  'home.community.help.data.about':
+    'Corrigez un nom, un préfixe ou une source, ou relisez le malgache.',
+  'home.community.help.guide': 'Comment contribuer',
   'home.title': 'Les données malgaches, justes, en un seul appel',
   'home.start': 'Commencer',
   'home.play': 'Essayer en direct',

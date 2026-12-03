@@ -7,7 +7,6 @@ interface Props {
   readonly text: PlaygroundText;
   readonly homeHref: string;
   readonly docsHref: string;
-  readonly logoSrc: string;
   readonly language: LanguageId;
   readonly module: ModuleId;
   readonly copied: boolean;
@@ -20,8 +19,7 @@ export default function TopBar(props: Props) {
   const { text, language, module, onChoose } = props;
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-gray-200 px-4 py-2.5 dark:border-gray-700">
-      <a href={props.homeHref} className="flex items-center gap-2 font-semibold">
-        <img src={props.logoSrc} alt="" width="42" height="28" />
+      <a href={props.homeHref} className="font-semibold">
         <span className="font-brand font-normal">md.gascar</span>
       </a>
       <span className="text-sm text-gray-500 dark:text-gray-400">{text.title}</span>

@@ -89,7 +89,24 @@ export const en = {
   'home.feed.closed': 'Closed',
   'home.feed.released': 'Release',
   'home.community.help': 'You next!',
-  'home.community.help.lead': 'Contribute to an official open source project.',
+  'home.community.help.lead':
+    'Contribute to an official open source project. Every idea, fix and port is welcome, from your first issue to a whole new language.',
+  'home.community.help.idea': 'Share an idea',
+  'home.community.help.idea.about':
+    'Something Malagasy developers keep rebuilding? Open an issue and tell us.',
+  'home.community.help.feature': 'Build a feature',
+  'home.community.help.feature.about':
+    'Pick an open issue, or propose one: a new module, option or check.',
+  'home.community.help.language': 'Add a language',
+  'home.community.help.language.about':
+    'Python, Go, Ruby, Java, C#: port the spec and pass the shared test vectors.',
+  'home.community.help.framework': 'Add a framework',
+  'home.community.help.framework.about':
+    'Django, Rails, Spring, Next.js, Filament: bring the rules and helpers to your stack.',
+  'home.community.help.data': 'Check the data',
+  'home.community.help.data.about':
+    'Fix a name, a prefix or a source, or review the Malagasy wording.',
+  'home.community.help.guide': 'How to contribute',
   'home.title': 'Malagasy data, right in one call',
   'home.start': 'Get started',
   'home.play': 'Playground',
