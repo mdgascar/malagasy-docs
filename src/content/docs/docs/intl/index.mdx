@@ -4,24 +4,26 @@ description: Malagasy number words, Madagascar phone numbers, Ariary amounts and
 kicker: Malagasy Intl
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid } from '@astrojs/starlight/components';
+import Tile from '../../../../components/Tile.astro';
 
 Malagasy Intl turns the data people write every day in Madagascar into code you can trust: a number into Malagasy words, a phone number written ten ways into one, an amount into `1 500 Ar`, a date into `23 Novambra 2026`. Each module is a small package with no dependencies, and JavaScript and PHP give the same answer because both pass the same test vectors.
 
 ## Start here
 
 <CardGrid>
-  <LinkCard title="Installation" description="npm, Composer, Laravel and Symfony" href="/malagasy-docs/docs/intl/installation/using-npm/" />
-  <LinkCard title="Parsing and errors" description="parse, safeParse, tryParse and the shared error codes" href="/malagasy-docs/docs/intl/parsing-and-errors/" />
-  <LinkCard title="Which function do I need?" description="From what you have to the call you need" href="/malagasy-docs/docs/intl/guides/cheat-sheet/" />
-  <LinkCard title="Try it live" description="Run every function in the playground" href="/malagasy-docs/play/" />
+  <Tile icon="download" title="Installation" description="npm, Composer, Laravel and Symfony" href="/malagasy-docs/docs/intl/installation/using-npm/" />
+  <Tile icon="alert" title="Parsing and errors" description="parse, safeParse, tryParse and the shared error codes" href="/malagasy-docs/docs/intl/parsing-and-errors/" />
+  <Tile icon="compass" title="Which function do I need?" description="From what you have to the call you need" href="/malagasy-docs/docs/intl/guides/cheat-sheet/" />
+  <Tile icon="play" title="Try it live" description="Run every function in the playground" href="/malagasy-docs/play/" />
 </CardGrid>
 
 ## Modules
 
-| Module | Does |
-| --- | --- |
-| [Number words](/malagasy-docs/docs/intl/number-words/) | Any number into Malagasy words, ordinals, and back |
-| [Phone numbers](/malagasy-docs/docs/intl/phone-number/) | Read, check and format +261 numbers, find the operator |
-| [Ariary amounts](/malagasy-docs/docs/intl/ariary/) | Format, read and spell amounts, convert old francs |
-| [Dates and times](/malagasy-docs/docs/intl/date-time/) | Dates, month and weekday names, the time of day in words |
+
+<CardGrid>
+  <Tile icon="hash" title="Number words" description="Any number into Malagasy words, ordinals, and back" href="/malagasy-docs/docs/intl/number-words/" />
+  <Tile icon="phone" title="Phone numbers" description="Read, check and format +261 numbers, find the operator" href="/malagasy-docs/docs/intl/phone-number/" />
+  <Tile icon="banknote" title="Ariary amounts" description="Format, read and spell amounts, convert old francs" href="/malagasy-docs/docs/intl/ariary/" />
+  <Tile icon="calendar" title="Dates and times" description="Dates, month and weekday names, the time of day in words" href="/malagasy-docs/docs/intl/date-time/" />
+</CardGrid>

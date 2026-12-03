@@ -8,6 +8,7 @@
 import { localePath, t, type Locale } from '../../i18n/ui.ts';
 import PlaceChain from '../places/PlaceChain.astro';
 import PlaceFlow from '../places/PlaceFlow.astro';
+import { ICON_PATHS } from '../icons.ts';
 import Community from './Community.astro';
 import Showcase from './Showcase.astro';
 import Stories from './Stories.astro';
@@ -50,6 +51,20 @@ const moduleLabel = {
 
   <section class="mg-families" aria-label={s('home.modules')}>
     <a class="mg-family-card" href={doc('intl/number-words')}>
+      <svg
+        class="mg-family-icon"
+        viewBox="0 0 24 24"
+        width="28"
+        height="28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d={ICON_PATHS.hash} />
+      </svg>
       <span class="mg-family-name">{s('home.intl')}</span>
       <span class="mg-family-about">{s('home.intl.about')}</span>
       <span class="mg-family-chips">
@@ -60,6 +75,20 @@ const moduleLabel = {
       <span class="mg-family-cta">{s('home.explore.intl')} →</span>
     </a>
     <a class="mg-family-card mg-family-address" href={doc('address/places')}>
+      <svg
+        class="mg-family-icon"
+        viewBox="0 0 24 24"
+        width="28"
+        height="28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d={ICON_PATHS.pin} />
+      </svg>
       <span class="mg-family-name">{s('home.address')}</span>
       <span class="mg-family-about">{s('home.address.about')}</span>
       <span class="mg-family-chips">
@@ -93,6 +122,31 @@ const moduleLabel = {
 
   <Community locale={locale} />
 </div>
+
+<script>
+  const REVEAL_OFFSET = '0px 0px -10% 0px';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll<HTMLElement>(
+    '.mg-landing > section:not(.mg-hero), .mg-landing > ul',
+  );
+  if (!reduced && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('mg-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: REVEAL_OFFSET },
+    );
+    for (const target of targets) {
+      target.classList.add('mg-pre');
+      observer.observe(target);
+    }
+  }
+</script>
 
 <style>
   .mg-landing {
@@ -257,5 +311,30 @@ const moduleLabel = {
   .mg-link {
     font-size: var(--sl-text-sm);
     color: var(--sl-color-accent-high);
+  }
+  .mg-family-icon {
+    margin-bottom: 0.5rem;
+    color: var(--sl-color-accent-high);
+  }
+  .mg-landing :global(.mg-pre) {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  .mg-landing :global(.mg-pre.mg-in) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 500ms ease,
+      transform 500ms ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-family-card {
+      transition:
+        transform 160ms ease,
+        border-color 160ms ease;
+    }
+    .mg-family-card:hover {
+      transform: translateY(-3px);
+    }
   }
 </style>

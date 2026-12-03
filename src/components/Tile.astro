@@ -1,0 +1,82 @@
+---
+/**
+ * A link as a tile: an icon, a title and one line, with a small lift on hover. Used on the
+ * overview pages instead of plain link cards.
+ *
+ * @example
+ * <Tile icon="phone" title="Phone numbers" description="Read and format +261 numbers" href="/docs/" />
+ */
+import { ICON_PATHS, type IconName } from './icons.ts';
+
+interface Props {
+  icon: IconName;
+  title: string;
+  description: string;
+  href: string;
+}
+
+const { icon, title, description, href } = Astro.props;
+---
+
+<a class="mg-tile not-content" href={href}>
+  <span class="mg-tile-icon" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d={ICON_PATHS[icon]} />
+    </svg>
+  </span>
+  <span class="mg-tile-title">{title}</span>
+  <span class="mg-tile-about">{description}</span>
+</a>
+
+<style>
+  .mg-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.875rem;
+    background: var(--sl-color-bg-nav);
+    text-decoration: none;
+  }
+  .mg-tile-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.625rem;
+    color: var(--sl-color-accent-high);
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+  }
+  .mg-tile-title {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-tile-about {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-tile {
+      transition:
+        transform 160ms ease,
+        border-color 160ms ease;
+    }
+    .mg-tile:hover {
+      transform: translateY(-3px);
+    }
+  }
+  .mg-tile:hover {
+    border-color: var(--sl-color-accent);
+  }
+</style>

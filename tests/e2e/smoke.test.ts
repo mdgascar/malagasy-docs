@@ -132,3 +132,16 @@ test('the community block refreshes from the live GitHub answer', async ({ page 
   await expect(community.getByText('Merged', { exact: true })).toBeVisible();
   await expect(community.getByText('4,321').first()).toBeVisible();
 });
+
+test('the landing cards answer what the visitor types', async ({ page }) => {
+  await page.goto('');
+  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
+  await show.getByRole('textbox', { name: 'Money' }).fill('1500');
+  await expect(show.getByText('dimanjato sy arivo ariary')).toBeVisible();
+  await show.getByRole('textbox', { name: 'Phone numbers' }).fill('0321234567');
+  await expect(show.getByText('Orange Madagascar')).toBeVisible();
+  await show.getByRole('textbox', { name: 'Numbers', exact: true }).fill('21');
+  await expect(show.locator('[data-number-blocks] li')).not.toHaveCount(0);
+  await show.getByLabel('Time of day').fill('420');
+  await expect(show.locator('[data-clock]')).toHaveText('7:00');
+});

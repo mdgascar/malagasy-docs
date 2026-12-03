@@ -404,3 +404,24 @@ pre,
   color: var(--sl-color-white);
   font-weight: 600;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sl-link-card,
+  .card {
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease;
+  }
+  .sl-link-card:hover,
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .sidebar-content a {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
