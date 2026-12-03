@@ -1,7 +1,7 @@
 ---
 /**
  * An interactive map of the places data over Madagascar: the accepted area (bounds), the simplified
- * simplified shapes and the points of every level, so anyone can check the data by eye. Choosing a
+ * shapes and the points of every level, so anyone can check the data by eye. Choosing a
  * level shows all its shapes and points; a click asks what nearestPlace answers at that spot.
  * Layers are fetched when turned on; everything is drawn from the same data the libraries use.
  */
@@ -10,9 +10,11 @@ import { EARTH_RADIUS_KM, MAP_BOUNDS, MAP_LEVELS } from './map-data.ts';
 
 interface Props {
   locale: Locale;
+  layout?: 'inline' | 'split';
 }
 
-const { locale } = Astro.props;
+const { locale, layout = 'inline' } = Astro.props;
+const explorerHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${locale === 'fr' ? '/fr' : ''}/map/`;
 const s = (key: string) => t(locale, key as UiKey);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const strings = Object.fromEntries(
@@ -27,6 +29,7 @@ const strings = Object.fromEntries(
     'map.area',
     'map.distance',
     'map.nearest',
+    'map.noMatch',
     'map.contains',
     ...MAP_LEVELS.map((level) => `places.level.${level}`),
   ].map((key) => [key, s(key)]),
@@ -39,7 +42,7 @@ const config = {
 };
 ---
 
-<div class="mg-map not-content" data-map data-config={JSON.stringify(config)}>
+<div class="mg-map not-content" data-map data-layout={layout} data-config={JSON.stringify(config)}>
   <div class="mg-map-stage">
     <div class="mg-map-leaflet" data-stage></div>
     <canvas data-canvas class="mg-map-canvas" role="img" aria-label={s('map.hint')}></canvas>
@@ -53,8 +56,33 @@ const config = {
       {s('map.loading')}
     </p>
   </div>
-  <p class="mg-map-hint">{s('map.hint')}</p>
+  <p class="mg-map-hint">
+    {s('map.hint')}
+    {layout === 'inline' && <a href={explorerHref}>{s('map.fullscreen')}</a>}
+  </p>
   <div class="mg-map-side">
+    <slot name="top" />
+    <label class="mg-map-level">
+      {s('map.level')}
+      <select data-level>
+        {MAP_LEVELS.map((level) => (
+          <option value={level} selected={level === 'region'}>
+            {s(`places.level.${level}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="mg-map-search">
+      <label for="mg-map-search-input">{s('map.search')}</label>
+      <input
+        id="mg-map-search-input"
+        type="search"
+        data-search
+        autocomplete="off"
+        placeholder={s('map.searchPlaceholder')}
+      />
+      <ul class="mg-map-matches" data-matches></ul>
+    </div>
     <fieldset class="mg-map-layers">
       <legend>{s('map.layers')}</legend>
       <label>
@@ -76,16 +104,6 @@ const config = {
         </label>
       ))}
     </fieldset>
-    <label class="mg-map-level">
-      {s('map.level')}
-      <select data-level>
-        {MAP_LEVELS.map((level) => (
-          <option value={level} selected={level === 'region'}>
-            {s(`places.level.${level}`)}
-          </option>
-        ))}
-      </select>
-    </label>
     <div class="mg-map-result" data-result aria-live="polite">
       <h3>{s('map.result')}</h3>
       <p data-empty>{s('map.empty')}</p>
@@ -131,6 +149,13 @@ const config = {
   };
   const SHAPE_FILL = 'rgba(234, 179, 8, 0.15)';
   const BOUNDS_COLOR = '#b45309';
+  const MAX_MATCHES = 40;
+  const ZOOM_BY_LEVEL: Record<Level, number> = {
+    region: 7,
+    district: 9,
+    commune: 11,
+    fokontany: 13,
+  };
   const MARK_COLOR = '#111111';
   const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const TILES_ATTRIBUTION =
@@ -266,6 +291,8 @@ const config = {
     const answer = element<HTMLElement>(root, '[data-answer]');
     const empty = element<HTMLElement>(root, '[data-empty]');
     const levelSelect = element<HTMLSelectElement>(root, '[data-level]');
+    const searchInput = element<HTMLInputElement>(root, '[data-search]');
+    const matches = element<HTMLElement>(root, '[data-matches]');
     const points: Partial<Record<Level, Point[]>> = {};
     const projected: Partial<Record<Level, Float64Array>> = {};
     const shapes: Partial<Record<Level, Shape[]>> = {};
@@ -537,6 +564,43 @@ const config = {
       draw();
     }
 
+    function normalize(text: string): string {
+      return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function matchItem(point: Point, level: Level): HTMLLIElement {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${point[1]} (${point[0]})`;
+      button.addEventListener('click', () => {
+        map.setView([point[2], point[3]], ZOOM_BY_LEVEL[level]);
+        void ask(point[2], point[3]);
+      });
+      item.append(button);
+      return item;
+    }
+
+    async function showMatches(): Promise<void> {
+      const query = normalize(searchInput.value.trim());
+      matches.replaceChildren();
+      if (query === '') return;
+      const level = levelSelect.value as Level;
+      const found = (await ensurePoints(level))
+        .filter((point) => normalize(`${point[1]} ${point[0]}`).includes(query))
+        .slice(0, MAX_MATCHES);
+      if (found.length === 0) {
+        const none = document.createElement('li');
+        none.textContent = config.strings['map.noMatch'] ?? '';
+        matches.append(none);
+        return;
+      }
+      matches.append(...found.map((point) => matchItem(point, level)));
+    }
+
     async function applyLayer(checkbox: HTMLInputElement): Promise<void> {
       const layer = checkbox.dataset['layer'] ?? '';
       if (!checkbox.checked) shown.delete(layer);
@@ -571,10 +635,13 @@ const config = {
     map.on('mousemove', (event: L.LeafletMouseEvent) => {
       cursor.textContent = `${event.latlng.lat.toFixed(COORDINATE_DECIMALS)}, ${event.latlng.lng.toFixed(COORDINATE_DECIMALS)}`;
     });
+    searchInput.addEventListener('input', () => void showMatches());
     levelSelect.addEventListener('change', () => {
       showOnly(levelSelect.value as Level);
+      void showMatches();
       if (marked !== undefined) void ask(marked.latitude, marked.longitude);
     });
+    new ResizeObserver(() => map.invalidateSize()).observe(stage);
     root.querySelector('[data-fit]')?.addEventListener('click', () => map.fitBounds(edges));
     showOnly(levelSelect.value as Level);
     draw();
@@ -639,6 +706,104 @@ const config = {
 
   .mg-map-status {
     top: 0.5rem;
+  }
+
+  .mg-map-hint a {
+    margin-inline-start: 0.5rem;
+    font-weight: 600;
+  }
+
+  .mg-map-search {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mg-map-search label {
+    font-weight: 600;
+  }
+
+  .mg-map-search input {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-matches {
+    display: grid;
+    max-height: 12rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    font-size: var(--sl-text-sm);
+  }
+
+  .mg-map-matches :global(button) {
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    text-align: start;
+    cursor: pointer;
+    color: var(--sl-color-white);
+    background: transparent;
+  }
+
+  .mg-map-matches :global(button:hover) {
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map[data-layout='split'] {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    gap: 0;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-stage {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-leaflet {
+    height: 100%;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-side {
+    grid-column: 1;
+    grid-row: 1;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--sl-color-hairline);
+  }
+
+  .mg-map[data-layout='split'] .mg-map-hint {
+    display: none;
+  }
+
+  @media (max-width: 50rem) {
+    .mg-map[data-layout='split'] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 55dvh auto;
+      height: auto;
+    }
+
+    .mg-map[data-layout='split'] .mg-map-stage {
+      grid-column: 1;
+    }
+
+    .mg-map[data-layout='split'] .mg-map-side {
+      grid-column: 1;
+      grid-row: 2;
+    }
   }
 
   .mg-map-hint {
