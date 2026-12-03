@@ -97,3 +97,38 @@ test('the guides show every framework and use case', async ({ page }) => {
   await expect(page.getByText('UNKNOWN_OPERATOR', { exact: false })).toBeVisible();
   await expect(page.getByText('telo safatsiroa', { exact: false })).toBeVisible();
 });
+
+const LIVE_PULL_TITLE = 'feat: a pull request that only exists in the live answer';
+const LIVE_MERGED_TOTAL = 4321;
+const LIVE_EVENT = {
+  type: 'PullRequestEvent',
+  actor: { login: 'someone', avatar_url: 'https://avatars.githubusercontent.com/u/1' },
+  repo: { name: 'mdgascar/malagasy-intl-js' },
+  created_at: '2026-12-04T10:00:00Z',
+  payload: {
+    action: 'closed',
+    pull_request: {
+      title: LIVE_PULL_TITLE,
+      html_url: 'https://github.com/x',
+      number: 7,
+      merged: true,
+    },
+  },
+};
+
+test('the community block refreshes from the live GitHub answer', async ({ page }) => {
+  await page.route('https://api.github.com/**', (route) => {
+    const url = route.request().url();
+    const body = url.includes('/events')
+      ? [LIVE_EVENT]
+      : url.includes('/search/')
+        ? { total_count: LIVE_MERGED_TOTAL }
+        : [];
+    return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('');
+  const community = page.getByRole('region', { name: 'Built in the open' });
+  await expect(community.getByText(LIVE_PULL_TITLE)).toBeVisible();
+  await expect(community.getByText('Merged', { exact: true })).toBeVisible();
+  await expect(community.getByText('4,321').first()).toBeVisible();
+});

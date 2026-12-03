@@ -45,6 +45,21 @@ const stats =
         { id: 'issues', value: totals.openIssues },
       ];
 
+const liveLabels = {
+  kinds: {
+    pull: label('feed.pull'),
+    issue: label('feed.issue'),
+    release: label('feed.release'),
+    commit: label('feed.commit'),
+  },
+  states: {
+    merged: label('feed.merged'),
+    open: label('feed.open'),
+    closed: label('feed.closed'),
+    release: label('feed.released'),
+  },
+};
+
 const STATE_KEY: Record<string, string> = {
   merged: 'feed.merged',
   open: 'feed.open',
@@ -59,7 +74,13 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
 ---
 
 {totals !== null && (
-  <section class="mg-community" aria-labelledby="mg-community-title">
+  <section
+    class="mg-community"
+    aria-labelledby="mg-community-title"
+    data-community
+    data-locale={locale}
+    data-labels={JSON.stringify(liveLabels)}
+  >
     <h2 id="mg-community-title">{label('community.title')}</h2>
     <p class="mg-community-lead">{label('community.lead')}</p>
     <div class="mg-community-actions">
@@ -77,7 +98,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
           <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor">
             <path d={ICON_PATHS[stat.id]} />
           </svg>
-          <strong>{numberFormat.format(stat.value)}</strong>
+          <strong data-stat={stat.id}>{numberFormat.format(stat.value)}</strong>
           <span>{label(`stat.${stat.id}`)}</span>
         </li>
       ))}
@@ -86,7 +107,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
     <div class="mg-community-body">
       <div>
         <h3>{label('feed.title')}</h3>
-        <ol class="mg-feed">
+        <ol class="mg-feed" data-feed>
           {feed.map((entry) => (
             <li class="mg-post">
               <img
@@ -115,6 +136,31 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
             </li>
           ))}
         </ol>
+        <template data-post>
+          <li class="mg-post">
+            <img
+              src=""
+              alt=""
+              width="40"
+              height="40"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+            <div>
+              <p class="mg-post-meta">
+                <strong data-slot="author"></strong> <span data-slot="kind"></span>{' '}
+                <strong data-slot="repo"></strong>
+                <time data-slot="date"></time>
+              </p>
+              <a class="mg-post-title" href="#">
+                <span data-slot="title" class="mg-post-name"></span>
+                <span data-slot="number"></span>
+              </a>
+              <span class="mg-pill" data-slot="pill"></span>
+            </div>
+          </li>
+        </template>
       </div>
 
       <aside>
@@ -144,6 +190,98 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
     </div>
   </section>
 )}
+
+<script>
+  import type { FeedItem } from './github.ts';
+  import {
+    CACHE_KEY,
+    CACHE_MILLISECONDS,
+    fetchLiveActivity,
+    type LiveActivity,
+  } from './live-feed.ts';
+
+  interface Labels {
+    kinds: Record<string, string>;
+    states: Record<string, string>;
+  }
+
+  function readCache(): LiveActivity | null {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as {
+        at: number;
+        data: LiveActivity;
+      } | null;
+      return saved !== null && Date.now() - saved.at < CACHE_MILLISECONDS ? saved.data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(data: LiveActivity): void {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+    } catch {
+      return;
+    }
+  }
+
+  function fill(root: HTMLElement, slot: string, text: string): void {
+    const target = root.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    if (target) target.textContent = text;
+  }
+
+  function post(template: HTMLTemplateElement, entry: FeedItem, labels: Labels, locale: string) {
+    const item = template.content.cloneNode(true) as DocumentFragment;
+    const root = item.firstElementChild as HTMLElement;
+    root.querySelector('img')?.setAttribute('src', entry.avatar);
+    fill(root, 'author', entry.author);
+    fill(root, 'kind', labels.kinds[entry.kind] ?? '');
+    fill(root, 'repo', entry.repo);
+    fill(
+      root,
+      'date',
+      new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(entry.date)),
+    );
+    root.querySelector('time')?.setAttribute('datetime', entry.date);
+    fill(root, 'title', entry.title);
+    fill(root, 'number', entry.number === null ? '' : ` #${String(entry.number)}`);
+    root.querySelector('a')?.setAttribute('href', entry.url);
+    const pill = root.querySelector<HTMLElement>('[data-slot="pill"]');
+    const tone = entry.kind === 'release' ? 'release' : entry.state;
+    if (pill) {
+      pill.textContent = labels.states[tone] ?? '';
+      pill.classList.add(`mg-pill-${tone}`);
+      pill.hidden = pill.textContent === '';
+    }
+    return item;
+  }
+
+  function show(section: HTMLElement, live: LiveActivity): void {
+    const locale = section.dataset['locale'] ?? 'en';
+    const labels = JSON.parse(section.dataset['labels'] ?? '{}') as Labels;
+    const numbers = new Intl.NumberFormat(locale);
+    for (const [id, value] of Object.entries(live.stats)) {
+      const target = section.querySelector<HTMLElement>(`[data-stat="${id}"]`);
+      if (target) target.textContent = numbers.format(value);
+    }
+    const list = section.querySelector<HTMLElement>('[data-feed]');
+    const template = section.querySelector<HTMLTemplateElement>('template[data-post]');
+    if (!list || !template || live.feed.length === 0) return;
+    list.replaceChildren(...live.feed.map((entry) => post(template, entry, labels, locale)));
+  }
+
+  async function refresh(section: HTMLElement): Promise<void> {
+    const cached = readCache();
+    if (cached) return show(section, cached);
+    const live = await fetchLiveActivity();
+    writeCache(live);
+    show(section, live);
+  }
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-community]')) {
+    refresh(section).catch(() => undefined);
+  }
+</script>
 
 <style>
   .mg-community {
@@ -275,7 +413,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .mg-post-title span {
+  .mg-post-title span:not(.mg-post-name) {
     color: var(--sl-color-gray-3);
   }
   .mg-post-title:hover {
