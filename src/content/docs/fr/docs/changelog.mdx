@@ -15,7 +15,7 @@ Première version de la spécification des lieux : les régions, districts, comm
 - `findPlace`, `listPlaces`, `searchPlaces` et `formatPlace`. Une recherche met le meilleur résultat en premier et accepte `level` et `within`.
 - `formatPlace('MG11102')` → `Antananarivo Avaradrano, Analamanga`.
 - `locatePlace`, `nearestPlace` et `distanceBetween` : le point et la surface de chaque lieu d'après le COD-AB, le lieu le plus proche d'un point, et les km entre deux lieux. Nouveau code d'erreur `OUT_OF_RANGE`.
-- Laravel et Symfony : une règle de validation avec `level` et `within`, `@mgPlace` et `mg_place` pour écrire un lieu, un cast Eloquent et un type Doctrine.
+- Laravel et Symfony : une règle de validation avec `level` et `within`, `@mgPlace` et `mg_place` pour afficher un lieu, un cast Eloquent et un type Doctrine.
 
 ## 0.16.0 (2026-12-02)
 
@@ -97,7 +97,7 @@ Bogues connus corrigés en 0.9.0 : deux nombres avec les mêmes lettres (`words`
 - `words`: Nouvelle section des points en attente d’une source ou d’un expert : nombres négatifs, anciens noms de 10⁷ et au-delà.
 - `ariary`: **Rupture** : plus de plafond à 999 999 999 999, et montants décimaux après une virgule : `Ar 1 500,5`. PHP ajoute `Ariary::fromFloat()` ; `$amount` est `int|float`.
 - `ariary`: **Rupture** : `parseAriary('1,500')` lit 1,5 au lieu de lever `INVALID_FORMAT`. Pour un texte à l’anglaise, passez `{ grouping: 'comma', decimal: 'dot' }`.
-- `ariary`: Nouvelles options `grouping: comma` et `decimal` pour le formatage et les trois lecteurs ; les valeurs par défaut restent malgaches.
+- `ariary`: Nouvelles options `grouping: comma` et `decimal` pour le formatage et les trois fonctions de lecture ; les valeurs par défaut restent malgaches.
 - `ariary`: **Rupture** : la conversion FMG est exacte en décimal et accepte tous les francs : `fmgToAriary(7501)` → `1500.2` au lieu de `OUT_OF_RANGE` ; `ariaryToFmg(0.07)` → `0.35`.
 - `ariary`: Points à revoir : la lecture par défaut de `1,500`, l’arrondi des décimales très longues, et les textes formatés plus longs que la limite de lecture de 32 caractères.
 
