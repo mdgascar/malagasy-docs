@@ -18,12 +18,14 @@ Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { findPlace, listPlaces, searchPlaces } from '@mdgascar/places';
+    import { findPlace, formatPlace, listPlaces, searchPlaces } from '@mdgascar/places';
 
     findPlace('MG11102430').name; // 'Ankadinandriana' (une commune)
     findPlace('MG11102430').parents[0]?.name; // 'Analamanga' (sa région)
     listPlaces('MG11'); // les districts d'Analamanga
-    searchPlaces('avaradrano', 'district')[0]?.code; // 'MG11102'
+    searchPlaces('avaradrano', { level: 'district' })[0]?.code; // 'MG11102'
+    searchPlaces('ambohi', { within: 'MG11102' })[0]?.name; // un lieu de ce district
+    formatPlace('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -34,7 +36,9 @@ Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une
     Places::find('MG11102430')->name;             // 'Ankadinandriana' (une commune)
     Places::find('MG11102430')->parents[0]->name; // 'Analamanga' (sa région)
     Places::list('MG11');                         // les districts d'Analamanga
-    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    Places::search('avaradrano', ['level' => PlaceLevel::District])[0]->code; // 'MG11102'
+    Places::search('ambohi', ['within' => 'MG11102'])[0]->name; // un lieu de ce district
+    Places::format('MG11102');                    // 'Antananarivo Avaradrano, Analamanga'
     ```
   </TabItem>
 </Tabs>
@@ -55,7 +59,9 @@ places.listPlaces('MG11102430'); // les fokontany de la commune
 
 ## Recherche
 
-La recherche ignore la casse, les accents et la ponctuation, trouve les noms qui contiennent le texte et rend au plus 50 lieux dans l'ordre des codes. Rien de trouvé donne une liste vide, pas une erreur.
+La recherche ignore la casse, les accents et la ponctuation et trouve les noms qui contiennent le texte. Le meilleur résultat vient en premier : le nom exact, puis les noms qui commencent par le texte, puis le reste. Au plus 50 lieux sont rendus. Rien de trouvé donne une liste vide, pas une erreur.
+
+Deux options restreignent une recherche : `level` garde un seul niveau, et `within` garde les lieux sous un code, ce qui permet de trouver un seul `Tanambao` parmi les 337. `formatPlace` écrit un résultat avec ses parents, pour l'afficher dans une liste.
 
 ## D'où viennent les données
 

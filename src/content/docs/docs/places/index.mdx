@@ -18,12 +18,14 @@ A place has a code (`MG11` for a region, `MG11102` for a district, then a commun
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
-    import { findPlace, listPlaces, searchPlaces } from '@mdgascar/places';
+    import { findPlace, formatPlace, listPlaces, searchPlaces } from '@mdgascar/places';
 
     findPlace('MG11102430').name; // 'Ankadinandriana' (a commune)
     findPlace('MG11102430').parents[0]?.name; // 'Analamanga' (its region)
     listPlaces('MG11'); // the districts of Analamanga
-    searchPlaces('avaradrano', 'district')[0]?.code; // 'MG11102'
+    searchPlaces('avaradrano', { level: 'district' })[0]?.code; // 'MG11102'
+    searchPlaces('ambohi', { within: 'MG11102' })[0]?.name; // a place below that district
+    formatPlace('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -34,7 +36,9 @@ A place has a code (`MG11` for a region, `MG11102` for a district, then a commun
     Places::find('MG11102430')->name;             // 'Ankadinandriana' (a commune)
     Places::find('MG11102430')->parents[0]->name; // 'Analamanga' (its region)
     Places::list('MG11');                         // the districts of Analamanga
-    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    Places::search('avaradrano', ['level' => PlaceLevel::District])[0]->code; // 'MG11102'
+    Places::search('ambohi', ['within' => 'MG11102'])[0]->name; // a place below that district
+    Places::format('MG11102');                    // 'Antananarivo Avaradrano, Analamanga'
     ```
   </TabItem>
 </Tabs>
@@ -55,7 +59,9 @@ places.listPlaces('MG11102430'); // the fokontany of the commune
 
 ## Search
 
-Searching ignores case, accents and punctuation, finds names that contain the text, and returns at most 50 places in code order. Nothing found is an empty list, not an error.
+Searching ignores case, accents and punctuation and finds names that contain the text. The best match comes first: the exact name, then names that start with the text, then the rest. At most 50 places are returned. Nothing found is an empty list, not an error.
+
+Two options narrow a search: `level` keeps one level, and `within` keeps the places below a code, which is how you find one `Tanambao` among the 337. `formatPlace` writes a result with its parents, to show in a list.
 
 ## Where the data comes from
 
