@@ -22,7 +22,7 @@ function featureGroup(project: Project, feature: Feature, apiLink: string): Grou
   return {
     label: feature.label,
     translations: { fr: feature.fr },
-    collapsed: true,
+    collapsed: false,
     items: [
       item('Usage', 'Utilisation', `${base}/`),
       ...(feature.slug === 'places'
