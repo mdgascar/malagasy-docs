@@ -2,6 +2,7 @@
 import type { UiKey } from './en.ts';
 
 export const fr: Record<UiKey, string> = {
+  'nav.project': 'Projet',
   'nav.play': 'Essayer',
   'footer.docs': 'Documentation',
   'footer.packages': 'Paquets',
@@ -104,6 +105,7 @@ export const fr: Record<UiKey, string> = {
   'tryIt.open': 'Ouvrir dans l’éditeur en ligne',
   'numberParts.said': 'Se dit',
   'numberParts.order': 'la plus petite partie d’abord',
+  'map.basemap': 'Fond de carte (OpenStreetMap)',
   'map.layers': 'Couches',
   'map.bounds': 'Zone acceptée (bounds)',
   'map.shapes.region': 'Contours des régions',
@@ -115,8 +117,6 @@ export const fr: Record<UiKey, string> = {
   'map.points.commune': 'Points des communes',
   'map.points.fokontany': 'Points des fokontany',
   'map.loading': 'Chargement des points…',
-  'map.zoomIn': 'Zoom avant',
-  'map.zoomOut': 'Zoom arrière',
   'map.fit': 'Recentrer sur Madagascar',
   'map.hint':
     'Faites glisser pour déplacer la carte, utilisez la molette pour zoomer, cliquez pour trouver le lieu le plus proche.',

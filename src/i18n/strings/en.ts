@@ -1,5 +1,6 @@
 /** English UI strings. Every key here must exist in the other languages. */
 export const en = {
+  'nav.project': 'Project',
   'nav.play': 'Play',
   'footer.docs': 'Documentation',
   'footer.packages': 'Packages',
@@ -102,6 +103,7 @@ export const en = {
   'tryIt.open': 'Open in the playground',
   'numberParts.said': 'Said',
   'numberParts.order': 'smallest part first',
+  'map.basemap': 'Base map (OpenStreetMap)',
   'map.layers': 'Layers',
   'map.bounds': 'Accepted area (bounds)',
   'map.shapes.region': 'Region shapes',
@@ -113,8 +115,6 @@ export const en = {
   'map.points.commune': 'Commune points',
   'map.points.fokontany': 'Fokontany points',
   'map.loading': 'Loading points…',
-  'map.zoomIn': 'Zoom in',
-  'map.zoomOut': 'Zoom out',
   'map.fit': 'Fit Madagascar',
   'map.hint': 'Drag to move the map, scroll to zoom, click to ask for the nearest place.',
   'map.cursor': 'Cursor',

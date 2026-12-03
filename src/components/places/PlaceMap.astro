@@ -41,18 +41,11 @@ const config = {
 
 <div class="mg-map not-content" data-map data-config={JSON.stringify(config)}>
   <div class="mg-map-stage">
-    <canvas data-canvas role="img" aria-label={s('map.hint')}></canvas>
-    <div class="mg-map-zoom">
-      <button type="button" data-zoom="in" aria-label={s('map.zoomIn')}>
-        +
-      </button>
-      <button type="button" data-zoom="out" aria-label={s('map.zoomOut')}>
-        -
-      </button>
-      <button type="button" data-zoom="fit" aria-label={s('map.fit')}>
-        &#9635;
-      </button>
-    </div>
+    <div class="mg-map-leaflet" data-stage></div>
+    <canvas data-canvas class="mg-map-canvas" role="img" aria-label={s('map.hint')}></canvas>
+    <button type="button" class="mg-map-fit" data-fit aria-label={s('map.fit')}>
+      &#9635;
+    </button>
     <p class="mg-map-cursor">
       <span>{s('map.cursor')}</span> <code data-cursor>-</code>
     </p>
@@ -66,6 +59,9 @@ const config = {
       <legend>{s('map.layers')}</legend>
       <label>
         <input type="checkbox" data-layer="bounds" checked /> {s('map.bounds')}
+      </label>
+      <label>
+        <input type="checkbox" data-layer="basemap" checked /> {s('map.basemap')}
       </label>
       {MAP_LEVELS.map((level) => (
         <label>
@@ -84,7 +80,7 @@ const config = {
       {s('map.level')}
       <select data-level>
         {MAP_LEVELS.map((level) => (
-          <option value={level} selected={level === 'district'}>
+          <option value={level} selected={level === 'region'}>
             {s(`places.level.${level}`)}
           </option>
         ))}
@@ -99,10 +95,14 @@ const config = {
 </div>
 
 <script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
   type Level = 'region' | 'district' | 'commune' | 'fokontany';
   type Point = [string, string, number, number, number];
-  type Polygon = number[][];
-  type Shapes = Record<string, Polygon[]>;
+  type Box = [number, number, number, number];
+  type Part = { rings: number[][]; flat: Float64Array[]; box: Box };
+  type Shape = { code: string; parts: Part[] };
   type Config = {
     base: string;
     radiusKm: number;
@@ -124,26 +124,36 @@ const config = {
     fokontany: 1.5,
   };
   const SHAPE_STROKE: Record<Level, string> = {
-    region: 'rgba(60, 60, 60, 0.9)',
-    district: 'rgba(60, 60, 60, 0.6)',
-    commune: 'rgba(60, 60, 60, 0.45)',
-    fokontany: 'rgba(60, 60, 60, 0.35)',
+    region: 'rgba(30, 30, 30, 0.95)',
+    district: 'rgba(30, 30, 30, 0.75)',
+    commune: 'rgba(30, 30, 30, 0.6)',
+    fokontany: 'rgba(30, 30, 30, 0.5)',
   };
-  const SHAPE_FILL = 'rgba(234, 179, 8, 0.12)';
+  const SHAPE_FILL = 'rgba(234, 179, 8, 0.15)';
   const BOUNDS_COLOR = '#b45309';
   const MARK_COLOR = '#111111';
-  const MID_LATITUDE = -19;
+  const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const TILES_ATTRIBUTION =
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const MIN_ZOOM = 5;
+  const MAX_ZOOM = 18;
+  const BOUNDS_PADDING = 1;
+  const CANVAS_PADDING = 0.25;
+  const PADDING_SIDES = 2;
+  const MIN_SHAPE_PIXELS = 3;
+  const VERTICES_PER_PIXEL = 2;
+  const MIN_VERTICES = 6;
+  const TILE_SIZE = 256;
+  const FULL_TURN_DEGREES = 360;
+  const HALF_TURN_DEGREES = 180;
+  const QUARTER = 4;
   const DEGREES_TO_RADIANS = Math.PI / 180;
-  const ZOOM_STEP = 1.4;
-  const WHEEL_STEP = 1.0015;
-  const MIN_SCALE_FACTOR = 0.8;
-  const MAX_SCALE_FACTOR = 400;
-  const FIT_MARGIN = 0.92;
-  const HALF = 2;
-  const CLICK_DRAG_PIXELS = 4;
   const DISTANCE_DECIMALS = 3;
   const COORDINATE_DECIMALS = 5;
-  const LONGITUDE_SCALE = Math.cos(MID_LATITUDE * DEGREES_TO_RADIANS);
+  const HALF = 2;
+  const MARK_RADIUS = 7;
+  const MARK_ARM = 11;
+  const DASH: [number, number] = [8, 5];
 
   function element<T extends Element>(root: ParentNode, selector: string): T {
     const found = root.querySelector<T>(selector);
@@ -153,8 +163,101 @@ const config = {
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-map]')) startMap(root);
 
+  function boxOf(outer: number[]): Box {
+    const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let index = 0; index < outer.length; index += HALF) {
+      const longitude = outer[index] as number;
+      const latitude = outer[index + 1] as number;
+      box[0] = Math.min(box[0], longitude);
+      box[1] = Math.min(box[1], latitude);
+      box[2] = Math.max(box[2], longitude);
+      box[3] = Math.max(box[3], latitude);
+    }
+    return box;
+  }
+
+  function normalizedX(longitude: number): number {
+    return (longitude + HALF_TURN_DEGREES) / FULL_TURN_DEGREES;
+  }
+
+  function normalizedY(latitude: number): number {
+    const angle = Math.PI / QUARTER + (latitude * Math.PI) / (HALF_TURN_DEGREES * HALF);
+    return 0.5 - Math.log(Math.tan(angle)) / (Math.PI * HALF);
+  }
+
+  function flatten(ring: number[]): Float64Array {
+    const flat = new Float64Array(ring.length);
+    for (let index = 0; index < ring.length; index += HALF) {
+      flat[index] = normalizedX(ring[index] as number);
+      flat[index + 1] = normalizedY(ring[index + 1] as number);
+    }
+    return flat;
+  }
+
+  function flattenPoints(list: Point[]): Float64Array {
+    const flat = new Float64Array(list.length * HALF);
+    list.forEach((point, index) => {
+      flat[index * HALF] = normalizedX(point[3]);
+      flat[index * HALF + 1] = normalizedY(point[2]);
+    });
+    return flat;
+  }
+
+  function toShapes(raw: Record<string, number[][][]>): Shape[] {
+    return Object.entries(raw).map(([code, polygons]) => ({
+      code,
+      parts: polygons.map((rings) => ({
+        rings,
+        flat: rings.map(flatten),
+        box: boxOf(rings[0] ?? []),
+      })),
+    }));
+  }
+
+  function ringContains(ring: number[], latitude: number, longitude: number): boolean {
+    let inside = false;
+    const count = ring.length / HALF;
+    for (let current = 0, previous = count - 1; current < count; previous = current, current += 1) {
+      const currentLon = ring[current * HALF] as number;
+      const currentLat = ring[current * HALF + 1] as number;
+      const previousLon = ring[previous * HALF] as number;
+      const previousLat = ring[previous * HALF + 1] as number;
+      const crosses =
+        currentLat > latitude !== previousLat > latitude &&
+        longitude <
+          ((previousLon - currentLon) * (latitude - currentLat)) / (previousLat - currentLat) +
+            currentLon;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  function boxHolds(box: Box, latitude: number, longitude: number): boolean {
+    return longitude >= box[0] && longitude <= box[2] && latitude >= box[1] && latitude <= box[3];
+  }
+
+  function partHolds(part: Part, latitude: number, longitude: number): boolean {
+    const [outer, ...holes] = part.rings;
+    return (
+      boxHolds(part.box, latitude, longitude) &&
+      outer !== undefined &&
+      ringContains(outer, latitude, longitude) &&
+      !holes.some((hole) => ringContains(hole, latitude, longitude))
+    );
+  }
+
+  function containing(shapes: Shape[], latitude: number, longitude: number): string | undefined {
+    return shapes.find((shape) => shape.parts.some((part) => partHolds(part, latitude, longitude)))
+      ?.code;
+  }
+
+  function row(label: string, value: string): string {
+    return `<dt>${label}</dt><dd>${value}</dd>`;
+  }
+
   function startMap(root: HTMLElement): void {
     const config: Config = JSON.parse(root.dataset['config'] ?? '{}');
+    const stage = element<HTMLElement>(root, '[data-stage]');
     const canvas = element<HTMLCanvasElement>(root, '[data-canvas]');
     const context = canvas.getContext('2d');
     if (context === null) return;
@@ -164,90 +267,144 @@ const config = {
     const empty = element<HTMLElement>(root, '[data-empty]');
     const levelSelect = element<HTMLSelectElement>(root, '[data-level]');
     const points: Partial<Record<Level, Point[]>> = {};
-    const shapes: Partial<Record<Level, Shapes>> = {};
+    const projected: Partial<Record<Level, Float64Array>> = {};
+    const shapes: Partial<Record<Level, Shape[]>> = {};
     const shown = new Set<string>();
-    const view = { scale: 1, x: 0, y: 0 };
-    let marked: { latitude: number; longitude: number; code?: string } | undefined;
+    let marked: { latitude: number; longitude: number } | undefined;
+    let isFramePending = false;
 
-    const toScreen = (latitude: number, longitude: number): [number, number] => [
-      view.x + longitude * LONGITUDE_SCALE * view.scale,
-      view.y - latitude * view.scale,
-    ];
-    const toGeo = (px: number, py: number): { latitude: number; longitude: number } => ({
-      longitude: (px - view.x) / (LONGITUDE_SCALE * view.scale),
-      latitude: (view.y - py) / view.scale,
+    const { bounds } = config;
+    const edges = L.latLngBounds(
+      [bounds.minLatitude, bounds.minLongitude],
+      [bounds.maxLatitude, bounds.maxLongitude],
+    );
+    const map = L.map(stage, {
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
+      maxBounds: edges.pad(BOUNDS_PADDING),
+      zoomSnap: 0.25,
+      zoomAnimation: false,
     });
+    const tiles = L.tileLayer(TILES_URL, {
+      attribution: TILES_ATTRIBUTION,
+      maxZoom: MAX_ZOOM,
+    });
+    map.fitBounds(edges);
+    map.getPane('overlayPane')?.append(canvas);
 
-    function fit(): void {
-      const { bounds } = config;
-      const width = (bounds.maxLongitude - bounds.minLongitude) * LONGITUDE_SCALE;
-      const height = bounds.maxLatitude - bounds.minLatitude;
-      view.scale = FIT_MARGIN * Math.min(canvas.clientWidth / width, canvas.clientHeight / height);
-      const centerLongitude = (bounds.minLongitude + bounds.maxLongitude) / HALF;
-      const centerLatitude = (bounds.minLatitude + bounds.maxLatitude) / HALF;
-      view.x = canvas.clientWidth / HALF - centerLongitude * LONGITUDE_SCALE * view.scale;
-      view.y = canvas.clientHeight / HALF + centerLatitude * view.scale;
+    const canvasOrigin = { x: 0, y: 0 };
+    const frame = { size: 0, left: 0, top: 0 };
+
+    function startFrame(): void {
+      const corner = map.project(map.containerPointToLatLng([0, 0]));
+      frame.size = TILE_SIZE * 2 ** map.getZoom();
+      frame.left = corner.x - canvasOrigin.x;
+      frame.top = corner.y - canvasOrigin.y;
     }
 
-    function resize(): void {
+    const screenX = (x: number): number => x * frame.size - frame.left;
+    const screenY = (y: number): number => y * frame.size - frame.top;
+    const toScreen = (latitude: number, longitude: number): [number, number] => [
+      screenX(normalizedX(longitude)),
+      screenY(normalizedY(latitude)),
+    ];
+
+    function placeCanvas(): void {
       const ratio = window.devicePixelRatio || 1;
-      canvas.width = canvas.clientWidth * ratio;
-      canvas.height = canvas.clientHeight * ratio;
+      const size = map.getSize();
+      const margin = { x: size.x * CANVAS_PADDING, y: size.y * CANVAS_PADDING };
+      const width = size.x * (1 + PADDING_SIDES * CANVAS_PADDING);
+      const height = size.y * (1 + PADDING_SIDES * CANVAS_PADDING);
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      canvasOrigin.x = margin.x;
+      canvasOrigin.y = margin.y;
+      L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([-margin.x, -margin.y]));
       context?.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw();
     }
 
-    function traceRing(ring: number[]): void {
-      ring.forEach((value, index) => {
-        if (index % HALF !== 0) return;
-        const [px, py] = toScreen(ring[index + 1] as number, value);
+    function isVisible(box: Box, view: L.LatLngBounds): boolean {
+      return (
+        box[2] >= view.getWest() &&
+        box[0] <= view.getEast() &&
+        box[3] >= view.getSouth() &&
+        box[1] <= view.getNorth()
+      );
+    }
+
+    function pixelSize(box: Box): number {
+      const [left, top] = toScreen(box[3], box[0]);
+      const [right, bottom] = toScreen(box[1], box[2]);
+      return Math.max(right - left, bottom - top);
+    }
+
+    function traceRing(ring: Float64Array, stride: number): void {
+      const step = stride * HALF;
+      for (let index = 0; index < ring.length; index += step) {
+        const px = screenX(ring[index] as number);
+        const py = screenY(ring[index + 1] as number);
         if (index === 0) context?.moveTo(px, py);
         else context?.lineTo(px, py);
-      });
+      }
       context?.closePath();
     }
 
-    function drawShapes(layer: Level): void {
-      const layerShapes = shapes[layer];
-      if (layerShapes === undefined || context === null) return;
+    function strideFor(vertexCount: number, pixels: number): number {
+      const budget = Math.max(MIN_VERTICES, Math.floor(pixels * VERTICES_PER_PIXEL));
+      return Math.max(1, Math.ceil(vertexCount / budget));
+    }
+
+    function tracePart(part: Part, view: L.LatLngBounds): void {
+      if (!isVisible(part.box, view)) return;
+      const pixels = pixelSize(part.box);
+      if (pixels < MIN_SHAPE_PIXELS) return;
+      for (const ring of part.flat) traceRing(ring, strideFor(ring.length / HALF, pixels));
+    }
+
+    function drawShapes(level: Level, view: L.LatLngBounds): void {
+      const levelShapes = shapes[level];
+      if (levelShapes === undefined || context === null) return;
       context.lineWidth = 1;
-      context.strokeStyle = SHAPE_STROKE[layer];
+      context.strokeStyle = SHAPE_STROKE[level];
       context.fillStyle = SHAPE_FILL;
       context.beginPath();
-      for (const polygons of Object.values(layerShapes)) {
-        for (const rings of polygons) {
-          for (const ring of rings) traceRing(ring);
-        }
-      }
-      if (layer === 'region') context.fill('evenodd');
+      for (const shape of levelShapes) for (const part of shape.parts) tracePart(part, view);
+      if (level === 'region') context.fill('evenodd');
       context.stroke();
     }
 
     function drawBounds(): void {
       if (context === null) return;
-      const { bounds } = config;
       const [left, top] = toScreen(bounds.maxLatitude, bounds.minLongitude);
       const [right, bottom] = toScreen(bounds.minLatitude, bounds.maxLongitude);
       context.save();
-      context.setLineDash([8, 5]);
+      context.setLineDash(DASH);
       context.lineWidth = 2;
       context.strokeStyle = BOUNDS_COLOR;
       context.strokeRect(left, top, right - left, bottom - top);
       context.restore();
     }
 
-    function drawPoints(level: Level): void {
-      const levelPoints = points[level];
-      if (levelPoints === undefined || context === null) return;
+    function drawPoints(level: Level, view: L.LatLngBounds): void {
+      const flat = projected[level];
+      if (flat === undefined || context === null) return;
       context.fillStyle = POINT_COLORS[level];
       const radius = POINT_RADIUS[level];
-      for (const [, , latitude, longitude] of levelPoints) {
-        const [px, py] = toScreen(latitude, longitude);
-        if (px < 0 || py < 0 || px > canvas.clientWidth || py > canvas.clientHeight) continue;
-        context.beginPath();
+      const [west, north] = [normalizedX(view.getWest()), normalizedY(view.getNorth())];
+      const [east, south] = [normalizedX(view.getEast()), normalizedY(view.getSouth())];
+      context.beginPath();
+      for (let index = 0; index < flat.length; index += HALF) {
+        const x = flat[index] as number;
+        const y = flat[index + 1] as number;
+        if (x < west || x > east || y < north || y > south) continue;
+        const px = screenX(x);
+        const py = screenY(y);
+        context.moveTo(px + radius, py);
         context.arc(px, py, radius, 0, Math.PI * HALF);
-        context.fill();
       }
+      context.fill();
     }
 
     function drawMark(): void {
@@ -256,22 +413,31 @@ const config = {
       context.strokeStyle = MARK_COLOR;
       context.lineWidth = 2;
       context.beginPath();
-      context.arc(px, py, 7, 0, Math.PI * HALF);
-      context.moveTo(px - 11, py);
-      context.lineTo(px + 11, py);
-      context.moveTo(px, py - 11);
-      context.lineTo(px, py + 11);
+      context.arc(px, py, MARK_RADIUS, 0, Math.PI * HALF);
+      context.moveTo(px - MARK_ARM, py);
+      context.lineTo(px + MARK_ARM, py);
+      context.moveTo(px, py - MARK_ARM);
+      context.lineTo(px, py + MARK_ARM);
       context.stroke();
     }
 
-    function draw(): void {
+    function paint(): void {
+      isFramePending = false;
       if (context === null) return;
-      context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      for (const level of LEVELS) if (shown.has(`${level}-shape`)) drawShapes(level);
+      placeCanvas();
+      startFrame();
+      const view = map.getBounds().pad(CANVAS_PADDING * PADDING_SIDES);
+      for (const level of LEVELS) if (shown.has(`${level}-shape`)) drawShapes(level, view);
       if (shown.has('bounds')) drawBounds();
       for (const level of [...LEVELS].reverse())
-        if (shown.has(`${level}-points`)) drawPoints(level);
+        if (shown.has(`${level}-points`)) drawPoints(level, view);
       drawMark();
+    }
+
+    function draw(): void {
+      if (isFramePending) return;
+      isFramePending = true;
+      requestAnimationFrame(paint);
     }
 
     async function fetchJson<T>(url: string): Promise<T> {
@@ -284,15 +450,22 @@ const config = {
     }
 
     async function ensurePoints(level: Level): Promise<Point[]> {
-      points[level] ??= await fetchJson<Point[]>(`${config.base}/data/places-points-${level}.json`);
+      if (points[level] === undefined) {
+        const list = await fetchJson<Point[]>(`${config.base}/data/places-points-${level}.json`);
+        points[level] = list;
+        projected[level] = flattenPoints(list);
+      }
       return points[level] as Point[];
     }
 
-    async function ensureShapes(level: Level): Promise<Shapes> {
-      shapes[level] ??= (
-        await fetchJson<{ shapes: Shapes }>(`${config.base}/data/places-shapes-${level}.json`)
-      ).shapes;
-      return shapes[level] as Shapes;
+    async function ensureShapes(level: Level): Promise<Shape[]> {
+      if (shapes[level] === undefined) {
+        const raw = await fetchJson<{ shapes: Record<string, number[][][]> }>(
+          `${config.base}/data/places-shapes-${level}.json`,
+        );
+        shapes[level] = toShapes(raw.shapes);
+      }
+      return shapes[level] as Shape[];
     }
 
     function haversineKm(fromLat: number, fromLon: number, toLat: number, toLon: number): number {
@@ -306,59 +479,12 @@ const config = {
     }
 
     function isInside(latitude: number, longitude: number): boolean {
-      const { bounds } = config;
-      return (
-        latitude >= bounds.minLatitude &&
-        latitude <= bounds.maxLatitude &&
-        longitude >= bounds.minLongitude &&
-        longitude <= bounds.maxLongitude
-      );
+      return edges.contains([latitude, longitude]);
     }
 
-    function ringContains(ring: number[], latitude: number, longitude: number): boolean {
-      let inside = false;
-      const count = ring.length / HALF;
-      for (
-        let current = 0, previous = count - 1;
-        current < count;
-        previous = current, current += 1
-      ) {
-        const currentLon = ring[current * HALF] as number;
-        const currentLat = ring[current * HALF + 1] as number;
-        const previousLon = ring[previous * HALF] as number;
-        const previousLat = ring[previous * HALF + 1] as number;
-        const crosses =
-          currentLat > latitude !== previousLat > latitude &&
-          longitude <
-            ((previousLon - currentLon) * (latitude - currentLat)) / (previousLat - currentLat) +
-              currentLon;
-        if (crosses) inside = !inside;
-      }
-      return inside;
-    }
-
-    function containing(
-      layerShapes: Shapes,
-      latitude: number,
-      longitude: number,
-    ): string | undefined {
-      return Object.entries(layerShapes).find(([, polygons]) =>
-        polygons.some(
-          ([outer, ...holes]) =>
-            outer !== undefined &&
-            ringContains(outer, latitude, longitude) &&
-            !holes.some((hole) => ringContains(hole, latitude, longitude)),
-        ),
-      )?.[0];
-    }
-
-    function row(label: string, value: string): string {
-      return `<dt>${label}</dt><dd>${value}</dd>`;
-    }
-
-    function describe(point: Point, level: Level, distanceKm?: number): string {
+    function describe(point: Point, level: Level, distanceKm: number): string {
       const strings = config.strings;
-      const lines = [
+      return [
         row(
           strings['map.nearest'] ?? '',
           `${strings[`places.level.${level}`] ?? level}: <code>${point[0]}</code> ${point[1]}`,
@@ -366,16 +492,25 @@ const config = {
         row(strings['map.latitude'] ?? '', String(point[2])),
         row(strings['map.longitude'] ?? '', String(point[3])),
         row(strings['map.area'] ?? '', `${String(point[4])} ${strings['map.km2'] ?? ''}`),
-      ];
-      if (distanceKm !== undefined) {
-        lines.push(
-          row(
-            strings['map.distance'] ?? '',
-            `${distanceKm.toFixed(DISTANCE_DECIMALS)} ${strings['map.km'] ?? ''}`,
-          ),
-        );
-      }
-      return lines.join('');
+        row(
+          strings['map.distance'] ?? '',
+          `${distanceKm.toFixed(DISTANCE_DECIMALS)} ${strings['map.km'] ?? ''}`,
+        ),
+      ].join('');
+    }
+
+    function nearestPoint(
+      levelPoints: Point[],
+      latitude: number,
+      longitude: number,
+    ): { point: Point; distance: number } {
+      return levelPoints.reduce(
+        (best, point) => {
+          const distance = haversineKm(latitude, longitude, point[2], point[3]);
+          return distance < best.distance ? { point, distance } : best;
+        },
+        { point: levelPoints[0] as Point, distance: Infinity },
+      );
     }
 
     async function ask(latitude: number, longitude: number): Promise<void> {
@@ -391,14 +526,7 @@ const config = {
       }
       const level = levelSelect.value as Level;
       const levelPoints = await ensurePoints(level);
-      const nearest = levelPoints.reduce(
-        (best, point) => {
-          const distance = haversineKm(latitude, longitude, point[2], point[3]);
-          return distance < best.distance ? { point, distance } : best;
-        },
-        { point: levelPoints[0] as Point, distance: Infinity },
-      );
-      marked = { latitude, longitude, code: nearest.point[0] };
+      const nearest = nearestPoint(levelPoints, latitude, longitude);
       const code = containing(await ensureShapes(level), latitude, longitude);
       const place = levelPoints.find((point) => point[0] === code);
       const inside =
@@ -409,106 +537,47 @@ const config = {
       draw();
     }
 
-    function zoomAt(px: number, py: number, factor: number): void {
-      const fitted = view.scale;
-      const next = Math.min(
-        Math.max(view.scale * factor, fitted * MIN_SCALE_FACTOR),
-        fitted * MAX_SCALE_FACTOR,
-      );
-      const ratio = next / view.scale;
-      view.x = px - (px - view.x) * ratio;
-      view.y = py - (py - view.y) * ratio;
-      view.scale = next;
+    async function applyLayer(checkbox: HTMLInputElement): Promise<void> {
+      const layer = checkbox.dataset['layer'] ?? '';
+      if (!checkbox.checked) shown.delete(layer);
+      else {
+        shown.add(layer);
+        if (layer.endsWith('-points')) await ensurePoints(layer.replace('-points', '') as Level);
+        if (layer.endsWith('-shape')) await ensureShapes(layer.replace('-shape', '') as Level);
+        if (layer === 'basemap') tiles.addTo(map);
+      }
+      if (layer === 'basemap' && !checkbox.checked) tiles.remove();
       draw();
     }
 
     for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
-      const layer = checkbox.dataset['layer'] ?? '';
-      async function apply(): Promise<void> {
-        if (!checkbox.checked) shown.delete(layer);
-        else {
-          shown.add(layer);
-          if (layer.endsWith('-points')) await ensurePoints(layer.replace('-points', '') as Level);
-          if (layer.endsWith('-shape')) await ensureShapes(layer.replace('-shape', '') as Level);
-        }
-        draw();
-      }
-      checkbox.addEventListener('change', () => void apply());
-      void apply();
+      checkbox.addEventListener('change', () => void applyLayer(checkbox));
+      if (checkbox.checked) void applyLayer(checkbox);
     }
 
-    let drag: { x: number; y: number; moved: number } | undefined;
-    canvas.addEventListener('pointerdown', (event) => {
-      drag = { x: event.clientX, y: event.clientY, moved: 0 };
-      canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener('pointermove', (event) => {
-      const box = canvas.getBoundingClientRect();
-      const spot = toGeo(event.clientX - box.left, event.clientY - box.top);
-      cursor.textContent = `${spot.latitude.toFixed(COORDINATE_DECIMALS)}, ${spot.longitude.toFixed(COORDINATE_DECIMALS)}`;
-      if (drag === undefined) return;
-      view.x += event.clientX - drag.x;
-      view.y += event.clientY - drag.y;
-      drag = {
-        x: event.clientX,
-        y: event.clientY,
-        moved: drag.moved + Math.abs(event.movementX) + Math.abs(event.movementY),
-      };
-      draw();
-    });
-    canvas.addEventListener('pointerup', (event) => {
-      const wasClick = drag !== undefined && drag.moved < CLICK_DRAG_PIXELS;
-      drag = undefined;
-      if (!wasClick) return;
-      const box = canvas.getBoundingClientRect();
-      const spot = toGeo(event.clientX - box.left, event.clientY - box.top);
-      void ask(spot.latitude, spot.longitude);
-    });
-    canvas.addEventListener(
-      'wheel',
-      (event) => {
-        event.preventDefault();
-        const box = canvas.getBoundingClientRect();
-        zoomAt(event.clientX - box.left, event.clientY - box.top, WHEEL_STEP ** -event.deltaY);
-      },
-      { passive: false },
-    );
-    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-zoom]')) {
-      button.addEventListener('click', () => {
-        const action = button.dataset['zoom'];
-        if (action === 'fit') {
-          fit();
-          draw();
-          return;
-        }
-        zoomAt(
-          canvas.clientWidth / HALF,
-          canvas.clientHeight / HALF,
-          action === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP,
-        );
-      });
-    }
     function showOnly(level: Level): void {
       for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
         const layer = checkbox.dataset['layer'] ?? '';
-        if (layer === 'bounds') continue;
+        if (layer === 'bounds' || layer === 'basemap') continue;
         const isChosen = layer === `${level}-shape` || layer === `${level}-points`;
         if (checkbox.checked === isChosen) continue;
         checkbox.checked = isChosen;
         checkbox.dispatchEvent(new Event('change'));
       }
     }
+
+    map.on('moveend zoomend resize', draw);
+    map.on('click', (event: L.LeafletMouseEvent) => void ask(event.latlng.lat, event.latlng.lng));
+    map.on('mousemove', (event: L.LeafletMouseEvent) => {
+      cursor.textContent = `${event.latlng.lat.toFixed(COORDINATE_DECIMALS)}, ${event.latlng.lng.toFixed(COORDINATE_DECIMALS)}`;
+    });
     levelSelect.addEventListener('change', () => {
       showOnly(levelSelect.value as Level);
       if (marked !== undefined) void ask(marked.latitude, marked.longitude);
     });
+    root.querySelector('[data-fit]')?.addEventListener('click', () => map.fitBounds(edges));
     showOnly(levelSelect.value as Level);
-    new ResizeObserver(() => {
-      fit();
-      resize();
-    }).observe(canvas);
-    fit();
-    resize();
+    draw();
   }
 </script>
 
@@ -528,28 +597,25 @@ const config = {
     background: var(--sl-color-gray-6);
   }
 
-  .mg-map canvas {
-    display: block;
-    width: 100%;
+  .mg-map-leaflet {
     height: min(80vh, 42rem);
     cursor: crosshair;
-    touch-action: none;
   }
 
-  .mg-map-zoom {
+  .mg-map-canvas {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    display: grid;
-    gap: 0.25rem;
+    pointer-events: none;
   }
 
-  .mg-map-zoom button {
+  .mg-map-fit {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    z-index: 1000;
     width: 2rem;
     height: 2rem;
     border: 1px solid var(--sl-color-hairline);
     border-radius: 0.375rem;
-    font-size: var(--sl-text-base);
     cursor: pointer;
     color: var(--sl-color-white);
     background: var(--sl-color-bg);
@@ -561,6 +627,7 @@ const config = {
     left: 0.5rem;
     margin: 0;
     padding: 0.125rem 0.5rem;
+    z-index: 1000;
     border-radius: 0.375rem;
     font-size: var(--sl-text-xs);
     background: var(--sl-color-bg);

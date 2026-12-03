@@ -13,12 +13,13 @@ Every place in the list has a point and an area, and `nearestPlace` only accepts
 ## What you see
 
 - **Accepted area (bounds)**: the dashed box. A point outside it makes `nearestPlace` throw `OUT_OF_RANGE`. It is a rectangle of whole degrees (latitude -26 to -11, longitude 43 to 51), not the real border.
-- **Region and district shapes**: the boundaries of the COD-AB, simplified so the page stays light. They are only drawn here. The libraries do not use shapes yet.
+- **Shapes**: the boundaries of the COD-AB for every level, simplified so the page stays light. Choosing a level in the panel shows all its shapes and points. They are only drawn here: the libraries do not use shapes yet.
+- **Base map**: [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles under the data, loaded from the OpenStreetMap servers. Turn the layer off to work without them.
 - **Points**: the point the COD-AB gives for each place, one color per level. Zoom in to see the communes and the fokontany.
 
 ## Try `nearestPlace`
 
-Click anywhere on the map. The panel shows what `nearestPlace` answers for that spot at the level you picked: the place with the nearest point, and the distance to it. For regions and districts, it also shows the place whose shape contains the click. Near a boundary the two can differ: `nearestPlace` answers "nearest point", not "contains".
+Click anywhere on the map. The panel shows what `nearestPlace` answers for that spot at the level you picked: the place with the nearest point, and the distance to it. It also shows the place whose shape contains the click. Near a boundary the two can differ: `nearestPlace` answers "nearest point", not "contains".
 
 Found a point in the wrong place, or a place missing from the area? Please [open an issue](https://github.com/mdgascar/malagasy-address-spec/issues) with the code of the place.
 
