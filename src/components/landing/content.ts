@@ -12,11 +12,3 @@ export const INVOICE = {
   paid: 'Voaloa',
   thanks: 'Misaotra !',
 };
-
-export const MODULE_SLUG = {
-  words: 'intl/number-words',
-  phone: 'intl/phone-number',
-  ariary: 'intl/ariary',
-  date: 'intl/date-time',
-  places: 'address/places',
-};

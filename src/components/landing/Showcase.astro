@@ -1,0 +1,317 @@
+---
+/**
+ * Five cards that show what the libraries write, as pictures: an amount, a phone number, the time
+ * of day, a number and a date. Every value comes from the library at build time.
+ */
+import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
+import { DAY_PARTS } from '../../../ports/js/packages/date-time/src/generated/date-formats.ts';
+import {
+  formatDate,
+  monthName,
+  spellTime,
+} from '../../../ports/js/packages/date-time/src/index.ts';
+import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
+import {
+  OPERATOR_NAMES,
+  formatPhone,
+  parsePhone,
+} from '../../../ports/js/packages/phone-number/src/index.ts';
+import { t, type Locale } from '../../i18n/ui.ts';
+import { AMOUNT, DATE, PHONE } from './samples.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const HOURS_PER_DAY = 24;
+const PERCENT = 100;
+const CLOCK_HOUR = 14;
+const CLOCK_MINUTE = 30;
+const MINUTES_PER_HOUR = 60;
+const NUMBER_EXAMPLE = 2026;
+
+const { locale } = Astro.props;
+const text = {
+  title: t(locale, 'home.show.title'),
+  lead: t(locale, 'home.show.lead'),
+  money: t(locale, 'home.show.money'),
+  moneyAbout: t(locale, 'home.show.money.about'),
+  phone: t(locale, 'home.show.phone'),
+  phoneAbout: t(locale, 'home.show.phone.about'),
+  time: t(locale, 'home.show.time'),
+  timeAbout: t(locale, 'home.show.time.about'),
+  number: t(locale, 'home.show.number'),
+  numberAbout: t(locale, 'home.show.number.about'),
+  date: t(locale, 'home.show.date'),
+  dateAbout: t(locale, 'home.show.date.about'),
+  country: t(locale, 'home.show.country'),
+  prefix: t(locale, 'home.show.prefix'),
+  line: t(locale, 'home.show.line'),
+};
+
+const [country = '', prefix = '', ...subscriber] = formatPhone(PHONE, 'international').split(' ');
+const phoneParts = [
+  { value: country, label: text.country },
+  { value: prefix, label: text.prefix },
+  { value: subscriber.join(' '), label: text.line },
+];
+const operator = OPERATOR_NAMES[parsePhone(PHONE).operator];
+
+const runs = DAY_PARTS.reduce<{ word: string; hours: number }[]>((all, word) => {
+  const last = all.at(-1);
+  if (last?.word === word) return [...all.slice(0, -1), { word, hours: last.hours + 1 }];
+  return [...all, { word, hours: 1 }];
+}, []);
+const nowPercent = ((CLOCK_HOUR + CLOCK_MINUTE / MINUTES_PER_HOUR) / HOURS_PER_DAY) * PERCENT;
+const spokenTime = spellTime({ hour: CLOCK_HOUR, minute: CLOCK_MINUTE });
+const clock = `${String(CLOCK_HOUR)}:${String(CLOCK_MINUTE)}`;
+
+const numberWords = spell(NUMBER_EXAMPLE).split(' ');
+const month = monthName(Number(DATE.slice(5, 7)));
+const day = String(Number(DATE.slice(8, 10)));
+---
+
+<section class="mg-show" aria-labelledby="mg-show-title">
+  <h2 id="mg-show-title">{text.title}</h2>
+  <p class="mg-show-lead">{text.lead}</p>
+  <div class="mg-show-grid">
+    <article class="mg-card mg-card-money">
+      <h3>{text.money}</h3>
+      <p class="mg-card-about">{text.moneyAbout}</p>
+      <p class="mg-big">{formatAriary(AMOUNT)}</p>
+      <p class="mg-said" lang="mg">
+        {spellAriary(AMOUNT)}
+      </p>
+    </article>
+
+    <article class="mg-card mg-card-phone">
+      <h3>{text.phone}</h3>
+      <p class="mg-card-about">{text.phoneAbout}</p>
+      <ol class="mg-phone-parts">
+        {phoneParts.map((part) => (
+          <li>
+            <span class="mg-phone-value">{part.value}</span>
+            <span class="mg-phone-label">{part.label}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="mg-operator">
+        <span aria-hidden="true"></span>
+        {operator}
+      </p>
+    </article>
+
+    <article class="mg-card mg-card-time">
+      <h3>{text.time}</h3>
+      <p class="mg-card-about">{text.timeAbout}</p>
+      <div class="mg-day" aria-hidden="true">
+        {runs.map((run) => (
+          <span class={`mg-run mg-run-${run.word}`} style={`flex: ${run.hours}`}></span>
+        ))}
+        <i class="mg-now" style={`left: ${nowPercent}%`}></i>
+      </div>
+      <p class="mg-clock">{clock}</p>
+      <p class="mg-said" lang="mg">
+        {spokenTime}
+      </p>
+    </article>
+
+    <article class="mg-card mg-card-number">
+      <h3>{text.number}</h3>
+      <p class="mg-card-about">{text.numberAbout}</p>
+      <p class="mg-big">{NUMBER_EXAMPLE}</p>
+      <ul class="mg-blocks" lang="mg">
+        {numberWords.map((word) => (
+          <li>{word}</li>
+        ))}
+      </ul>
+    </article>
+
+    <article class="mg-card mg-card-date">
+      <h3>{text.date}</h3>
+      <p class="mg-card-about">{text.dateAbout}</p>
+      <div class="mg-page" lang="mg">
+        <span class="mg-page-month">{month}</span>
+        <span class="mg-page-day">{day}</span>
+      </div>
+      <p class="mg-said" lang="mg">
+        {formatDate(DATE, 'full')}
+      </p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .mg-show {
+    margin-top: 5rem;
+  }
+  h2 {
+    font-size: var(--sl-text-3xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+  .mg-show-lead {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-show-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .mg-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.875rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .mg-card h3 {
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-card-about {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-big {
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-4xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-white);
+  }
+  .mg-said {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-phone-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-phone-parts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+  }
+  .mg-phone-value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-phone-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-operator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-operator span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+  }
+  .mg-day {
+    position: relative;
+    display: flex;
+    height: 1.75rem;
+    margin-top: 1rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .mg-run-alina {
+    background: var(--color-daypart-night);
+  }
+  .mg-run-maraina {
+    background: var(--color-daypart-morning);
+  }
+  .mg-run-atoandro {
+    background: var(--color-daypart-noon);
+  }
+  .mg-run-tolakandro {
+    background: var(--color-daypart-afternoon);
+  }
+  .mg-run-hariva {
+    background: var(--color-daypart-evening);
+  }
+  .mg-now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--sl-color-white);
+    box-shadow: 0 0 0 1px var(--sl-color-black);
+  }
+  .mg-clock {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: auto 0 0;
+    padding: 0.75rem 0 0;
+    list-style: none;
+  }
+  .mg-blocks li {
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+    color: var(--sl-color-white);
+  }
+  .mg-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 6.5rem;
+    margin-top: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.625rem;
+    overflow: hidden;
+    text-align: center;
+  }
+  .mg-page-month {
+    width: 100%;
+    padding: 0.25rem 0;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+  }
+  .mg-page-day {
+    padding: 0.25rem 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-4xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+</style>

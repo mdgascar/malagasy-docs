@@ -1,0 +1,310 @@
+---
+/**
+ * The project's activity across every library, in the style of a GitHub feed: totals, the latest
+ * commits, pull requests, issues and releases, and the people behind them. The data is written at
+ * build time by scripts/sync-github.ts; without it the block is not shown.
+ */
+import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import { ORGANISATION_URL, activity, type FeedItem } from './github.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const REPORT_URL = 'https://github.com/mdgascar/malagasy-intl-spec/issues';
+
+const { locale } = Astro.props;
+const label = (key: string) => t(locale, `home.${key}` as UiKey);
+const { totals, feed, contributors } = activity;
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+const numberFormat = new Intl.NumberFormat(locale);
+
+const stats =
+  totals === null
+    ? []
+    : [
+        { id: 'repositories', value: totals.repositories },
+        { id: 'commits', value: totals.commits },
+        { id: 'merged', value: totals.mergedPulls },
+        { id: 'contributors', value: totals.contributors },
+        { id: 'stars', value: totals.stars },
+        { id: 'issues', value: totals.openIssues },
+      ];
+
+const STATE_KEY: Record<string, string> = {
+  merged: 'feed.merged',
+  open: 'feed.open',
+  closed: 'feed.closed',
+};
+
+function badge(entry: FeedItem): { text: string; tone: string } | null {
+  if (entry.kind === 'release') return { text: label('feed.released'), tone: 'release' };
+  const key = STATE_KEY[entry.state];
+  return key === undefined ? null : { text: label(key), tone: entry.state };
+}
+---
+
+{totals !== null && (
+  <section class="mg-community" aria-labelledby="mg-community-title">
+    <h2 id="mg-community-title">{label('community.title')}</h2>
+    <p class="mg-community-lead">{label('community.lead')}</p>
+    <div class="mg-community-actions">
+      <a class="mg-cta mg-cta-primary" href={ORGANISATION_URL}>
+        {label('community.github')}
+      </a>
+      <a class="mg-cta" href={REPORT_URL}>
+        {label('community.report')}
+      </a>
+    </div>
+
+    <ul class="mg-stats">
+      {stats.map((stat) => (
+        <li>
+          <strong>{numberFormat.format(stat.value)}</strong>
+          <span>{label(`stat.${stat.id}`)}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mg-community-body">
+      <div>
+        <h3>{label('feed.title')}</h3>
+        <ol class="mg-feed">
+          {feed.map((entry) => (
+            <li class="mg-post">
+              <img
+                src={entry.avatar}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+              <div>
+                <p class="mg-post-meta">
+                  <strong>{entry.author}</strong> {label(`feed.${entry.kind}`)}{' '}
+                  <strong>{entry.repo}</strong>
+                  <time datetime={entry.date}>{dateFormat.format(new Date(entry.date))}</time>
+                </p>
+                <a class="mg-post-title" href={entry.url}>
+                  {entry.title}
+                  {entry.number !== null && <span> #{entry.number}</span>}
+                </a>
+                {badge(entry) !== null && (
+                  <span class={`mg-pill mg-pill-${badge(entry)?.tone}`}>{badge(entry)?.text}</span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <aside>
+        <h3>{label('feed.people')}</h3>
+        <ul class="mg-people">
+          {contributors.map((person) => (
+            <li>
+              <a href={person.url} title={person.login}>
+                <img
+                  src={person.avatar}
+                  alt={person.login}
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="mg-help">
+          <h3>{label('community.help')}</h3>
+          <p>{label('community.help.lead')}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+)}
+
+<style>
+  .mg-community {
+    margin-top: 5rem;
+  }
+  h2 {
+    font-size: var(--sl-text-3xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+  h3 {
+    margin-bottom: 0.75rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-community-lead {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-community-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .mg-cta {
+    display: inline-flex;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
+  }
+  .mg-cta-primary {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    box-shadow: none;
+  }
+  .mg-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .mg-stats strong {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-3xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-white);
+  }
+  .mg-stats span {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-community-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .mg-community-body {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+  .mg-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-post {
+    display: flex;
+    gap: 0.875rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .mg-post img {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+  }
+  .mg-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-post-meta strong {
+    color: var(--sl-color-gray-1);
+    font-weight: 600;
+  }
+  .mg-post-meta time {
+    margin-inline-start: auto;
+  }
+  .mg-post-title {
+    display: block;
+    margin-top: 0.25rem;
+    font-weight: 500;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .mg-post-title span {
+    color: var(--sl-color-gray-3);
+  }
+  .mg-post-title:hover {
+    text-decoration: underline;
+  }
+  .mg-pill {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: #fff;
+  }
+  .mg-pill-merged {
+    background: #8250df;
+  }
+  .mg-pill-open {
+    background: #1a7f37;
+  }
+  .mg-pill-closed {
+    background: #cf222e;
+  }
+  .mg-pill-release {
+    background: #0969da;
+  }
+  .mg-people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-people img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 2px solid var(--sl-color-hairline);
+  }
+  .mg-help {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .mg-help p {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+</style>

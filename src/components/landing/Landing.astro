@@ -1,34 +1,27 @@
 ---
 /**
- * Landing page: headline, then an editor with the receipt code in TypeScript or PHP next to the
- * invoice it prints, then where it runs and the modules. Framework examples and use cases live in
- * the docs Guides. The page renders complete without JavaScript; the script only switches the
- * editor tab and copies install commands. Every result shown is computed at build time (demo.ts).
+ * Landing page: a headline, the two families, then pictures of what the libraries write, the
+ * everyday situations they serve, the places data and the project's activity on GitHub. There is
+ * no code here: examples live in the docs and the playground. Every value shown is computed at
+ * build time by the libraries themselves.
  */
-import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
-import { INVOICE, MODULE_SLUG } from './content.ts';
-import {
-  addressModules,
-  fields,
-  installs,
-  intlModules,
-  operatorName,
-  type FieldId,
-} from './demo.ts';
+import { localePath, t, type Locale } from '../../i18n/ui.ts';
 import PlaceChain from '../places/PlaceChain.astro';
 import PlaceFlow from '../places/PlaceFlow.astro';
-import { highlightHtml } from './highlight.ts';
-import { landingSamples } from './samples.ts';
+import Community from './Community.astro';
+import Showcase from './Showcase.astro';
+import Stories from './Stories.astro';
 
 interface Props {
   locale: Locale;
 }
 
+const INTL_MODULES = ['words', 'phone', 'ariary', 'date'] as const;
+const ADDRESS_MODULES = ['places'] as const;
+
 const { locale } = Astro.props;
-const s = (key: UiKey) => t(locale, key);
-const samples = landingSamples;
-const DEFAULT_SAMPLE = samples[0];
-const initial = (id: FieldId) => fields[id];
+const s = (key: Parameters<typeof t>[1]) => t(locale, key);
+const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 const moduleLabel = {
   words: s('play.module.words'),
   phone: s('play.module.phone'),
@@ -36,25 +29,6 @@ const moduleLabel = {
   date: s('play.module.date'),
   places: s('home.places'),
 };
-const families = [
-  { label: s('home.intl'), about: s('home.intl.about'), modules: intlModules },
-  { label: s('home.address'), about: s('home.address.about'), modules: addressModules },
-];
-const platforms = [
-  { id: 'js', label: s('home.js.title') },
-  { id: 'php', label: s('home.php.title') },
-  { id: 'laravel', label: 'Laravel' },
-  { id: 'symfony', label: 'Symfony' },
-] as const;
-const installFamilies = [
-  { id: 'intl', label: s('home.intl'), about: s('home.intl.about') },
-  { id: 'address', label: s('home.address'), about: s('home.address.about') },
-] as const;
-const platformCommand = (
-  family: (typeof installFamilies)[number]['id'],
-  id: (typeof platforms)[number]['id'],
-) => (id === 'js' ? installs[family].js[0].command : installs[family][id]);
-const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 ---
 
 <div class="not-content mg-landing">
@@ -64,6 +38,9 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     <div class="mg-hero-actions">
       <a class="mg-btn mg-btn-primary" href={doc('intl/installation/using-npm')}>
         {s('home.start')}
+      </a>
+      <a class="mg-btn" href={localePath(locale, '/map/')}>
+        {s('home.map')}
       </a>
       <a class="mg-btn" href={localePath(locale, '/play/')}>
         {s('home.play')}
@@ -76,8 +53,8 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
       <span class="mg-family-name">{s('home.intl')}</span>
       <span class="mg-family-about">{s('home.intl.about')}</span>
       <span class="mg-family-chips">
-        {intlModules.map((module) => (
-          <code>{module.call}</code>
+        {INTL_MODULES.map((id) => (
+          <code>{moduleLabel[id]}</code>
         ))}
       </span>
       <span class="mg-family-cta">{s('home.explore.intl')} →</span>
@@ -86,78 +63,15 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
       <span class="mg-family-name">{s('home.address')}</span>
       <span class="mg-family-about">{s('home.address.about')}</span>
       <span class="mg-family-chips">
-        {addressModules.map((module) => (
-          <code>{module.call}</code>
+        {ADDRESS_MODULES.map((id) => (
+          <code>{moduleLabel[id]}</code>
         ))}
-        <code>searchPlaces('avaradrano')</code>
-        <code>formatPlace('MG11102')</code>
       </span>
       <span class="mg-family-cta">{s('home.explore.address')} →</span>
     </a>
   </section>
 
-  <section class="mg-demo" aria-label={s('home.demo')} data-demo>
-    <div class="mg-editor">
-      <div class="mg-editor-bar">
-        <span class="mg-dots" aria-hidden="true">
-          <i></i>
-          <i></i>
-          <i></i>
-        </span>
-        <div role="tablist" aria-label={s('play.language')}>
-          {samples.map((sample) => (
-            <button
-              type="button"
-              role="tab"
-              data-sample={sample.id}
-              aria-selected={sample.id === DEFAULT_SAMPLE.id ? 'true' : 'false'}
-            >
-              {sample.file}
-            </button>
-          ))}
-        </div>
-      </div>
-      {samples.map((sample) => <pre
-        class="mg-code"
-        data-code={sample.id}
-        hidden={sample.id !== DEFAULT_SAMPLE.id}
-      ><code set:html={highlightHtml(sample.source)} /></pre>)}
-    </div>
-
-    <div class="mg-result">
-      <article class="mg-invoice" lang="mg" aria-label={INVOICE.title}>
-        <header class="mg-inv-head">
-          <div>
-            <p class="mg-inv-shop">{INVOICE.shop}</p>
-            <p class="mg-inv-muted">{INVOICE.town}</p>
-          </div>
-          <div class="mg-inv-id">
-            <p class="mg-inv-kind">{INVOICE.title}</p>
-            <p class="mg-inv-muted">{INVOICE.number}</p>
-          </div>
-        </header>
-        <dl class="mg-inv-meta">
-          <dt>{INVOICE.date}</dt>
-          <dd>{initial('date')}</dd>
-          <dt>{INVOICE.customer}</dt>
-          <dd>
-            {initial('phone')}
-            <span class="mg-badge">{operatorName}</span>
-          </dd>
-        </dl>
-        <div class="mg-inv-total">
-          <span>{INVOICE.total}</span>
-          <strong>{initial('amount')}</strong>
-        </div>
-        <p class="mg-inv-words">{initial('words')}</p>
-        <footer class="mg-inv-foot">
-          <span class="mg-inv-paid">✓ {INVOICE.paid}</span>
-          <span>{INVOICE.thanks}</span>
-        </footer>
-      </article>
-      <p class="mg-result-label">{s('home.result')}</p>
-    </div>
-  </section>
+  <Showcase locale={locale} />
 
   <section class="mg-section" aria-labelledby="mg-places-title">
     <h2 id="mg-places-title">{s('home.places.title')}</h2>
@@ -169,142 +83,16 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     </a>
   </section>
 
+  <Stories locale={locale} />
+
   <ul class="mg-facts">
     <li>{s('home.fact.dependencies')}</li>
     <li>{s('home.fact.coverage')}</li>
     <li>{s('home.fact.vectors')}</li>
   </ul>
 
-  <section class="mg-section" aria-labelledby="mg-install">
-    <h2 id="mg-install">{s('home.install')}</h2>
-    <div class="mg-install-grid">
-      {installFamilies.map((family) => (
-        <div class="mg-install" data-install>
-          <h3 class="mg-install-family">
-            {family.label} <span>{family.about}</span>
-          </h3>
-          <div
-            role="tablist"
-            class="mg-platform-tabs"
-            aria-label={`${family.label}: ${s('home.install')}`}
-          >
-            {platforms.map((platform, index) => (
-              <button
-                type="button"
-                role="tab"
-                data-platform={platform.id}
-                aria-selected={index === 0 ? 'true' : 'false'}
-              >
-                {platform.label}
-              </button>
-            ))}
-          </div>
-          {platforms.map((platform, index) => (
-            <div class="mg-install-panel" data-panel={platform.id} hidden={index !== 0}>
-              <p class="mg-install-about">{s(`home.install.${platform.id}`)}</p>
-              {platform.id === 'js' && (
-                <div role="tablist" class="mg-managers" aria-label={s('home.js.title')}>
-                  {installs[family.id].js.map((install, managerIndex) => (
-                    <button
-                      type="button"
-                      role="tab"
-                      data-command={install.command}
-                      aria-selected={managerIndex === 0 ? 'true' : 'false'}
-                    >
-                      {install.manager}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div class="mg-command">
-                <code data-install-command>{platformCommand(family.id, platform.id)}</code>
-                <button
-                  type="button"
-                  data-copy={platformCommand(family.id, platform.id)}
-                  data-label={s('home.copy')}
-                  data-done={s('home.copied')}
-                >
-                  {s('home.copy')}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-    <a class="mg-link" href={doc('intl/guides/frameworks')}>
-      {s('home.install.more')}
-    </a>
-  </section>
-
-  <section class="mg-section" aria-labelledby="mg-modules-title">
-    <h2 id="mg-modules-title">{s('home.modules')}</h2>
-    {families.map((family) => (
-      <div class="mg-family">
-        <h3>
-          {family.label} <span>{family.about}</span>
-        </h3>
-        <div class="mg-module-grid">
-          {family.modules.map((module) => (
-            <a class="mg-module" href={doc(MODULE_SLUG[module.id])}>
-              <span class="mg-module-name">{moduleLabel[module.id]}</span>
-              <code class="mg-module-call">{module.call}</code>
-              <span class="mg-module-result">{module.result}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    ))}
-  </section>
+  <Community locale={locale} />
 </div>
-
-<script>
-  const COPIED_MS = 1500;
-
-  function ignoreRefusal(): void {}
-
-  for (const demo of document.querySelectorAll<HTMLElement>('[data-demo]')) {
-    const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const codes = [...demo.querySelectorAll<HTMLElement>('[data-code]')];
-    for (const tab of tabs) {
-      tab.addEventListener('click', () => {
-        for (const other of tabs) other.setAttribute('aria-selected', String(other === tab));
-        for (const code of codes) code.hidden = code.dataset.code !== tab.dataset.sample;
-      });
-    }
-  }
-
-  for (const box of document.querySelectorAll<HTMLElement>('[data-install]')) {
-    const platformTabs = [...box.querySelectorAll<HTMLButtonElement>('[data-platform]')];
-    const panels = [...box.querySelectorAll<HTMLElement>('[data-panel]')];
-    for (const tab of platformTabs) {
-      tab.addEventListener('click', () => {
-        for (const other of platformTabs)
-          other.setAttribute('aria-selected', String(other === tab));
-        for (const panel of panels) panel.hidden = panel.dataset.panel !== tab.dataset.platform;
-      });
-    }
-    const managerTabs = [...box.querySelectorAll<HTMLButtonElement>('[data-command]')];
-    for (const tab of managerTabs) {
-      tab.addEventListener('click', () => {
-        for (const other of managerTabs) other.setAttribute('aria-selected', String(other === tab));
-        const code = box.querySelector<HTMLElement>('[data-panel="js"] [data-install-command]');
-        const copy = code?.parentElement?.querySelector<HTMLButtonElement>('[data-copy]');
-        if (code) code.textContent = tab.dataset.command ?? '';
-        if (copy) copy.dataset.copy = tab.dataset.command ?? '';
-      });
-    }
-  }
-
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    button.addEventListener('click', () => {
-      navigator.clipboard.writeText(button.dataset.copy ?? '').then(() => {
-        button.textContent = button.dataset.done ?? '';
-        setTimeout(() => (button.textContent = button.dataset.label ?? ''), COPIED_MS);
-      }, ignoreRefusal);
-    });
-  }
-</script>
 
 <style>
   .mg-landing {
@@ -365,118 +153,9 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   }
 
   .mg-btn-primary:hover {
-    opacity: 0.9;
-  }
-
-  .mg-demo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    margin-top: 3rem;
-  }
-
-  @media (min-width: 64rem) {
-    .mg-demo {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      align-items: stretch;
-    }
-  }
-
-  .mg-editor {
-    border-radius: 0.75rem;
-    overflow: hidden;
-    background: var(--mg-editor-bg);
-    box-shadow: 0 0 0 1px var(--mg-editor-line);
-  }
-
-  .mg-editor-bar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.6rem 0.9rem;
-    border-bottom: 1px solid var(--mg-editor-line);
-  }
-
-  .mg-editor-bar [role='tablist'] {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .mg-editor button {
-    border: 0;
-    border-radius: 0.4rem;
-    padding: 0.25rem 0.55rem;
-    font-family: var(--font-mono);
-    font-size: var(--sl-text-xs);
-    cursor: pointer;
-    color: var(--mg-code-muted);
-    background: none;
-  }
-
-  .mg-editor button:hover,
-  .mg-editor [aria-selected='true'] {
-    color: var(--mg-code-fg);
-    background: var(--mg-code-chip);
-  }
-
-  .mg-editor [aria-selected='true'] {
-    box-shadow: inset 0 -2px 0 var(--color-accent-500);
-  }
-
-  .mg-dots {
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  .mg-dots i {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    background: var(--mg-editor-line);
-  }
-
-  .mg-code {
-    max-width: 100%;
-    margin: 0;
-    padding: 1rem 1.25rem 1.25rem;
-    overflow-x: auto;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.7;
-    color: var(--mg-code-fg);
-    background: none;
-  }
-
-  .mg-code code {
-    background: none;
-    padding: 0;
-    white-space: pre;
-  }
-
-  .mg-code :global(.mg-line) {
-    display: block;
-  }
-
-  .mg-code :global(.tk-keyword) {
-    color: var(--mg-tk-keyword);
-  }
-  .mg-code :global(.tk-string) {
-    color: var(--mg-tk-string);
-  }
-  .mg-code :global(.tk-number) {
-    color: var(--mg-tk-number);
-  }
-  .mg-code :global(.tk-fn) {
-    color: var(--mg-tk-fn);
-  }
-  .mg-code :global(.tk-type) {
-    color: var(--mg-tk-type);
-  }
-  .mg-code :global(.tk-var) {
-    color: var(--mg-tk-var);
-  }
-  .mg-code :global(.tk-punct) {
-    color: var(--mg-code-muted);
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    box-shadow: none;
   }
 
   .mg-section {
@@ -494,6 +173,12 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     font-size: var(--sl-text-lg);
     font-weight: 600;
     color: var(--sl-color-white);
+  }
+
+  .mg-section-lead {
+    max-width: 44rem;
+    margin-top: 0.75rem;
+    color: var(--sl-color-gray-2);
   }
 
   .mg-families {
@@ -549,125 +234,6 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     color: var(--sl-color-accent-high);
   }
 
-  .mg-section-lead {
-    max-width: 44rem;
-    margin-top: 0.75rem;
-    color: var(--sl-color-gray-2);
-  }
-
-  .mg-install-grid {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  }
-
-  .mg-install {
-    padding: 1.25rem;
-    border-radius: 0.75rem;
-    background: var(--sl-color-gray-6);
-  }
-
-  .mg-platform-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    border-bottom: 1px solid var(--sl-color-hairline);
-  }
-
-  .mg-platform-tabs button {
-    border: 0;
-    border-bottom: 2px solid transparent;
-    padding: 0.5rem 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    color: var(--sl-color-gray-2);
-    background: none;
-  }
-
-  .mg-platform-tabs [aria-selected='true'] {
-    color: var(--sl-color-white);
-    border-bottom-color: var(--sl-color-accent);
-  }
-
-  .mg-install-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1rem;
-  }
-
-  .mg-install-panel[hidden] {
-    display: none;
-  }
-
-  .mg-install-about {
-    margin: 0;
-    color: var(--sl-color-gray-2);
-  }
-
-  .mg-install-family {
-    margin: 0 0 0.75rem;
-    font-size: var(--sl-text-base);
-    font-weight: 600;
-  }
-
-  .mg-install-family span {
-    font-weight: 400;
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-command {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-radius: 0.5rem;
-    padding: 0.25rem 0.375rem 0.25rem 0.75rem;
-    background: var(--mg-editor-bg);
-  }
-
-  .mg-command code {
-    padding: 0;
-    font-size: var(--sl-text-xs);
-    color: var(--mg-code-fg);
-    background: none;
-    overflow-wrap: anywhere;
-  }
-
-  .mg-command code::before {
-    content: '$ ';
-    color: var(--mg-code-muted);
-  }
-
-  .mg-command button {
-    flex: none;
-    border: 0;
-    border-radius: 0.375rem;
-    padding: 0.25rem 0.5rem;
-    font-size: var(--sl-text-xs);
-    font-weight: 500;
-    cursor: pointer;
-    color: var(--mg-code-muted);
-    background: none;
-    transition: color 120ms ease-out;
-  }
-
-  .mg-command button:hover {
-    color: var(--mg-code-fg);
-  }
-
-  .mg-result {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .mg-result-label {
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-  }
-
   .mg-facts {
     display: flex;
     flex-wrap: wrap;
@@ -687,215 +253,8 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     color: var(--sl-color-accent-high);
   }
 
-  .mg-managers {
-    display: flex;
-    gap: 0.25rem;
-  }
-
-  .mg-managers button {
-    border: 0;
-    border-radius: 0.375rem;
-    padding: 0.25rem 0.625rem;
-    font-size: var(--sl-text-sm);
-    cursor: pointer;
-    color: var(--sl-color-gray-2);
-    background: none;
-  }
-
-  .mg-managers [aria-selected='true'] {
-    color: var(--sl-color-white);
-    background: var(--sl-color-gray-5);
-  }
-
   .mg-link {
     font-size: var(--sl-text-sm);
     color: var(--sl-color-accent-high);
-  }
-
-  .mg-family {
-    margin-top: 1.5rem;
-  }
-
-  .mg-family h3 span {
-    margin-inline-start: 0.5rem;
-    font-size: var(--sl-text-sm);
-    font-weight: 400;
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-module-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-    margin-top: 0.75rem;
-    border-top: 1px solid var(--sl-color-gray-5);
-    border-left: 1px solid var(--sl-color-gray-5);
-  }
-
-  .mg-module {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem 1.125rem;
-    border-right: 1px solid var(--sl-color-gray-5);
-    border-bottom: 1px solid var(--sl-color-gray-5);
-    text-decoration: none;
-  }
-
-  .mg-module:hover {
-    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
-  }
-
-  .mg-module-name {
-    font-weight: 600;
-    color: var(--sl-color-white);
-  }
-
-  .mg-module-call {
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-2);
-    background: none;
-    padding: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .mg-module-result {
-    font-size: var(--sl-text-sm);
-    color: var(--sl-color-accent-high);
-  }
-
-  .mg-module-result::before {
-    content: '→ ';
-    color: var(--sl-color-gray-3);
-  }
-
-  @media (max-width: 40rem) {
-    .mg-code {
-      min-height: 0;
-      font-size: 0.75rem;
-    }
-
-    .mg-dots {
-      display: none;
-    }
-  }
-
-  .mg-inv-meta {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.375rem 1rem;
-    margin: 0;
-    padding-block: 0.75rem;
-    border-block: 1px solid var(--sl-color-gray-5);
-  }
-
-  .mg-inv-meta dt {
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-inv-meta dd {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem;
-    margin: 0;
-    color: var(--sl-color-white);
-  }
-
-  .mg-inv-words {
-    padding: 0.625rem 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--sl-color-gray-6);
-    font-weight: 600;
-    color: var(--sl-color-white);
-  }
-
-  .mg-invoice {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    padding: 1.25rem 1.375rem;
-    border-radius: 0.75rem;
-    border-top: 4px solid var(--sl-color-accent);
-    background: var(--sl-color-bg);
-    box-shadow: 0 0 0 1px var(--sl-color-gray-5);
-    font-size: var(--sl-text-sm);
-    line-height: 1.45;
-  }
-
-  .mg-invoice p {
-    margin: 0;
-  }
-
-  .mg-inv-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .mg-inv-shop {
-    font-weight: 600;
-    color: var(--sl-color-white);
-  }
-
-  .mg-inv-id {
-    text-align: end;
-  }
-
-  .mg-inv-kind {
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
-    color: var(--sl-color-accent-high);
-  }
-
-  .mg-inv-muted {
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-inv-total {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .mg-inv-total span {
-    font-weight: 600;
-    color: var(--sl-color-gray-2);
-  }
-
-  .mg-inv-total strong {
-    font-size: 1.625rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    color: var(--sl-color-white);
-  }
-
-  .mg-inv-foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
-  }
-
-  .mg-inv-paid {
-    padding: 0.125rem 0.625rem;
-    border-radius: 0.375rem;
-    font-weight: 600;
-    color: var(--sl-color-accent-high);
-    background: var(--sl-color-accent-low);
-  }
-
-  .mg-badge {
-    padding: 0.05rem 0.5rem;
-    border-radius: 0.375rem;
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
-    color: var(--sl-color-accent-high);
-    background: var(--sl-color-accent-low);
   }
 </style>

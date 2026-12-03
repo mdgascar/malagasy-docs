@@ -16,7 +16,7 @@
     "test:e2e": "playwright test",
     "hooks": "lefthook install",
     "astro": "astro",
-    "sync": "node scripts/sync-spec.ts && node scripts/bundle-js.ts && node scripts/pack-php.ts",
+    "sync": "node scripts/sync-spec.ts && node scripts/sync-github.ts && node scripts/bundle-js.ts && node scripts/pack-php.ts",
     "boundaries": "node tools/simplify-boundaries/index.ts",
     "style-check": "node tools/style-check/index.ts"
   },
