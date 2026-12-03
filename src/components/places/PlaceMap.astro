@@ -1,9 +1,9 @@
 ---
 /**
  * An interactive map of the places data over Madagascar: the accepted area (bounds), the simplified
- * region and district shapes and the points of every level, so anyone can check the data by eye.
- * A click asks what nearestPlace answers at that spot. The points are fetched when a layer is
- * turned on; everything is drawn from the same data the libraries use.
+ * simplified shapes and the points of every level, so anyone can check the data by eye. Choosing a
+ * level shows all its shapes and points; a click asks what nearestPlace answers at that spot.
+ * Layers are fetched when turned on; everything is drawn from the same data the libraries use.
  */
 import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
 import { EARTH_RADIUS_KM, MAP_BOUNDS, MAP_LEVELS } from './map-data.ts';
@@ -18,7 +18,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const strings = Object.fromEntries(
   [
     'map.outside',
-    'map.noShape',
     'map.none',
     'map.loading',
     'map.km',
@@ -68,15 +67,15 @@ const config = {
       <label>
         <input type="checkbox" data-layer="bounds" checked /> {s('map.bounds')}
       </label>
-      <label>
-        <input type="checkbox" data-layer="region-shape" checked /> {s('map.regions')}
-      </label>
-      <label>
-        <input type="checkbox" data-layer="district-shape" /> {s('map.districts')}
-      </label>
       {MAP_LEVELS.map((level) => (
         <label>
-          <input type="checkbox" data-layer={`${level}-points`} checked={level === 'region'} />
+          <input type="checkbox" data-layer={`${level}-shape`} />
+          {s(`map.shapes.${level}`)}
+        </label>
+      ))}
+      {MAP_LEVELS.map((level) => (
+        <label>
+          <input type="checkbox" data-layer={`${level}-points`} />
           {s(`map.points.${level}`)}
         </label>
       ))}
@@ -124,9 +123,11 @@ const config = {
     commune: 2.5,
     fokontany: 1.5,
   };
-  const SHAPE_STROKE: Record<'region' | 'district', string> = {
+  const SHAPE_STROKE: Record<Level, string> = {
     region: 'rgba(60, 60, 60, 0.9)',
-    district: 'rgba(60, 60, 60, 0.45)',
+    district: 'rgba(60, 60, 60, 0.6)',
+    commune: 'rgba(60, 60, 60, 0.45)',
+    fokontany: 'rgba(60, 60, 60, 0.35)',
   };
   const SHAPE_FILL = 'rgba(234, 179, 8, 0.12)';
   const BOUNDS_COLOR = '#b45309';
@@ -163,7 +164,7 @@ const config = {
     const empty = element<HTMLElement>(root, '[data-empty]');
     const levelSelect = element<HTMLSelectElement>(root, '[data-level]');
     const points: Partial<Record<Level, Point[]>> = {};
-    const shapes: Partial<Record<'region' | 'district', Shapes>> = {};
+    const shapes: Partial<Record<Level, Shapes>> = {};
     const shown = new Set<string>();
     const view = { scale: 1, x: 0, y: 0 };
     let marked: { latitude: number; longitude: number; code?: string } | undefined;
@@ -196,28 +197,30 @@ const config = {
       draw();
     }
 
-    function drawShapes(layer: 'region' | 'district'): void {
+    function traceRing(ring: number[]): void {
+      ring.forEach((value, index) => {
+        if (index % HALF !== 0) return;
+        const [px, py] = toScreen(ring[index + 1] as number, value);
+        if (index === 0) context?.moveTo(px, py);
+        else context?.lineTo(px, py);
+      });
+      context?.closePath();
+    }
+
+    function drawShapes(layer: Level): void {
       const layerShapes = shapes[layer];
       if (layerShapes === undefined || context === null) return;
       context.lineWidth = 1;
       context.strokeStyle = SHAPE_STROKE[layer];
       context.fillStyle = SHAPE_FILL;
+      context.beginPath();
       for (const polygons of Object.values(layerShapes)) {
         for (const rings of polygons) {
-          context.beginPath();
-          for (const ring of rings) {
-            ring.forEach((value, index) => {
-              if (index % HALF !== 0) return;
-              const [px, py] = toScreen(ring[index + 1] as number, value);
-              if (index === 0) context.moveTo(px, py);
-              else context.lineTo(px, py);
-            });
-            context.closePath();
-          }
-          if (layer === 'region') context.fill('evenodd');
-          context.stroke();
+          for (const ring of rings) traceRing(ring);
         }
       }
+      if (layer === 'region') context.fill('evenodd');
+      context.stroke();
     }
 
     function drawBounds(): void {
@@ -264,8 +267,7 @@ const config = {
     function draw(): void {
       if (context === null) return;
       context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      if (shown.has('region-shape')) drawShapes('region');
-      if (shown.has('district-shape')) drawShapes('district');
+      for (const level of LEVELS) if (shown.has(`${level}-shape`)) drawShapes(level);
       if (shown.has('bounds')) drawBounds();
       for (const level of [...LEVELS].reverse())
         if (shown.has(`${level}-points`)) drawPoints(level);
@@ -286,13 +288,11 @@ const config = {
       return points[level] as Point[];
     }
 
-    async function ensureShapes(layer: 'region' | 'district'): Promise<void> {
-      if (shapes[layer] !== undefined) return;
-      const all = await fetchJson<Record<'region' | 'district', Shapes>>(
-        `${config.base}/data/places-boundaries.json`,
-      );
-      shapes.region = all.region;
-      shapes.district = all.district;
+    async function ensureShapes(level: Level): Promise<Shapes> {
+      shapes[level] ??= (
+        await fetchJson<{ shapes: Shapes }>(`${config.base}/data/places-shapes-${level}.json`)
+      ).shapes;
+      return shapes[level] as Shapes;
     }
 
     function haversineKm(fromLat: number, fromLon: number, toLat: number, toLon: number): number {
@@ -338,12 +338,10 @@ const config = {
     }
 
     function containing(
-      layer: 'region' | 'district',
+      layerShapes: Shapes,
       latitude: number,
       longitude: number,
     ): string | undefined {
-      const layerShapes = shapes[layer];
-      if (layerShapes === undefined) return undefined;
       return Object.entries(layerShapes).find(([, polygons]) =>
         polygons.some(
           ([outer, ...holes]) =>
@@ -401,20 +399,12 @@ const config = {
         { point: levelPoints[0] as Point, distance: Infinity },
       );
       marked = { latitude, longitude, code: nearest.point[0] };
-      const shapeLayer = level === 'region' || level === 'district' ? level : undefined;
-      let inside = `<dd>${strings['map.noShape'] ?? ''}</dd>`;
-      if (shapeLayer !== undefined) {
-        await ensureShapes(shapeLayer);
-        const code = containing(shapeLayer, latitude, longitude);
-        const place =
-          code === undefined
-            ? undefined
-            : (await ensurePoints(shapeLayer)).find((point) => point[0] === code);
-        inside =
-          place === undefined
-            ? `<dd>${strings['map.none'] ?? ''}</dd>`
-            : `<dd><code>${place[0]}</code> ${place[1]}</dd>`;
-      }
+      const code = containing(await ensureShapes(level), latitude, longitude);
+      const place = levelPoints.find((point) => point[0] === code);
+      const inside =
+        place === undefined
+          ? `<dd>${strings['map.none'] ?? ''}</dd>`
+          : `<dd><code>${place[0]}</code> ${place[1]}</dd>`;
       answer.innerHTML = `${head}${describe(nearest.point, level, nearest.distance)}<dt>${strings['map.contains'] ?? ''}</dt>${inside}`;
       draw();
     }
@@ -439,8 +429,7 @@ const config = {
         else {
           shown.add(layer);
           if (layer.endsWith('-points')) await ensurePoints(layer.replace('-points', '') as Level);
-          if (layer.endsWith('-shape'))
-            await ensureShapes(layer.replace('-shape', '') as 'region' | 'district');
+          if (layer.endsWith('-shape')) await ensureShapes(layer.replace('-shape', '') as Level);
         }
         draw();
       }
@@ -499,9 +488,21 @@ const config = {
         );
       });
     }
+    function showOnly(level: Level): void {
+      for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
+        const layer = checkbox.dataset['layer'] ?? '';
+        if (layer === 'bounds') continue;
+        const isChosen = layer === `${level}-shape` || layer === `${level}-points`;
+        if (checkbox.checked === isChosen) continue;
+        checkbox.checked = isChosen;
+        checkbox.dispatchEvent(new Event('change'));
+      }
+    }
     levelSelect.addEventListener('change', () => {
+      showOnly(levelSelect.value as Level);
       if (marked !== undefined) void ask(marked.latitude, marked.longitude);
     });
+    showOnly(levelSelect.value as Level);
     new ResizeObserver(() => {
       fit();
       resize();

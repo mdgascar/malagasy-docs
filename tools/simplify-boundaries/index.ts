@@ -1,9 +1,10 @@
 /**
- * Draws the COD-AB boundaries small enough for the places map: reads the admin1 and admin2
+ * Draws the COD-AB boundaries small enough for the places map: reads the admin1 to admin4
  * GeoJSON files of the dataset, thins every ring with Douglas-Peucker and writes one compact
- * JSON file. Usage: node tools/simplify-boundaries/index.ts <folder with the GeoJSON> <output file>
+ * JSON file per level. Usage: node tools/simplify-boundaries/index.ts <folder with the GeoJSON>
+ * <output folder>
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 type Position = readonly [number, number];
@@ -19,10 +20,12 @@ interface Feature {
 }
 
 interface Level {
-  readonly name: 'region' | 'district';
+  readonly name: 'region' | 'district' | 'commune' | 'fokontany';
   readonly file: string;
   readonly codeProperty: string;
   readonly toleranceDegrees: number;
+  readonly decimals: number;
+  readonly minSpanDegrees: number;
 }
 
 const LEVELS: readonly Level[] = [
@@ -31,17 +34,35 @@ const LEVELS: readonly Level[] = [
     file: 'mdg_admin1.geojson',
     codeProperty: 'adm1_pcode',
     toleranceDegrees: 0.01,
+    decimals: 3,
+    minSpanDegrees: 0.02,
   },
   {
     name: 'district',
     file: 'mdg_admin2.geojson',
     codeProperty: 'adm2_pcode',
     toleranceDegrees: 0.015,
+    decimals: 3,
+    minSpanDegrees: 0.02,
+  },
+  {
+    name: 'commune',
+    file: 'mdg_admin3.geojson',
+    codeProperty: 'adm3_pcode',
+    toleranceDegrees: 0.004,
+    decimals: 3,
+    minSpanDegrees: 0.002,
+  },
+  {
+    name: 'fokontany',
+    file: 'mdg_admin4.geojson',
+    codeProperty: 'adm4_pcode',
+    toleranceDegrees: 0.0015,
+    decimals: 3,
+    minSpanDegrees: 0,
   },
 ];
-const DECIMALS = 3;
 const MIN_RING_POSITIONS = 4;
-const MIN_RING_SPAN_DEGREES = 0.02;
 const ARGUMENT_COUNT = 2;
 const SOURCE_URL = 'https://data.humdata.org/dataset/cod-ab-mdg';
 
@@ -93,32 +114,34 @@ function thin(ring: Ring, toleranceDegrees: number): Position[] {
   return [...keep].sort((left, right) => left - right).map((index) => ring[index] as Position);
 }
 
-function roundTo(value: number): number {
-  return Number(value.toFixed(DECIMALS));
+function roundTo(value: number, decimals: number): number {
+  return Number(value.toFixed(decimals));
 }
 
-function isTooSmall(ring: readonly Position[]): boolean {
+function isTooSmall(ring: readonly Position[], minSpanDegrees: number): boolean {
   const longitudes = ring.map((position) => position[0]);
   const latitudes = ring.map((position) => position[1]);
   const span = Math.max(
     Math.max(...longitudes) - Math.min(...longitudes),
     Math.max(...latitudes) - Math.min(...latitudes),
   );
-  return ring.length < MIN_RING_POSITIONS || span < MIN_RING_SPAN_DEGREES;
+  return ring.length < MIN_RING_POSITIONS || span < minSpanDegrees;
 }
 
-function flatRing(ring: Ring, toleranceDegrees: number): number[] | undefined {
-  const thinned = thin(ring, toleranceDegrees);
-  return isTooSmall(thinned) ? undefined : thinned.flatMap(([x, y]) => [roundTo(x), roundTo(y)]);
+function flatRing(ring: Ring, level: Level): number[] | undefined {
+  const thinned = thin(ring, level.toleranceDegrees);
+  return isTooSmall(thinned, level.minSpanDegrees)
+    ? undefined
+    : thinned.flatMap(([x, y]) => [roundTo(x, level.decimals), roundTo(y, level.decimals)]);
 }
 
-function flatPolygon(polygon: Polygon, toleranceDegrees: number): number[][] | undefined {
+function flatPolygon(polygon: Polygon, level: Level): number[][] | undefined {
   const outer = polygon[0];
-  const flatOuter = outer === undefined ? undefined : flatRing(outer, toleranceDegrees);
+  const flatOuter = outer === undefined ? undefined : flatRing(outer, level);
   if (flatOuter === undefined) return undefined;
   const holes = polygon
     .slice(1)
-    .map((hole) => flatRing(hole, toleranceDegrees))
+    .map((hole) => flatRing(hole, level))
     .filter((hole): hole is number[] => hole !== undefined);
   return [flatOuter, ...holes];
 }
@@ -137,7 +160,7 @@ function shapesOf(folder: string, level: Level): Record<string, number[][][]> {
   for (const feature of collection.features) {
     const code = String(feature.properties[level.codeProperty]);
     shapes[code] = polygonsOf(feature)
-      .map((polygon) => flatPolygon(polygon, level.toleranceDegrees))
+      .map((polygon) => flatPolygon(polygon, level))
       .filter((polygon): polygon is number[][] => polygon !== undefined);
   }
   return shapes;
@@ -146,10 +169,16 @@ function shapesOf(folder: string, level: Level): Record<string, number[][][]> {
 function main(): void {
   const [folder, output] = process.argv.slice(ARGUMENT_COUNT);
   if (folder === undefined || output === undefined) {
-    throw new Error('Usage: node tools/simplify-boundaries/index.ts <folder> <output file>');
+    throw new Error('Usage: node tools/simplify-boundaries/index.ts <folder> <output folder>');
   }
-  const levels = Object.fromEntries(LEVELS.map((level) => [level.name, shapesOf(folder, level)]));
-  writeFileSync(output, `${JSON.stringify({ source: SOURCE_URL, ...levels })}\n`);
+  mkdirSync(output, { recursive: true });
+  for (const level of LEVELS) {
+    const shapes = shapesOf(folder, level);
+    writeFileSync(
+      join(output, `places-shapes-${level.name}.json`),
+      `${JSON.stringify({ source: SOURCE_URL, shapes })}\n`,
+    );
+  }
 }
 
 main();
