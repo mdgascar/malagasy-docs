@@ -63,6 +63,36 @@ La recherche ignore la casse, les accents et la ponctuation et trouve les noms q
 
 Deux options restreignent une recherche : `level` garde un seul niveau, et `within` garde les lieux sous un code, ce qui permet de trouver un seul `Tanambao` parmi les 337. `formatPlace` écrit un résultat avec ses parents, pour l'afficher dans une liste.
 
+## Laravel et Symfony
+
+Les deux adaptateurs ont les mêmes deux fonctions : une règle de validation et un moyen d'écrire un lieu avec ses parents.
+
+<Tabs syncKey="framework">
+  <TabItem label="Laravel">
+    ```php
+    $request->validate([
+        'commune' => ['required', 'mg_place:commune,MG11102'],
+    ]);
+    ```
+
+    ```blade
+    @mgPlace($user->commune) {{-- Ankadinandriana, Antananarivo Avaradrano, Analamanga --}}
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    ```php
+    #[MalagasyPlace(level: PlaceLevel::Commune, within: 'MG11102')]
+    public ?string $commune = null;
+    ```
+
+    ```twig
+    {{ user.commune|mg_place }} {# Ankadinandriana, Antananarivo Avaradrano, Analamanga #}
+    ```
+  </TabItem>
+</Tabs>
+
+Le niveau est facultatif, et `within` n'accepte que les lieux sous un code.
+
 ## D'où viennent les données
 
 La liste est le COD-AB d'OCHA pour Madagascar (24 régions, 120 districts, 1 645 communes, 17 465 fokontany), un jeu de référence de l'ONU, pas une liste publiée par le gouvernement malgache. D'autres listes comptent autrement : voir les [règles et sources](/malagasy-docs/fr/docs/places/rules/).

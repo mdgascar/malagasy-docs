@@ -63,6 +63,36 @@ Searching ignores case, accents and punctuation and finds names that contain the
 
 Two options narrow a search: `level` keeps one level, and `within` keeps the places below a code, which is how you find one `Tanambao` among the 337. `formatPlace` writes a result with its parents, to show in a list.
 
+## Laravel and Symfony
+
+Both adapters have the same two features: a validation rule and a way to print a place with its parents.
+
+<Tabs syncKey="framework">
+  <TabItem label="Laravel">
+    ```php
+    $request->validate([
+        'commune' => ['required', 'mg_place:commune,MG11102'],
+    ]);
+    ```
+
+    ```blade
+    @mgPlace($user->commune) {{-- Ankadinandriana, Antananarivo Avaradrano, Analamanga --}}
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    ```php
+    #[MalagasyPlace(level: PlaceLevel::Commune, within: 'MG11102')]
+    public ?string $commune = null;
+    ```
+
+    ```twig
+    {{ user.commune|mg_place }} {# Ankadinandriana, Antananarivo Avaradrano, Analamanga #}
+    ```
+  </TabItem>
+</Tabs>
+
+The level is optional, and `within` accepts only the places below a code.
+
 ## Where the data comes from
 
 The list is the OCHA COD-AB for Madagascar (24 regions, 120 districts, 1 645 communes, 17 465 fokontany), a UN reference dataset, not a list published by the Malagasy government. Other lists count differently: see the [rules and sources](/malagasy-docs/docs/places/rules/).
