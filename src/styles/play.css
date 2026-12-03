@@ -1,7 +1,6 @@
 /* Playground page: full Tailwind, same tokens as the docs. */
 @import 'tailwindcss';
 @import './tokens.css';
-@import './accents.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 

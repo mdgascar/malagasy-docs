@@ -5,7 +5,6 @@
  */
 import logoDark from '../../assets/brand/mark-dark.svg';
 import logoLight from '../../assets/brand/mark-light.svg';
-import { ACCENT_INIT_SCRIPT } from '../../config/accent.ts';
 import { BRAND_COLOR } from '../../config/brand.ts';
 import { localePath, toLocale } from '../../i18n/ui.ts';
 import Playground from '../../playground/Playground.tsx';
@@ -31,7 +30,6 @@ const description = 'Try every malagasy-intl function live, in JavaScript and PH
     <link rel="icon" href={`${import.meta.env.BASE_URL}brand/favicon-32.png`} type="image/png" />
     <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}brand/favicon-180.png`} />
     <meta name="theme-color" content={BRAND_COLOR} />
-    <script is:inline set:html={ACCENT_INIT_SCRIPT}></script>
     <script is:inline>
       (() => {
         const readStoredTheme = () => {

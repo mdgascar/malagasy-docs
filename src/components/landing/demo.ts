@@ -61,11 +61,22 @@ export const addressModules = [
   },
 ] as const;
 
+const INTL_NPM = '@mdgascar/malagasy-intl';
+const ADDRESS_NPM = '@mdgascar/places';
+
 export const installs = {
   js: [
-    { manager: 'npm', command: 'npm i @mdgascar/malagasy-intl' },
-    { manager: 'pnpm', command: 'pnpm add @mdgascar/malagasy-intl' },
-    { manager: 'bun', command: 'bun add @mdgascar/malagasy-intl' },
+    { manager: 'npm', commands: [`npm i ${INTL_NPM}`, `npm i ${ADDRESS_NPM}`] },
+    { manager: 'pnpm', commands: [`pnpm add ${INTL_NPM}`, `pnpm add ${ADDRESS_NPM}`] },
+    { manager: 'bun', commands: [`bun add ${INTL_NPM}`, `bun add ${ADDRESS_NPM}`] },
   ],
-  php: 'composer require mdgascar/malagasy-intl',
+  php: ['composer require mdgascar/malagasy-intl', 'composer require mdgascar/malagasy-address'],
+  laravel: [
+    'composer require mdgascar/malagasy-intl-laravel',
+    'composer require mdgascar/malagasy-address-laravel',
+  ],
+  symfony: [
+    'composer require mdgascar/malagasy-intl-symfony',
+    'composer require mdgascar/malagasy-address-symfony',
+  ],
 } as const;

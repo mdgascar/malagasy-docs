@@ -7,7 +7,6 @@ import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
-import AccentSelect from './AccentSelect.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import { versionLabel } from '../config/site.ts';
 import { localePath, t, toLocale } from '../i18n/ui.ts';
@@ -49,7 +48,6 @@ const isActive = (match: string) =>
   <div class="mg-actions sl-hidden md:sl-flex print:hidden">
     <span class="mg-divider" aria-hidden="true"></span>
     <SocialIcons />
-    <AccentSelect />
     <ThemeSelect />
     <LanguageSelect />
   </div>

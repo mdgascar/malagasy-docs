@@ -6,7 +6,6 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @import './tokens.css';
-@import './accents.css';
 
 :root {
   --sl-content-width: 50.25rem;

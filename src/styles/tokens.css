@@ -3,19 +3,19 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  /* Accent: blue by default; accents.css swaps the ramp for purple, yellow or green. Each 600 is the
-     light-theme accent (5:1 or more on white) and each 500 the dark-theme accent (WCAG AA). */
-  --color-accent-50: #ddf4ff;
-  --color-accent-100: #b6e3ff;
-  --color-accent-200: #80ccff;
-  --color-accent-300: #54aeff;
-  --color-accent-400: #218bff;
-  --color-accent-500: #4493f8;
-  --color-accent-600: #0969da;
-  --color-accent-700: #0550ae;
-  --color-accent-800: #033d8b;
-  --color-accent-900: #0a3069;
-  --color-accent-950: #062250;
+  /* Accent: yellow. 600 (#9a6700) is the light-theme accent, 5.5:1 on white; 500 (#d29922) the
+     dark-theme accent, 7:1 on #191919 (WCAG AA). */
+  --color-accent-50: #fff8c5;
+  --color-accent-100: #fae17d;
+  --color-accent-200: #eac54f;
+  --color-accent-300: #d4a72c;
+  --color-accent-400: #bf8700;
+  --color-accent-500: #d29922;
+  --color-accent-600: #9a6700;
+  --color-accent-700: #7d4e00;
+  --color-accent-800: #633c01;
+  --color-accent-900: #4d2d00;
+  --color-accent-950: #3b2300;
 
   --color-gray-50: #f6f5f4;
   --color-gray-100: #efedeb;

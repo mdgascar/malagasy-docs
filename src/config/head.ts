@@ -1,7 +1,6 @@
 /** Extra <head> tags from the Mdgascar brand kit: icons, theme colour, link previews. */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
 
-import { ACCENT_INIT_SCRIPT } from './accent.ts';
 import { BASE_PATH, BRAND_COLOR, SITE_URL } from './brand.ts';
 
 const FAVICON_SIZE = '192x192';
@@ -9,7 +8,6 @@ const SOCIAL_BANNER_WIDTH = '1280';
 const SOCIAL_BANNER_HEIGHT = '640';
 
 export const head: NonNullable<StarlightUserConfig['head']> = [
-  { tag: 'script', content: ACCENT_INIT_SCRIPT },
   {
     tag: 'link',
     attrs: {

@@ -5,7 +5,19 @@ kicker: Address modules
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import PlaceChain from '../../../../components/places/PlaceChain.astro';
+import PlaceFlow from '../../../../components/places/PlaceFlow.astro';
 import ApiTable from '../../../../components/ApiTable.astro';
+
+## How places work
+
+A place is one of four levels: a region contains districts, a district contains communes, a commune contains fokontany. Every place has a code, and the code starts with the code of its parent. That is why one code is enough to find a place and everything around it.
+
+<PlaceChain locale="en" />
+
+### What do you want to do?
+
+<PlaceFlow locale="en" />
 
 ## Quick reference
 
@@ -13,14 +25,36 @@ import ApiTable from '../../../../components/ApiTable.astro';
 
 ## Install
 
-```sh
-npm install @mdgascar/places
-composer require mdgascar/malagasy-address
-composer require mdgascar/malagasy-address-laravel
-composer require mdgascar/malagasy-address-symfony
-```
+<Tabs syncKey="platform">
+  <TabItem label="JavaScript">
+    **`@mdgascar/places`**: Works in the browser and on a server. The fokontany load on demand.
 
-The first line is JavaScript, the second is PHP, the last two are the Laravel and Symfony adapters. Install only what you use.
+    ```sh
+    npm install @mdgascar/places
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    **`mdgascar/malagasy-address`**: Plain PHP, no framework. The fokontany are built in.
+
+    ```sh
+    composer require mdgascar/malagasy-address
+    ```
+  </TabItem>
+  <TabItem label="Laravel">
+    **`mdgascar/malagasy-address-laravel`**: Adds the `mg_place` rule, the `@mgPlace` directive and the `AsPlace` cast. It installs the PHP package for you.
+
+    ```sh
+    composer require mdgascar/malagasy-address-laravel
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    **`mdgascar/malagasy-address-symfony`**: Adds the `MalagasyPlace` constraint, the `mg_place` Twig filter and the `mg_place` Doctrine type. It installs the PHP package for you.
+
+    ```sh
+    composer require mdgascar/malagasy-address-symfony
+    ```
+  </TabItem>
+</Tabs>
 
 ## Basic usage
 
