@@ -1,0 +1,26 @@
+---
+title: Malagasy Address
+description: Les régions, districts, communes et fokontany de Madagascar par code ou par nom, avec leur point et leur surface, pour JavaScript et PHP.
+kicker: Malagasy Address
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Malagasy Address connaît toutes les divisions administratives de Madagascar : 24 régions, 120 districts, 1 645 communes et 17 465 fokontany, d'après la liste COD-AB d'OCHA. Trouvez un lieu par son code, cherchez par nom, listez ce qui se trouve en dessous d'un lieu, et demandez quel lieu est le plus proche d'un point. Les données sont vérifiées par des vecteurs de test communs : JavaScript et PHP donnent la même réponse.
+
+## Pour commencer
+
+<CardGrid>
+  <LinkCard title="Installation" description="npm, Composer, Laravel et Symfony" href="/malagasy-docs/fr/docs/address/installation/" />
+  <LinkCard title="Lieux" description="Trouver, chercher, lister, situer et mesurer" href="/malagasy-docs/fr/docs/address/places/" />
+  <LinkCard title="Vérifier sur la carte" description="Voir chaque contour et chaque point sur Madagascar" href="/malagasy-docs/fr/docs/address/places/map/" />
+  <LinkCard title="Référence de l'API" description="Chaque fonction, option et code d'erreur" href="/malagasy-docs/fr/docs/address/reference/places/" />
+</CardGrid>
+
+## Ce qu'il contient
+
+| Module | Fait |
+| --- | --- |
+| [Lieux](/malagasy-docs/fr/docs/address/places/) | Régions, districts, communes et fokontany : trouver, lister, chercher, formater, situer, plus proche, distance |
+
+Les données viennent du jeu COD-AB d'OCHA (CC BY-IGO). Voir [Règles et sources](/malagasy-docs/fr/docs/address/places/rules/) pour savoir ce qu'il est, ce qu'il n'est pas, et ce qui a été décidé.

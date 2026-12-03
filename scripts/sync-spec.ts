@@ -1,7 +1,7 @@
 /**
  * Generates pages from the spec submodule, so module rules and Public API tables are never
  * copied by hand:
- *   src/content/docs/docs/<module>/rules.md   rules, sources and recorded decisions
+ *   src/content/docs/docs/<project>/<module>/rules.md   rules, sources and recorded decisions
  *   src/generated/api/<module>.json           rows of the module's Public API table
  * Runs before `astro dev`, `astro build` and `astro check`; the output is gitignored.
  */
@@ -11,8 +11,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SPEC_DIRS = ['spec', 'spec-address'] as const;
-const RULES_DIR = join(ROOT, 'src', 'content', 'docs', 'docs');
-const FR_RULES_DIR = join(ROOT, 'src', 'content', 'docs', 'fr', 'docs');
+const DOCS_DIR = join(ROOT, 'src', 'content', 'docs', 'docs');
+const FR_DOCS_DIR = join(ROOT, 'src', 'content', 'docs', 'fr', 'docs');
+const PROJECTS: Readonly<Record<(typeof SPEC_DIRS)[number], string>> = {
+  spec: 'intl',
+  'spec-address': 'address',
+};
 const FR_SOURCE_DIR = join(ROOT, 'src', 'translations', 'fr');
 const API_DIR = join(ROOT, 'src', 'generated', 'api');
 const SPEC_REPOS: Readonly<Record<(typeof SPEC_DIRS)[number], string>> = {
@@ -148,14 +152,15 @@ function syncSpec(specDir: (typeof SPEC_DIRS)[number], written: Set<string>): st
     if (written.has(module)) throw new Error(`Module "${module}" is in two specs.`);
     written.add(module);
     const readme = parseReadme(readFileSync(join(modulesDir, module, 'README.md'), 'utf8'));
-    mkdirSync(join(RULES_DIR, module), { recursive: true });
+    const project = PROJECTS[specDir];
+    mkdirSync(join(DOCS_DIR, project, module), { recursive: true });
     writeFileSync(
-      join(RULES_DIR, module, 'rules.md'),
+      join(DOCS_DIR, project, module, 'rules.md'),
       rulesPage(module, readme, specDir, specVersion),
     );
-    mkdirSync(join(FR_RULES_DIR, module), { recursive: true });
+    mkdirSync(join(FR_DOCS_DIR, project, module), { recursive: true });
     writeFileSync(
-      join(FR_RULES_DIR, module, 'rules.md'),
+      join(FR_DOCS_DIR, project, module, 'rules.md'),
       frenchRulesPage(module, readme, specDir, specVersion),
     );
     writeFileSync(join(API_DIR, `${module}.json`), `${JSON.stringify(apiRows(readme), null, 2)}\n`);

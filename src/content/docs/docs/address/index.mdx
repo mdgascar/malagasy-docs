@@ -1,0 +1,26 @@
+---
+title: Malagasy Address
+description: The regions, districts, communes and fokontany of Madagascar by code or by name, with their point and area, for JavaScript and PHP.
+kicker: Malagasy Address
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Malagasy Address knows every administrative division of Madagascar: 24 regions, 120 districts, 1 645 communes and 17 465 fokontany, from the OCHA COD-AB list. Find a place by code, search by name, list what is below a place, and ask which place is nearest to a point. The data is checked against shared test vectors, so JavaScript and PHP give the same answer.
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Installation" description="npm, Composer, Laravel and Symfony" href="/malagasy-docs/docs/address/installation/" />
+  <LinkCard title="Places" description="Find, search, list, locate and measure" href="/malagasy-docs/docs/address/places/" />
+  <LinkCard title="Check on a map" description="See every shape and point over Madagascar" href="/malagasy-docs/docs/address/places/map/" />
+  <LinkCard title="API reference" description="Every function, option and error code" href="/malagasy-docs/docs/address/reference/places/" />
+</CardGrid>
+
+## What is in it
+
+| Module | Does |
+| --- | --- |
+| [Places](/malagasy-docs/docs/address/places/) | Regions, districts, communes and fokontany: find, list, search, format, locate, nearest, distance |
+
+The data comes from the OCHA COD-AB dataset (CC BY-IGO). See [Rules and sources](/malagasy-docs/docs/address/places/rules/) for what it is, what it is not, and what was decided.

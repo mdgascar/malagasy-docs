@@ -14,9 +14,9 @@ export const INVOICE = {
 };
 
 export const MODULE_SLUG = {
-  words: 'number-words',
-  phone: 'phone-number',
-  ariary: 'ariary',
-  date: 'date-time',
-  places: 'places',
+  words: 'intl/number-words',
+  phone: 'intl/phone-number',
+  ariary: 'intl/ariary',
+  date: 'intl/date-time',
+  places: 'address/places',
 };

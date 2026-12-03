@@ -1,0 +1,60 @@
+---
+title: Installation
+description: Installez Malagasy Address avec npm ou Composer, et ajoutez le paquet Laravel ou Symfony si vous utilisez l'un de ces frameworks.
+kicker: Prise en main
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Prérequis
+
+| | |
+| --- | --- |
+| JavaScript | Node.js 22.18+, Bun, Deno, tous les navigateurs récents. ESM et CommonJS, types inclus |
+| PHP | 8.3 ou plus |
+| Laravel | 12 ou 13 |
+| Symfony | 7.4 ou 8 |
+
+## Installer
+
+<Tabs syncKey="platform">
+  <TabItem label="JavaScript">
+    **`@mdgascar/places`** : fonctionne dans le navigateur et sur un serveur. Les fokontany se chargent à la demande.
+
+    ```sh
+    npm install @mdgascar/places
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    **`mdgascar/malagasy-address`** : PHP pur, sans framework. Les fokontany sont inclus.
+
+    ```sh
+    composer require mdgascar/malagasy-address
+    ```
+  </TabItem>
+  <TabItem label="Laravel">
+    **`mdgascar/malagasy-address-laravel`** : ajoute la règle `mg_place`, la directive `@mgPlace` et le cast `AsPlace`. Il installe le paquet PHP pour vous.
+
+    ```sh
+    composer require mdgascar/malagasy-address-laravel
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    **`mdgascar/malagasy-address-symfony`** : ajoute la contrainte `MalagasyPlace`, le filtre Twig `mg_place` et le type Doctrine `mg_place`. Il installe le paquet PHP pour vous.
+
+    ```sh
+    composer require mdgascar/malagasy-address-symfony
+    ```
+  </TabItem>
+</Tabs>
+
+## Premier appel
+
+```ts
+import { findPlace, formatPlace } from '@mdgascar/places';
+
+findPlace('MG11102').name; // 'Antananarivo Avaradrano'
+formatPlace('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
+```
+
+Lisez ensuite [Lieux](/malagasy-docs/fr/docs/address/places/) pour toutes les fonctions, ou [vérifiez les données sur la carte](/malagasy-docs/fr/docs/address/places/map/).

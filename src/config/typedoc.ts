@@ -7,7 +7,7 @@ import { MODULES } from './modules.ts';
 export const typeDocPlugin = starlightTypeDoc({
   entryPoints: MODULES.map(({ slug }) => `./ports/js/packages/${slug}/src/index.ts`),
   tsconfig: './tsconfig.typedoc.json',
-  output: 'docs/reference/js',
+  output: 'docs/intl/reference/js',
   sidebar: { label: 'JavaScript API', collapsed: true },
   typeDoc: {
     excludeExternals: true,

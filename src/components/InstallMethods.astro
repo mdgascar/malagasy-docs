@@ -1,6 +1,6 @@
 ---
 /**
- * Installation methods as separate pages, shown as a row of links (like tailwindcss.com/docs/installation).
+ * Installation methods as separate pages, shown as a row of links (like tailwindcss.com/docs/intl/installation).
  */
 import { localePath, t, toLocale } from '../i18n/ui.ts';
 
@@ -29,7 +29,7 @@ const methods = [
 <nav class="mg-methods not-content" aria-label={t(locale, 'install.methods')}>
   {methods.map((method) => (
     <a
-      href={localePath(locale, `/docs/installation/${method.slug}/`)}
+      href={localePath(locale, `/docs/intl/installation/${method.slug}/`)}
       aria-current={method.slug === Astro.props.current ? 'page' : undefined}
     >
       <span class="mg-method-label">{method.label}</span>

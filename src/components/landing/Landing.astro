@@ -62,7 +62,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     <h1 id="_top">{s('home.title')}</h1>
     <p class="mg-hero-lead">{s('home.lead')}</p>
     <div class="mg-hero-actions">
-      <a class="mg-btn mg-btn-primary" href={doc('installation/using-npm')}>
+      <a class="mg-btn mg-btn-primary" href={doc('intl/installation/using-npm')}>
         {s('home.start')}
       </a>
       <a class="mg-btn" href={localePath(locale, '/play/')}>
@@ -72,7 +72,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
   </section>
 
   <section class="mg-families" aria-label={s('home.modules')}>
-    <a class="mg-family-card" href={doc('number-words')}>
+    <a class="mg-family-card" href={doc('intl/number-words')}>
       <span class="mg-family-name">{s('home.intl')}</span>
       <span class="mg-family-about">{s('home.intl.about')}</span>
       <span class="mg-family-chips">
@@ -82,7 +82,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
       </span>
       <span class="mg-family-cta">{s('home.explore.intl')} →</span>
     </a>
-    <a class="mg-family-card mg-family-address" href={doc('places')}>
+    <a class="mg-family-card mg-family-address" href={doc('address/places')}>
       <span class="mg-family-name">{s('home.address')}</span>
       <span class="mg-family-about">{s('home.address.about')}</span>
       <span class="mg-family-chips">
@@ -164,7 +164,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     <p class="mg-section-lead">{s('home.places.lead')}</p>
     <PlaceChain locale={locale} />
     <PlaceFlow locale={locale} />
-    <a class="mg-link" href={doc('places')}>
+    <a class="mg-link" href={doc('address/places')}>
       {s('home.explore.address')} →
     </a>
   </section>
@@ -232,7 +232,7 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
         </div>
       ))}
     </div>
-    <a class="mg-link" href={doc('guides/frameworks')}>
+    <a class="mg-link" href={doc('intl/guides/frameworks')}>
       {s('home.install.more')}
     </a>
   </section>

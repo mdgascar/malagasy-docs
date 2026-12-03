@@ -1,6 +1,6 @@
 ---
 /**
- * Header laid out like tailwindcss.com/docs: logo + version, search, Docs · Play · Spec, then
+ * Header laid out like tailwindcss.com/docs: logo + version, search, Intl · Address · Play, then
  * GitHub, theme and language. Starlight's own pieces are reused so search and menus keep working.
  */
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
@@ -14,18 +14,15 @@ import { localePath, t, toLocale } from '../i18n/ui.ts';
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const current = Astro.url.pathname;
 const nav = [
+  { label: t(locale, 'home.intl'), href: localePath(locale, '/docs/intl/'), match: '/docs/intl/' },
   {
-    label: t(locale, 'nav.docs'),
-    href: localePath(locale, '/docs/installation/using-npm/'),
-    match: '/docs/',
+    label: t(locale, 'home.address'),
+    href: localePath(locale, '/docs/address/'),
+    match: '/docs/address/',
   },
   { label: t(locale, 'nav.play'), href: localePath(locale, '/play/'), match: '/play/' },
-  { label: t(locale, 'nav.spec'), href: localePath(locale, '/docs/spec/'), match: '/docs/spec/' },
 ];
-const isActive = (match: string) =>
-  match === '/docs/'
-    ? current.includes('/docs/') && !current.includes('/docs/spec/')
-    : current.includes(match);
+const isActive = (match: string) => current.includes(match);
 ---
 
 <div class="mg-header">

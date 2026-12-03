@@ -1,0 +1,25 @@
+---
+title: Vérifier les données sur une carte
+description: Visualisez les points, les contours et la zone acceptée des données de lieux sur Madagascar, et testez la réponse de nearestPlace n’importe où sur la carte.
+kicker: Malagasy Address
+---
+
+import PlaceMap from '../../../../../../components/places/PlaceMap.astro';
+
+Chaque lieu de la liste a un point et une surface, et `nearestPlace` n’accepte qu’un point situé dans un cadre autour de Madagascar. Cette carte dessine tout cela pour que vous puissiez vérifier les données à l’œil : les points sont-ils bien là où se trouvent les lieux, et la zone acceptée couvre-t-elle toute l’île ?
+
+<PlaceMap locale="fr" />
+
+## Ce que vous voyez
+
+- **Zone acceptée (bounds)** : le cadre en pointillés. Un point situé en dehors fait lever l’erreur `OUT_OF_RANGE` à `nearestPlace`. C’est un rectangle en degrés entiers (latitude de -26 à -11, longitude de 43 à 51), pas la frontière réelle.
+- **Contours des régions et des districts** : les limites du COD-AB, simplifiées pour que la page reste légère. Ils ne servent qu’à l’affichage : les bibliothèques n’utilisent pas encore les contours.
+- **Points** : le point que le COD-AB donne pour chaque lieu, d’une couleur par niveau. Zoomez pour voir les communes et les fokontany.
+
+## Essayer `nearestPlace`
+
+Cliquez n’importe où sur la carte. Le panneau montre la réponse de `nearestPlace` à cet endroit, pour le niveau choisi : le lieu dont le point est le plus proche, et la distance qui l’en sépare. Pour les régions et les districts, il indique aussi le lieu dont le contour contient le clic. Près d’une limite, les deux peuvent différer : `nearestPlace` renvoie le point le plus proche, pas le lieu qui contient le point.
+
+Un point mal placé, ou un lieu hors de la zone ? [Ouvrez un ticket](https://github.com/mdgascar/malagasy-address-spec/issues) en indiquant le code du lieu.
+
+Les points, les noms et les surfaces viennent du [COD-AB d’OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg) (CC BY-IGO), arrondis comme l’expliquent les [règles](/malagasy-docs/fr/docs/address/places/rules/).

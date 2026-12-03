@@ -1,118 +1,110 @@
 /**
- * Left sidebar: one group per feature (what people want to do), never per technology. Group labels double as the page kicker
- * (see components/PageTitle.astro). French labels are drafts pending native review.
+ * Left sidebar: one tree per project, so a reader of one project never sees the other. Each
+ * project is a top-level group; the route middleware shows only the group of the current page.
+ * Inside a project, pages are grouped by feature (what people want to do), never by technology.
  */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
-import { FEATURES } from './modules.ts';
+import { ADDRESS_MODULES, MODULES } from './modules.ts';
 
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
+type Group = Sidebar[number];
+type Project = 'intl' | 'address';
+type Feature = { slug: string; label: string; fr: string };
 
-export const sidebar: Sidebar = [
-  {
-    label: 'Getting started',
-    translations: { fr: 'Prise en main' },
-    items: [
-      {
-        label: 'Installation',
-        translations: { fr: 'Installation' },
-        link: '/docs/installation/using-npm/',
-      },
-      {
-        label: 'Parsing and errors',
-        translations: { fr: 'Analyse et erreurs' },
-        link: '/docs/parsing-and-errors/',
-      },
-    ],
-  },
-  ...FEATURES.map((feature) => ({
+const page = (project: Project, path: string): string => `/docs/${project}/${path}`;
+
+function item(label: string, fr: string, link: string): Group {
+  return { label, translations: { fr }, link };
+}
+
+function featureGroup(project: Project, feature: Feature, apiLink: string): Group {
+  const base = page(project, feature.slug);
+  return {
     label: feature.label,
     translations: { fr: feature.fr },
     collapsed: true,
     items: [
-      {
-        label: 'Usage',
-        translations: { fr: 'Utilisation' },
-        link: `/docs/${feature.slug}/`,
-      },
+      item('Usage', 'Utilisation', `${base}/`),
       ...(feature.slug === 'places'
-        ? [
-            {
-              label: 'Check on a map',
-              translations: { fr: 'Vérifier sur la carte' },
-              link: '/docs/places/map/',
-            },
-          ]
+        ? [item('Check on a map', 'Vérifier sur la carte', `${base}/map/`)]
         : []),
-      {
-        label: 'Rules and sources',
-        translations: { fr: 'Règles et sources' },
-        link: `/docs/${feature.slug}/rules/`,
-      },
-      {
-        label: 'API reference',
-        translations: { fr: 'Référence de l’API' },
-        link:
-          feature.slug === 'places'
-            ? '/docs/reference/places/'
-            : `/docs/reference/js/${feature.slug}/`,
-      },
+      item('Rules and sources', 'Règles et sources', `${base}/rules/`),
+      item('API reference', 'Référence de l’API', apiLink),
     ],
-  })),
-  {
-    label: 'Guides',
-    translations: { fr: 'Guides' },
-    items: [
-      {
-        label: 'Frameworks',
-        translations: { fr: 'Frameworks' },
-        link: '/docs/guides/frameworks/',
-      },
-      {
-        label: 'Use cases',
-        translations: { fr: 'Cas d’usage' },
-        link: '/docs/guides/use-cases/',
-      },
-      {
-        label: 'Choose your settings once',
-        translations: { fr: 'Choisir ses réglages une fois' },
-        link: '/docs/guides/one-place-for-settings/',
-      },
-      {
-        label: 'Which function do I need?',
-        translations: { fr: 'Quelle fonction choisir ?' },
-        link: '/docs/guides/cheat-sheet/',
-      },
-    ],
-  },
-  {
+  };
+}
+
+function projectPages(project: Project, extra: Group[] = []): Group {
+  return {
     label: 'Project',
     translations: { fr: 'Projet' },
     items: [
-      {
-        label: 'PHP API',
-        translations: { fr: 'API PHP' },
-        link: '/docs/reference/php/',
-      },
-      {
-        label: 'One spec, every language',
-        translations: { fr: 'Une spécification, tous les langages' },
-        link: '/docs/spec/',
-      },
-      {
-        label: 'Supported versions',
-        translations: { fr: 'Versions prises en charge' },
-        link: '/docs/supported-versions/',
-      },
-      {
-        label: 'Versioning',
-        translations: { fr: 'Versions' },
-        link: '/docs/versioning/',
-      },
-      {
-        label: 'Changelog',
-        translations: { fr: 'Journal des modifications' },
-        link: '/docs/changelog/',
-      },
+      ...extra,
+      item(
+        'One spec, every language',
+        'Une spécification, tous les langages',
+        page(project, 'spec/'),
+      ),
+      item('Supported versions', 'Versions prises en charge', page(project, 'supported-versions/')),
+      item('Versioning', 'Versions', page(project, 'versioning/')),
+      item('Changelog', 'Journal des modifications', page(project, 'changelog/')),
     ],
-  },
-];
+  };
+}
+
+const intl: Group = {
+  label: 'Malagasy Intl',
+  items: [
+    {
+      label: 'Getting started',
+      translations: { fr: 'Prise en main' },
+      items: [
+        item('Overview', 'Vue d’ensemble', page('intl', '')),
+        item('Installation', 'Installation', page('intl', 'installation/using-npm/')),
+        item('Parsing and errors', 'Analyse et erreurs', page('intl', 'parsing-and-errors/')),
+      ],
+    },
+    ...MODULES.map((module) =>
+      featureGroup('intl', module, page('intl', `reference/js/${module.slug}/`)),
+    ),
+    {
+      label: 'Guides',
+      translations: { fr: 'Guides' },
+      items: [
+        item('Frameworks', 'Frameworks', page('intl', 'guides/frameworks/')),
+        item('Use cases', 'Cas d’usage', page('intl', 'guides/use-cases/')),
+        item(
+          'Choose your settings once',
+          'Choisir ses réglages une fois',
+          page('intl', 'guides/one-place-for-settings/'),
+        ),
+        item(
+          'Which function do I need?',
+          'Quelle fonction choisir ?',
+          page('intl', 'guides/cheat-sheet/'),
+        ),
+      ],
+    },
+    projectPages('intl', [item('PHP API', 'API PHP', page('intl', 'reference/php/'))]),
+  ],
+};
+
+const address: Group = {
+  label: 'Malagasy Address',
+  items: [
+    {
+      label: 'Getting started',
+      translations: { fr: 'Prise en main' },
+      items: [
+        item('Overview', 'Vue d’ensemble', page('address', '')),
+        item('Installation', 'Installation', page('address', 'installation/')),
+      ],
+    },
+    ...ADDRESS_MODULES.map((module) =>
+      featureGroup('address', module, page('address', 'reference/places/')),
+    ),
+    projectPages('address'),
+  ],
+};
+
+export const sidebar: Sidebar = [intl, address];

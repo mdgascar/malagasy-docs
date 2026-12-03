@@ -1,8 +1,6 @@
 /** English UI strings. Every key here must exist in the other languages. */
 export const en = {
-  'nav.docs': 'Docs',
   'nav.play': 'Play',
-  'nav.spec': 'Spec',
   'footer.docs': 'Documentation',
   'footer.packages': 'Packages',
   'footer.community': 'Community',

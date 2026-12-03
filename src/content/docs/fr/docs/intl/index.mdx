@@ -1,0 +1,27 @@
+---
+title: Malagasy Intl
+description: Nombres en lettres malgaches, numéros de téléphone de Madagascar, montants en ariary et dates, avec le même résultat en JavaScript et en PHP.
+kicker: Malagasy Intl
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Malagasy Intl transforme les données que l'on écrit chaque jour à Madagascar en code fiable : un nombre en lettres malgaches, un numéro de téléphone écrit de dix façons en un seul, un montant en `1 500 Ar`, une date en `23 Novambra 2026`. Chaque module est un petit paquet sans dépendance, et JavaScript et PHP donnent la même réponse parce qu'ils passent les mêmes vecteurs de test.
+
+## Pour commencer
+
+<CardGrid>
+  <LinkCard title="Installation" description="npm, Composer, Laravel et Symfony" href="/malagasy-docs/fr/docs/intl/installation/using-npm/" />
+  <LinkCard title="Analyse et erreurs" description="parse, safeParse, tryParse et les codes d'erreur communs" href="/malagasy-docs/fr/docs/intl/parsing-and-errors/" />
+  <LinkCard title="Quelle fonction choisir ?" description="De ce que vous avez à l'appel qu'il vous faut" href="/malagasy-docs/fr/docs/intl/guides/cheat-sheet/" />
+  <LinkCard title="Essayer en direct" description="Exécutez chaque fonction dans l'éditeur en ligne" href="/malagasy-docs/fr/play/" />
+</CardGrid>
+
+## Modules
+
+| Module | Fait |
+| --- | --- |
+| [Nombres en lettres](/malagasy-docs/fr/docs/intl/number-words/) | Tout nombre en lettres malgaches, les ordinaux, et le chemin inverse |
+| [Numéros de téléphone](/malagasy-docs/fr/docs/intl/phone-number/) | Lire, vérifier et formater les numéros +261, trouver l'opérateur |
+| [Montants en ariary](/malagasy-docs/fr/docs/intl/ariary/) | Formater, lire et écrire en lettres des montants, convertir les anciens francs |
+| [Dates et heures](/malagasy-docs/fr/docs/intl/date-time/) | Dates, noms des mois et des jours, l'heure en lettres |

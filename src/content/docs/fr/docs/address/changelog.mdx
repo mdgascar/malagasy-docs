@@ -1,0 +1,16 @@
+---
+title: Journal des modifications
+description: Ce qui a changé dans chaque version de la spécification des lieux, le comportement que chaque paquet implémente.
+kicker: Projet
+---
+
+Chaque entrée est une version de la spécification : les règles, les données et les vecteurs de test que chaque paquet implémente. Les versions des paquets la suivent et listent leurs propres changements dans leur `CHANGELOG.md`. Voir [Versions](/malagasy-docs/fr/docs/address/versioning/) pour le sens de chaque numéro.
+
+## Lieux 0.1.0 (pas encore publié)
+
+Première version de la spécification des lieux : les régions, districts, communes et fokontany de Madagascar, d'après la liste COD-AB d'OCHA.
+
+- `findPlace`, `listPlaces`, `searchPlaces` et `formatPlace`. Une recherche met le meilleur résultat en premier et accepte `level` et `within`.
+- `formatPlace('MG11102')` → `Antananarivo Avaradrano, Analamanga`.
+- `locatePlace`, `nearestPlace` et `distanceBetween` : le point et la surface de chaque lieu d'après le COD-AB, le lieu le plus proche d'un point, et les km entre deux lieux. Nouveau code d'erreur `OUT_OF_RANGE`.
+- Laravel et Symfony : une règle de validation avec `level` et `within`, `@mgPlace` et `mg_place` pour afficher un lieu, un cast Eloquent et un type Doctrine.

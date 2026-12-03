@@ -2,9 +2,7 @@
 import type { UiKey } from './en.ts';
 
 export const fr: Record<UiKey, string> = {
-  'nav.docs': 'Docs',
   'nav.play': 'Essayer',
-  'nav.spec': 'Spécification',
   'footer.docs': 'Documentation',
   'footer.packages': 'Paquets',
   'footer.community': 'Communauté',

@@ -6,6 +6,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import { defineConfig } from 'astro/config';
 import { BASE_PATH, SITE_ORIGIN } from './src/config/brand.ts';
 import { head } from './src/config/head.ts';
+import { redirects } from './src/config/redirects.ts';
 import { phpWasm } from './src/config/php-wasm.ts';
 import { sidebar } from './src/config/sidebar.ts';
 import { typeDocPlugin } from './src/config/typedoc.ts';
@@ -14,14 +15,7 @@ import { typeDocPlugin } from './src/config/typedoc.ts';
 export default defineConfig({
   site: SITE_ORIGIN,
   base: BASE_PATH,
-  redirects: {
-    '/docs/words/': `${BASE_PATH}/docs/number-words/`,
-    '/docs/phone/': `${BASE_PATH}/docs/phone-number/`,
-    '/docs/date/': `${BASE_PATH}/docs/date-time/`,
-    '/fr/docs/words/': `${BASE_PATH}/fr/docs/number-words/`,
-    '/fr/docs/phone/': `${BASE_PATH}/fr/docs/phone-number/`,
-    '/fr/docs/date/': `${BASE_PATH}/fr/docs/date-time/`,
-  },
+  redirects,
   trailingSlash: 'always',
   integrations: [
     starlight({

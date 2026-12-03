@@ -9,7 +9,7 @@ const locales = [
 
 for (const { prefix, lang } of locales) {
   test(`installation page renders in ${lang}`, async ({ page }) => {
-    await page.goto(`${prefix}docs/installation/using-npm/`);
+    await page.goto(`${prefix}docs/intl/installation/using-npm/`);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.mg-kicker')).toBeVisible();
@@ -18,7 +18,7 @@ for (const { prefix, lang } of locales) {
 }
 
 test('install methods link to each other', async ({ page }) => {
-  await page.goto('docs/installation/using-npm/');
+  await page.goto('docs/intl/installation/using-npm/');
   await page.getByRole('link', { name: /Using Composer/ }).click();
   await expect(page).toHaveURL(/using-composer\/$/);
   await expect(page.getByRole('link', { name: /Using Composer/ })).toHaveAttribute(
@@ -47,7 +47,7 @@ for (const module of MODULE_SLUGS) {
     await page.goto(`docs/${module}/rules/`);
     await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible();
 
-    await page.goto(`docs/reference/js/${module}/`);
+    await page.goto(`docs/intl/reference/js/${module}/`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`@mdgascar/${module}`);
   });
 }
@@ -59,7 +59,7 @@ test('the language tab choice is shared across code blocks', async ({ page }) =>
 });
 
 test('translated pages are written in their language', async ({ page }) => {
-  await page.goto('fr/docs/installation/using-composer/');
+  await page.goto('fr/docs/intl/installation/using-composer/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Bien démarrer avec malagasy-intl pour PHP',
   );
@@ -70,7 +70,7 @@ test('translated pages are written in their language', async ({ page }) => {
 });
 
 test('untranslated pages fall back to English with a notice', async ({ page }) => {
-  await page.goto('fr/docs/phone-number/rules/');
+  await page.goto('fr/docs/intl/phone-number/rules/');
   await expect(
     page.getByText('Ce contenu n’est pas encore disponible dans votre langue.'),
   ).toBeVisible();
