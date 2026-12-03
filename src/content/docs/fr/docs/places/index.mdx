@@ -41,7 +41,7 @@ Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une
 
 ## Fokontany
 
-Les régions, districts et communes font partie du paquet (environ 10 Ko compressés). Les 17 000 fokontany sont des fichiers bruts, un par région, chargés à la demande : une application qui n'a besoin que d'une région ne transporte pas les 23 autres. PHP les a intégrés, donc les mêmes appels marchent sans chargement.
+Les régions, districts et communes font partie du paquet (environ 18 Ko compressés). Les 17 000 fokontany sont des fichiers bruts, un par région, chargés à la demande : une application qui n'a besoin que d'une région ne transporte pas les 23 autres. PHP les a intégrés, donc les mêmes appels marchent sans chargement.
 
 ```ts
 import { loadPlaces } from '@mdgascar/places';

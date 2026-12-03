@@ -91,7 +91,7 @@ function apiRows(readme: ModuleReadme): ApiRow[] {
 
 rmSync(API_DIR, { recursive: true, force: true });
 mkdirSync(API_DIR, { recursive: true });
-function syncSpec(specDir: (typeof SPEC_DIRS)[number]): string[] {
+function syncSpec(specDir: (typeof SPEC_DIRS)[number], written: Set<string>): string[] {
   const modulesDir = join(ROOT, specDir, 'modules');
   const specVersion = readFileSync(join(ROOT, specDir, 'VERSION'), 'utf8').trim();
   const modules = readdirSync(modulesDir, { withFileTypes: true })
@@ -99,6 +99,8 @@ function syncSpec(specDir: (typeof SPEC_DIRS)[number]): string[] {
     .map((entry) => entry.name)
     .sort();
   for (const module of modules) {
+    if (written.has(module)) throw new Error(`Module "${module}" is in two specs.`);
+    written.add(module);
     const readme = parseReadme(readFileSync(join(modulesDir, module, 'README.md'), 'utf8'));
     mkdirSync(join(RULES_DIR, module), { recursive: true });
     writeFileSync(
@@ -110,5 +112,6 @@ function syncSpec(specDir: (typeof SPEC_DIRS)[number]): string[] {
   return modules;
 }
 
-const modules = SPEC_DIRS.flatMap(syncSpec);
+const written = new Set<string>();
+const modules = SPEC_DIRS.flatMap((specDir) => syncSpec(specDir, written));
 console.log(`Generated rules pages and API tables for: ${modules.join(', ')}`);
