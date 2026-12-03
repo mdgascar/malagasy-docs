@@ -36,8 +36,8 @@ Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une
     Places::find('MG11102430')->name;             // 'Ankadinandriana' (une commune)
     Places::find('MG11102430')->parents[0]->name; // 'Analamanga' (sa région)
     Places::list('MG11');                         // les districts d'Analamanga
-    Places::search('avaradrano', ['level' => PlaceLevel::District])[0]->code; // 'MG11102'
-    Places::search('ambohi', ['within' => 'MG11102'])[0]->name; // un lieu de ce district
+    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    Places::search('ambohi', within: 'MG11102')[0]->name; // un lieu de ce district
     Places::format('MG11102');                    // 'Antananarivo Avaradrano, Analamanga'
     ```
   </TabItem>
