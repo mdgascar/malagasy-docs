@@ -11,6 +11,17 @@ import ApiTable from '../../../../components/ApiTable.astro';
 
 <ApiTable module="places" />
 
+## Install
+
+```sh
+npm install @mdgascar/places
+composer require mdgascar/malagasy-address
+composer require mdgascar/malagasy-address-laravel
+composer require mdgascar/malagasy-address-symfony
+```
+
+The first line is JavaScript, the second is PHP, the last two are the Laravel and Symfony adapters. Install only what you use.
+
 ## Basic usage
 
 A place has a code (`MG11` for a region, `MG11102` for a district, then a commune and a fokontany) that starts with the code of its parent. Several fokontany share a name, so the code is what tells them apart.
