@@ -6,6 +6,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @import './tokens.css';
+@import './accents.css';
 
 :root {
   --sl-content-width: 50.25rem;
@@ -29,9 +30,9 @@
   --sl-color-bg-sidebar: #202020;
   --sl-color-hairline: #2f2f2f;
   --sl-color-hairline-light: #2a2a2a;
-  --sl-color-accent-low: #12301c;
-  --sl-color-accent: #3fb950;
-  --sl-color-accent-high: #56d364;
+  --sl-color-accent-low: var(--color-accent-950);
+  --sl-color-accent: var(--color-accent-500);
+  --sl-color-accent-high: var(--color-accent-300);
   --mg-editor-bg: #202020;
   --mg-editor-line: #2f2f2f;
   --mg-code-fg: #ebebeb;
@@ -60,9 +61,9 @@
   --sl-color-bg-sidebar: #ffffff;
   --sl-color-hairline: #e9e8e6;
   --sl-color-hairline-light: #f0efed;
-  --sl-color-accent-low: #e6f4ea;
-  --sl-color-accent: #1a7f37;
-  --sl-color-accent-high: #116329;
+  --sl-color-accent-low: var(--color-accent-100);
+  --sl-color-accent: var(--color-accent-600);
+  --sl-color-accent-high: var(--color-accent-700);
   --mg-editor-bg: #f6f5f4;
   --mg-editor-line: #e9e8e6;
   --mg-code-fg: #0d0d0d;

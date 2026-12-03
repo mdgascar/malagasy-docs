@@ -1,0 +1,96 @@
+---
+/**
+ * Four dots to pick the accent colour of the site. The choice is kept in the browser and applied
+ * by the head script before the first paint.
+ */
+import { ACCENTS, ACCENT_STORAGE_KEY, DEFAULT_ACCENT } from '../config/accent.ts';
+import { t, toLocale } from '../i18n/ui.ts';
+
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+---
+
+<div
+  class="mg-accent"
+  role="radiogroup"
+  aria-label={t(locale, 'accent.label')}
+  data-default={DEFAULT_ACCENT}
+  data-key={ACCENT_STORAGE_KEY}
+>
+  {ACCENTS.map((accent) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked="false"
+      data-accent-choice={accent}
+      title={t(locale, `accent.${accent}`)}
+      aria-label={t(locale, `accent.${accent}`)}
+    ></button>
+  ))}
+</div>
+
+<script>
+  const group = document.querySelector<HTMLElement>('.mg-accent');
+  if (group) {
+    const { key = '', default: fallback = '' } = group.dataset;
+    const choices = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    const remember = (storageKey: string, accent: string) => {
+      try {
+        localStorage.setItem(storageKey, accent);
+      } catch {
+        return false;
+      }
+      return true;
+    };
+    const show = (accent: string) => {
+      for (const choice of choices)
+        choice.setAttribute('aria-checked', String(choice.dataset.accentChoice === accent));
+    };
+    show(document.documentElement.dataset.accent ?? fallback);
+    for (const choice of choices) {
+      choice.addEventListener('click', () => {
+        const accent = choice.dataset.accentChoice ?? fallback;
+        document.documentElement.dataset.accent = accent;
+        remember(key, accent);
+        show(accent);
+      });
+    }
+  }
+</script>
+
+<style>
+  .mg-accent {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  button {
+    width: 0.875rem;
+    height: 0.875rem;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    cursor: pointer;
+    outline-offset: 2px;
+  }
+
+  button[aria-checked='true'] {
+    border-color: var(--sl-color-white);
+  }
+
+  button[data-accent-choice='blue'] {
+    background: #218bff;
+  }
+
+  button[data-accent-choice='purple'] {
+    background: #a475f9;
+  }
+
+  button[data-accent-choice='yellow'] {
+    background: #d29922;
+  }
+
+  button[data-accent-choice='green'] {
+    background: #3fb950;
+  }
+</style>

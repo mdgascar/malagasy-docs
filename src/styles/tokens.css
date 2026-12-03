@@ -3,19 +3,19 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  /* Accent: GitHub Primer green. 600 (#1a7f37) is the light-theme accent, 5.1:1 on white;
-     500 (#3fb950) the dark-theme accent, 7.3:1 on #0d1117 (WCAG AA). */
-  --color-accent-50: #f0fff4;
-  --color-accent-100: #dafbe1;
-  --color-accent-200: #aceebb;
-  --color-accent-300: #6fdd8b;
-  --color-accent-400: #4ac26b;
-  --color-accent-500: #3fb950;
-  --color-accent-600: #1a7f37;
-  --color-accent-700: #116329;
-  --color-accent-800: #044f1e;
-  --color-accent-900: #003d16;
-  --color-accent-950: #002d11;
+  /* Accent: blue by default; accents.css swaps the ramp for purple, yellow or green. Each 600 is the
+     light-theme accent (5:1 or more on white) and each 500 the dark-theme accent (WCAG AA). */
+  --color-accent-50: #ddf4ff;
+  --color-accent-100: #b6e3ff;
+  --color-accent-200: #80ccff;
+  --color-accent-300: #54aeff;
+  --color-accent-400: #218bff;
+  --color-accent-500: #4493f8;
+  --color-accent-600: #0969da;
+  --color-accent-700: #0550ae;
+  --color-accent-800: #033d8b;
+  --color-accent-900: #0a3069;
+  --color-accent-950: #062250;
 
   --color-gray-50: #f6f5f4;
   --color-gray-100: #efedeb;
