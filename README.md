@@ -31,7 +31,7 @@ just setup
 just dev   # http://localhost:4321/malagasy-intl-docs/
 ```
 
-Needs Node.js 22.18+, pnpm and [just](https://just.systems). See [CONTRIBUTING.md](CONTRIBUTING.md).
+Needs Node.js 22.18+, pnpm and [just](https://just.systems). See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## License
 
