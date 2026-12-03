@@ -1,6 +1,6 @@
 name: Deploy
 
-# main is the live site: merging dev into main publishes https://mdgascar.github.io/malagasy-intl-docs/
+# main is the live site: merging dev into main publishes https://mdgascar.github.io/malagasy-docs/
 on:
   push:
     branches: [main]

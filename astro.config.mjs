@@ -10,7 +10,7 @@ import { phpWasm } from './src/config/php-wasm.ts';
 import { sidebar } from './src/config/sidebar.ts';
 import { typeDocPlugin } from './src/config/typedoc.ts';
 
-/** Served from GitHub Pages under /malagasy-intl-docs/. With a custom domain, drop `base`. */
+/** Served from GitHub Pages under /malagasy-docs/. With a custom domain, drop `base`. */
 export default defineConfig({
   site: SITE_ORIGIN,
   base: BASE_PATH,
@@ -43,7 +43,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/mdgascar/malagasy-intl-docs',
+          href: 'https://github.com/mdgascar/malagasy-docs',
         },
       ],
       customCss: [
@@ -57,7 +57,7 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       expressiveCode: { defaultProps: { wrap: true } },
-      editLink: { baseUrl: 'https://github.com/mdgascar/malagasy-intl-docs/edit/dev/' },
+      editLink: { baseUrl: 'https://github.com/mdgascar/malagasy-docs/edit/dev/' },
       plugins: [
         typeDocPlugin,
         starlightLinksValidator({

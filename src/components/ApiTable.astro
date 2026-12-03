@@ -7,9 +7,10 @@ import ariary from '../generated/api/ariary.json';
 import dateTime from '../generated/api/date-time.json';
 import phoneNumber from '../generated/api/phone-number.json';
 import numberWords from '../generated/api/number-words.json';
+import places from '../generated/api/places.json';
 
 interface Props {
-  module: 'number-words' | 'phone-number' | 'ariary' | 'date-time';
+  module: 'number-words' | 'phone-number' | 'ariary' | 'date-time' | 'places';
 }
 
 const rowsByModule = {
@@ -17,6 +18,7 @@ const rowsByModule = {
   'phone-number': phoneNumber,
   ariary,
   'date-time': dateTime,
+  places,
 };
 const rows = rowsByModule[Astro.props.module];
 

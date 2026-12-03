@@ -3,7 +3,7 @@
  * (see components/PageTitle.astro). French labels are drafts pending native review.
  */
 import type { StarlightUserConfig } from '@astrojs/starlight/types';
-import { MODULES } from './modules.ts';
+import { FAMILIES, MODULES } from './modules.ts';
 
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
 
@@ -65,10 +65,10 @@ export const sidebar: Sidebar = [
       },
     ],
   },
-  {
-    label: 'Modules',
-    translations: { fr: 'Modules' },
-    items: MODULES.map((module) => ({
+  ...FAMILIES.map((family) => ({
+    label: family.label,
+    translations: { fr: family.fr },
+    items: family.modules.map((module) => ({
       label: module.label,
       translations: { fr: module.fr },
       collapsed: true,
@@ -85,7 +85,7 @@ export const sidebar: Sidebar = [
         },
       ],
     })),
-  },
+  })),
   {
     label: 'Reference',
     translations: { fr: 'Référence' },

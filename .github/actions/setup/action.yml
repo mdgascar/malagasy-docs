@@ -1,4 +1,4 @@
-name: Set up malagasy-intl-docs
+name: Set up malagasy-docs
 description: Install pnpm, Node.js and dependencies from the lockfile.
 runs:
   using: composite

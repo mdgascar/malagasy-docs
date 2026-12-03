@@ -5,5 +5,5 @@
     "jsxImportSource": "react"
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "spec", "ports", "node_modules"]
+  "exclude": ["dist", "spec", "spec-address", "ports", "node_modules"]
 }

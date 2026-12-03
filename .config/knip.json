@@ -5,5 +5,5 @@
     "src/playground/stubs/*.ts",
     "src/route-middleware.ts"
   ],
-  "ignore": ["ports/**", "spec/**"]
+  "ignore": ["ports/**", "spec/**", "spec-address/**"]
 }

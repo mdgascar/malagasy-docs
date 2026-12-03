@@ -1,0 +1,62 @@
+---
+title: Lieux
+description: Trouver, lister et chercher les régions, districts, communes et fokontany de Madagascar par code ou par nom.
+kicker: Modules adresse
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import ApiTable from '../../../../../components/ApiTable.astro';
+
+## Référence rapide
+
+<ApiTable module="places" />
+
+## Utilisation de base
+
+Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une commune et un fokontany) qui commence par le code de son parent. Plusieurs fokontany portent le même nom : seul le code les distingue.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { findPlace, listPlaces, searchPlaces } from '@mdgascar/places';
+
+    findPlace('MG11102430').name; // 'Ankadinandriana' (une commune)
+    findPlace('MG11102430').parents[0]?.name; // 'Analamanga' (sa région)
+    listPlaces('MG11'); // les districts d'Analamanga
+    searchPlaces('avaradrano', 'district')[0]?.code; // 'MG11102'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MalagasyAddress\Places\PlaceLevel;
+    use Mdgascar\MalagasyAddress\Places\Places;
+
+    Places::find('MG11102430')->name;             // 'Ankadinandriana' (une commune)
+    Places::find('MG11102430')->parents[0]->name; // 'Analamanga' (sa région)
+    Places::list('MG11');                         // les districts d'Analamanga
+    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    ```
+  </TabItem>
+</Tabs>
+
+## Fokontany
+
+Les régions, districts et communes font partie du paquet (environ 10 Ko compressés). Les 17 000 fokontany sont des fichiers bruts, un par région, chargés à la demande : une application qui n'a besoin que d'une région ne transporte pas les 23 autres. PHP les a intégrés, donc les mêmes appels marchent sans chargement.
+
+```ts
+import { loadPlaces } from '@mdgascar/places';
+
+const places = await loadPlaces({ read, regions: ['MG11'] });
+places.findPlace('MG11102430001').name; // 'Ankadinandriana' (un fokontany)
+places.listPlaces('MG11102430'); // les fokontany de la commune
+```
+
+`read` obtient un fichier par son chemin : `fetchBlobReader('https://example.com/malagasy-data/')` dans un navigateur ou sur un serveur, ou votre propre fonction qui lit `node_modules/@mdgascar/places/data/<chemin>` sur le disque. Sans `regions`, les 24 régions sont chargées.
+
+## Recherche
+
+La recherche ignore la casse, les accents et la ponctuation, trouve les noms qui contiennent le texte et rend au plus 50 lieux dans l'ordre des codes. Rien de trouvé donne une liste vide, pas une erreur.
+
+## D'où viennent les données
+
+La liste est le COD-AB d'OCHA pour Madagascar (24 régions, 120 districts, 1 645 communes, 17 465 fokontany), un jeu de référence de l'ONU, pas une liste publiée par le gouvernement malgache. D'autres listes comptent autrement : voir les [règles et sources](/malagasy-docs/fr/docs/places/rules/).
