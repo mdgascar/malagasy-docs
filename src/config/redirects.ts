@@ -35,6 +35,9 @@ const INTL_PAGES = [
   'changelog',
   'spec',
   'reference/php',
+  ...['number-words', 'phone-number', 'ariary', 'date-time'].map(
+    (module) => `reference/js/${module}`,
+  ),
 ];
 const ADDRESS_PAGES = ['places', 'places/map', 'places/rules', 'reference/places'];
 
