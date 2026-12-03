@@ -47,11 +47,13 @@ const platforms = [
   { id: 'symfony', label: 'Symfony' },
 ] as const;
 const installFamilies = [
-  `${s('home.intl')}: ${s('home.intl.about')}`,
-  `${s('home.address')}: ${s('home.address.about')}`,
-];
-const platformCommands = (id: (typeof platforms)[number]['id']) =>
-  id === 'js' ? installs.js[0].commands : installs[id];
+  { id: 'intl', label: s('home.intl'), about: s('home.intl.about') },
+  { id: 'address', label: s('home.address'), about: s('home.address.about') },
+] as const;
+const platformCommand = (
+  family: (typeof installFamilies)[number]['id'],
+  id: (typeof platforms)[number]['id'],
+) => (id === 'js' ? installs[family].js[0].command : installs[family][id]);
 const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 ---
 
@@ -175,44 +177,50 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
 
   <section class="mg-section" aria-labelledby="mg-install">
     <h2 id="mg-install">{s('home.install')}</h2>
-    <div class="mg-install" data-install>
-      <div role="tablist" class="mg-platform-tabs" aria-label={s('home.install')}>
-        {platforms.map((platform, index) => (
-          <button
-            type="button"
-            role="tab"
-            data-platform={platform.id}
-            aria-selected={index === 0 ? 'true' : 'false'}
+    <div class="mg-install-grid">
+      {installFamilies.map((family) => (
+        <div class="mg-install" data-install>
+          <h3 class="mg-install-family">
+            {family.label} <span>{family.about}</span>
+          </h3>
+          <div
+            role="tablist"
+            class="mg-platform-tabs"
+            aria-label={`${family.label}: ${s('home.install')}`}
           >
-            {platform.label}
-          </button>
-        ))}
-      </div>
-      {platforms.map((platform, index) => (
-        <div class="mg-install-panel" data-panel={platform.id} hidden={index !== 0}>
-          <p class="mg-install-about">{s(`home.install.${platform.id}`)}</p>
-          {platform.id === 'js' && (
-            <div role="tablist" class="mg-managers" aria-label={s('home.js.title')}>
-              {installs.js.map((install, managerIndex) => (
-                <button
-                  type="button"
-                  role="tab"
-                  data-commands={JSON.stringify(install.commands)}
-                  aria-selected={managerIndex === 0 ? 'true' : 'false'}
-                >
-                  {install.manager}
-                </button>
-              ))}
-            </div>
-          )}
-          {platformCommands(platform.id).map((command, row) => (
-            <div class="mg-install-row">
-              <span class="mg-install-family">{installFamilies[row]}</span>
+            {platforms.map((platform, index) => (
+              <button
+                type="button"
+                role="tab"
+                data-platform={platform.id}
+                aria-selected={index === 0 ? 'true' : 'false'}
+              >
+                {platform.label}
+              </button>
+            ))}
+          </div>
+          {platforms.map((platform, index) => (
+            <div class="mg-install-panel" data-panel={platform.id} hidden={index !== 0}>
+              <p class="mg-install-about">{s(`home.install.${platform.id}`)}</p>
+              {platform.id === 'js' && (
+                <div role="tablist" class="mg-managers" aria-label={s('home.js.title')}>
+                  {installs[family.id].js.map((install, managerIndex) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      data-command={install.command}
+                      aria-selected={managerIndex === 0 ? 'true' : 'false'}
+                    >
+                      {install.manager}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div class="mg-command">
-                <code data-install-command={row}>{command}</code>
+                <code data-install-command>{platformCommand(family.id, platform.id)}</code>
                 <button
                   type="button"
-                  data-copy={command}
+                  data-copy={platformCommand(family.id, platform.id)}
                   data-label={s('home.copy')}
                   data-done={s('home.copied')}
                 >
@@ -276,19 +284,14 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
         for (const panel of panels) panel.hidden = panel.dataset.panel !== tab.dataset.platform;
       });
     }
-    const managerTabs = [...box.querySelectorAll<HTMLButtonElement>('[data-commands]')];
+    const managerTabs = [...box.querySelectorAll<HTMLButtonElement>('[data-command]')];
     for (const tab of managerTabs) {
       tab.addEventListener('click', () => {
         for (const other of managerTabs) other.setAttribute('aria-selected', String(other === tab));
-        const commands: string[] = JSON.parse(tab.dataset.commands ?? '[]');
-        commands.forEach((command, row) => {
-          const code = box.querySelector<HTMLElement>(
-            `[data-panel="js"] [data-install-command="${row}"]`,
-          );
-          const copy = code?.parentElement?.querySelector<HTMLButtonElement>('[data-copy]');
-          if (code) code.textContent = command;
-          if (copy) copy.dataset.copy = command;
-        });
+        const code = box.querySelector<HTMLElement>('[data-panel="js"] [data-install-command]');
+        const copy = code?.parentElement?.querySelector<HTMLButtonElement>('[data-copy]');
+        if (code) code.textContent = tab.dataset.command ?? '';
+        if (copy) copy.dataset.copy = tab.dataset.command ?? '';
       });
     }
   }
@@ -552,8 +555,14 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     color: var(--sl-color-gray-2);
   }
 
-  .mg-install {
+  .mg-install-grid {
+    display: grid;
+    gap: 1rem;
     margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+
+  .mg-install {
     padding: 1.25rem;
     border-radius: 0.75rem;
     background: var(--sl-color-gray-6);
@@ -597,14 +606,14 @@ const doc = (path: string) => localePath(locale, `/docs/${path}/`);
     color: var(--sl-color-gray-2);
   }
 
-  .mg-install-row {
-    display: grid;
-    gap: 0.25rem;
+  .mg-install-family {
+    margin: 0 0 0.75rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
   }
 
-  .mg-install-family {
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
+  .mg-install-family span {
+    font-weight: 400;
     color: var(--sl-color-gray-3);
   }
 

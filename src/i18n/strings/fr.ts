@@ -70,8 +70,8 @@ export const fr: Record<UiKey, string> = {
   'home.places.title': 'Les lieux, de la région au fokontany',
   'home.places.lead':
     'Choisissez une région, puis un district, une commune et un fokontany, ou laissez l’utilisateur chercher par nom. Chaque lieu a un code, et chaque code connaît ses parents.',
-  'home.install.js': 'Navigateur, Node, Bun et Deno. Un paquet par famille.',
-  'home.install.php': 'PHP simple, sans framework. Un paquet par famille.',
+  'home.install.js': 'Navigateur, Node, Bun et Deno.',
+  'home.install.php': 'PHP simple, sans framework.',
   'home.install.laravel': 'Règles, directives Blade et casts. Installe le paquet PHP pour vous.',
   'home.install.symfony':
     'Contraintes, filtres Twig et types Doctrine. Installe le paquet PHP pour vous.',

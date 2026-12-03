@@ -64,19 +64,20 @@ export const addressModules = [
 const INTL_NPM = '@mdgascar/malagasy-intl';
 const ADDRESS_NPM = '@mdgascar/places';
 
+function installsOf(npmPackage: string, composerPackage: string) {
+  return {
+    js: [
+      { manager: 'npm', command: `npm i ${npmPackage}` },
+      { manager: 'pnpm', command: `pnpm add ${npmPackage}` },
+      { manager: 'bun', command: `bun add ${npmPackage}` },
+    ],
+    php: `composer require ${composerPackage}`,
+    laravel: `composer require ${composerPackage}-laravel`,
+    symfony: `composer require ${composerPackage}-symfony`,
+  } as const;
+}
+
 export const installs = {
-  js: [
-    { manager: 'npm', commands: [`npm i ${INTL_NPM}`, `npm i ${ADDRESS_NPM}`] },
-    { manager: 'pnpm', commands: [`pnpm add ${INTL_NPM}`, `pnpm add ${ADDRESS_NPM}`] },
-    { manager: 'bun', commands: [`bun add ${INTL_NPM}`, `bun add ${ADDRESS_NPM}`] },
-  ],
-  php: ['composer require mdgascar/malagasy-intl', 'composer require mdgascar/malagasy-address'],
-  laravel: [
-    'composer require mdgascar/malagasy-intl-laravel',
-    'composer require mdgascar/malagasy-address-laravel',
-  ],
-  symfony: [
-    'composer require mdgascar/malagasy-intl-symfony',
-    'composer require mdgascar/malagasy-address-symfony',
-  ],
+  intl: installsOf(INTL_NPM, 'mdgascar/malagasy-intl'),
+  address: installsOf(ADDRESS_NPM, 'mdgascar/malagasy-address'),
 } as const;

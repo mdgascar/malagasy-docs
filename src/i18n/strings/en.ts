@@ -68,8 +68,8 @@ export const en = {
   'home.places.title': 'Places, from region to fokontany',
   'home.places.lead':
     'Pick a region, then a district, a commune and a fokontany, or let the user search by name. Every place has a code, and every code knows its parents.',
-  'home.install.js': 'Browser, Node, Bun and Deno. One package per family.',
-  'home.install.php': 'Plain PHP, no framework. One package per family.',
+  'home.install.js': 'Browser, Node, Bun and Deno.',
+  'home.install.php': 'Plain PHP, no framework.',
   'home.install.laravel': 'Rules, Blade directives and casts. Installs the PHP package for you.',
   'home.install.symfony':
     'Constraints, Twig filters and Doctrine types. Installs the PHP package for you.',
