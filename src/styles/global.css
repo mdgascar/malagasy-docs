@@ -12,6 +12,14 @@
   --sl-nav-height: 3.75rem;
   --sl-text-h1: 2.25rem;
   --mg-grid-line: var(--sl-color-hairline);
+  --mg-radius-sm: 0.25rem;
+  --mg-radius-md: 0.375rem;
+  --mg-radius-lg: 0.75rem;
+  --mg-rule: solid;
+  --mg-heading-font: var(--font-sans);
+  --mg-heading-tracking: -0.025em;
+  --mg-active-marker: inset 2px 0 0 var(--sl-color-accent);
+  --mg-duration: 120ms;
 }
 
 /* Colours: GitHub's Primer themes (github.com in dark and light), with Primer's green as the
@@ -73,19 +81,21 @@
   background: transparent;
   color: var(--sl-color-accent-high);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+  box-shadow: var(--mg-active-marker);
+  transition: color var(--mg-duration) ease-out;
 }
 
 /* Main column framed by thin vertical grid lines on wide screens. */
 @media (min-width: 72rem) {
   .main-pane > .content-panel:first-child,
   .main-pane > .content-panel {
-    border-inline: 1px solid var(--mg-grid-line);
+    border-inline: 1px var(--mg-rule) var(--mg-grid-line);
   }
 }
 
 .content-panel + .content-panel {
   border-top-color: var(--mg-grid-line);
+  border-top-style: var(--mg-rule);
 }
 
 /* Numbered steps: 01, 02 … in mono; text left, code right on wide screens. */
@@ -100,7 +110,7 @@
   position: relative;
   padding-inline-start: 0;
   padding-block: 1.5rem;
-  border-top: 1px solid var(--mg-grid-line);
+  border-top: 1px var(--mg-rule) var(--mg-grid-line);
 }
 
 .sl-markdown-content .sl-steps > li::before {
@@ -173,6 +183,10 @@
   font-size: var(--sl-text-sm);
   font-weight: 600;
   color: var(--sl-color-accent-high);
+}
+
+h2:not(:where(.not-content, .not-content *)) {
+  font-family: var(--mg-heading-font);
 }
 
 .mg-lead {
@@ -263,7 +277,7 @@ pre,
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.75rem;
+  border-radius: var(--mg-radius-lg);
   font-size: var(--sl-text-sm);
 }
 
@@ -299,7 +313,7 @@ pre,
 /* Inline code: a quiet box, GitHub style. */
 .sl-markdown-content :not(pre) > code:not(:where(.not-content, .not-content *)) {
   padding: 0.15em 0.4em;
-  border-radius: 0.375rem;
+  border-radius: var(--mg-radius-md);
   background: var(--sl-color-gray-6);
   border: 1px solid var(--sl-color-hairline-light);
   font-size: 0.875em;
@@ -317,13 +331,13 @@ pre,
 :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid var(--sl-color-accent);
   outline-offset: 2px;
-  border-radius: 0.25rem;
+  border-radius: var(--mg-radius-sm);
 }
 
 /* Asides and link cards: breathing room. */
 .sl-markdown-content .starlight-aside {
   padding: 1.25rem 1.5rem;
-  border-radius: 0.75rem;
+  border-radius: var(--mg-radius-lg);
 }
 
 .sl-markdown-content .sl-link-card {

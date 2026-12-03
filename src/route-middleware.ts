@@ -1,6 +1,7 @@
 /** Adjusts Starlight route data before each page renders. */
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+import { familyOfPath, familyStyle } from './config/family.ts';
 
 type Entry = StarlightRouteData['sidebar'][number];
 type Route = StarlightRouteData;
@@ -29,6 +30,8 @@ export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
   const path = context.url.pathname;
   markInstallation(route.sidebar, path);
+  const style = familyStyle(familyOfPath(path));
+  if (style !== undefined) route.head.push({ tag: 'style', attrs: {}, content: style });
   const module = JS_REFERENCE.exec(path)?.[1];
   if (module !== undefined) retitleJsReference(route, module);
 });
