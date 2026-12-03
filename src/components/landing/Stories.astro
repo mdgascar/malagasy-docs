@@ -4,32 +4,34 @@
  * an official paper. Values come from the libraries at build time.
  */
 import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
-import { formatDate } from '../../../ports/js/packages/date-time/src/index.ts';
+import { formatDate, spellDateTime } from '../../../ports/js/packages/date-time/src/index.ts';
 import {
   OPERATOR_NAMES,
   formatPhone,
-  safeParsePhone,
+  parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
 import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
 import { chain } from '../places/place-demo.ts';
 import { INVOICE } from './content.ts';
-import { AMOUNT, PHONE } from './samples.ts';
+import { AMOUNT } from './samples.ts';
 
 interface Props {
   locale: Locale;
 }
 
-const REJECTED_PHONE = '031 12 345 67';
+const SIGNUP_PHONES = ['0341234567', '0321234567', '0331234567'];
 const OFFICIAL_DATE = '2026-06-26';
+const OFFICIAL_TIME = '09:30';
 
 const { locale } = Astro.props;
 const label = (key: string) => t(locale, `home.uses.${key}` as UiKey);
 const levelLabel = (level: string) => t(locale, `places.level.${level}` as UiKey);
 
-const accepted = safeParsePhone(PHONE);
-const rejected = safeParsePhone(REJECTED_PHONE);
-const acceptedOperator = accepted.success ? OPERATOR_NAMES[accepted.data.operator] : '';
-const rejectedCode = rejected.success ? '' : rejected.error.code;
+const signups = SIGNUP_PHONES.map((number) => {
+  const { operator } = parsePhone(number);
+  return { number: formatPhone(number, 'national'), operator, name: OPERATOR_NAMES[operator] };
+});
+const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
 ---
 
 <section class="mg-stories" aria-labelledby="mg-stories-title">
@@ -55,14 +57,12 @@ const rejectedCode = rejected.success ? '' : rejected.error.code;
 
     <article class="mg-story">
       <div class="mg-visual mg-form">
-        <p class="mg-field mg-ok">
-          <span>{formatPhone(PHONE, 'national')}</span>
-          <em>{acceptedOperator}</em>
-        </p>
-        <p class="mg-field mg-no">
-          <span>{REJECTED_PHONE}</span>
-          <em>{rejectedCode}</em>
-        </p>
+        {signups.map((signup) => (
+          <p class={`mg-field mg-operator-${signup.operator}`}>
+            <span>{signup.number}</span>
+            <em>{signup.name}</em>
+          </p>
+        ))}
       </div>
       <h3>{label('signup')}</h3>
       <p>{label('signup.about')}</p>
@@ -86,6 +86,8 @@ const rejectedCode = rejected.success ? '' : rejected.error.code;
     <article class="mg-story">
       <div class="mg-visual mg-paper" lang="mg">
         <p class="mg-paper-stamp">{formatDate(OFFICIAL_DATE, 'full')}</p>
+        <p class="mg-paper-time">{OFFICIAL_TIME}</p>
+        <p class="mg-paper-said">{spellDateTime(officialDateTime)}</p>
         <span class="mg-paper-line"></span>
         <span class="mg-paper-line mg-paper-short"></span>
       </div>
@@ -199,14 +201,21 @@ const rejectedCode = rejected.success ? '' : rejected.error.code;
     font-size: var(--sl-text-sm);
     font-style: normal;
   }
-  .mg-ok {
-    border-color: var(--sl-color-accent);
+  .mg-field {
+    border-inline-start: 6px solid var(--operator-color);
   }
-  .mg-ok em {
-    color: var(--sl-color-accent-high);
+  .mg-field em {
+    color: var(--operator-color);
+    font-weight: 600;
   }
-  .mg-no em {
-    color: var(--sl-color-red-high);
+  .mg-operator-yas {
+    --operator-color: #d9a400;
+  }
+  .mg-operator-orange {
+    --operator-color: #ff7900;
+  }
+  .mg-operator-airtel {
+    --operator-color: #e60000;
   }
   .mg-address ol {
     margin: 0;
@@ -235,6 +244,15 @@ const rejectedCode = rejected.success ? '' : rejected.error.code;
     font-size: var(--sl-text-2xl);
     font-weight: 600;
     color: var(--sl-color-white);
+  }
+  .mg-paper-time {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-4xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-paper-said {
+    color: var(--sl-color-gray-2);
   }
   .mg-paper-line {
     height: 0.75rem;

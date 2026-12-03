@@ -85,9 +85,8 @@ export const fr: Record<UiKey, string> = {
   'home.feed.open': 'Ouverte',
   'home.feed.closed': 'Fermée',
   'home.feed.released': 'Version',
-  'home.community.help': 'Chacun peut aider',
-  'home.community.help.lead':
-    'Un lieu erroné, un mot manquant, une faute ? Ouvrez un ticket avec la source et la correction arrivera dans la prochaine version.',
+  'home.community.help': 'À vous !',
+  'home.community.help.lead': 'Contribuez à un projet open source officiel.',
   'home.title': 'Les données malgaches, justes, en un seul appel',
   'home.start': 'Commencer',
   'home.play': 'Essayer en direct',

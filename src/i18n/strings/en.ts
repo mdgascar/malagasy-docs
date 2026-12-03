@@ -83,9 +83,8 @@ export const en = {
   'home.feed.open': 'Open',
   'home.feed.closed': 'Closed',
   'home.feed.released': 'Release',
-  'home.community.help': 'Everyone can help',
-  'home.community.help.lead':
-    'Spotted a wrong place, a missing word or a typo? Open an issue with the source and it will be fixed in the next release.',
+  'home.community.help': 'You next!',
+  'home.community.help.lead': 'Contribute to an official open source project.',
   'home.title': 'Malagasy data, right in one call',
   'home.start': 'Get started',
   'home.play': 'Playground',
