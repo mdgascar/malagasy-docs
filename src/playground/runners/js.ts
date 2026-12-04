@@ -13,7 +13,8 @@ import {
   type Runner,
 } from '../types.ts';
 
-const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/[a-z-]+\2/g;
+const PACKAGE_IMPORT = /(from\s*|import\s*\(\s*|import\s+)(['"])@mdgascar\/([a-z-]+)\2/g;
+const ADDRESS_PACKAGE = 'places';
 
 interface WorkerMessage {
   readonly type: string;
@@ -22,8 +23,9 @@ interface WorkerMessage {
   readonly error?: RunError;
 }
 
-function bundleUrl(): string {
-  return new URL(`${import.meta.env.BASE_URL}js/malagasy-intl.js`, location.href).href;
+function bundleUrl(packageName: string): string {
+  const file = packageName === ADDRESS_PACKAGE ? 'malagasy-address.js' : 'malagasy-intl.js';
+  return new URL(`${import.meta.env.BASE_URL}js/${file}`, location.href).href;
 }
 
 /** TypeScript → JavaScript, with package imports pointing at the bundle. sucrase loads on first run. */
@@ -35,7 +37,8 @@ async function prepare(code: string): Promise<string> {
   });
   return javascript.replace(
     PACKAGE_IMPORT,
-    (_match, keyword: string, quote: string) => `${keyword}${quote}${bundleUrl()}${quote}`,
+    (_match, keyword: string, quote: string, packageName: string) =>
+      `${keyword}${quote}${bundleUrl(packageName)}${quote}`,
   );
 }
 

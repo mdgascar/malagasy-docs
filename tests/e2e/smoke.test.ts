@@ -9,7 +9,7 @@ const locales = [
 
 for (const { prefix, lang } of locales) {
   test(`installation page renders in ${lang}`, async ({ page }) => {
-    await page.goto(`${prefix}docs/installation/using-npm/`);
+    await page.goto(`${prefix}docs/intl/installation/using-npm/`);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.mg-kicker')).toBeVisible();
@@ -18,7 +18,7 @@ for (const { prefix, lang } of locales) {
 }
 
 test('install methods link to each other', async ({ page }) => {
-  await page.goto('docs/installation/using-npm/');
+  await page.goto('docs/intl/installation/using-npm/');
   await page.getByRole('link', { name: /Using Composer/ }).click();
   await expect(page).toHaveURL(/using-composer\/$/);
   await expect(page.getByRole('link', { name: /Using Composer/ })).toHaveAttribute(
@@ -27,41 +27,42 @@ test('install methods link to each other', async ({ page }) => {
   );
 });
 
-test('header links to docs, playground and spec', async ({ page, isMobile }) => {
+test('header links to the projects and the playground', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the header nav is in the mobile menu');
   await page.goto('');
   const nav = page.getByRole('navigation', { name: 'Site' });
   await nav.getByRole('link', { name: 'Play' }).click();
   await expect(page).toHaveURL(/\/play\/$/);
   await page.goBack();
-  await nav.getByRole('link', { name: 'Spec' }).click();
-  await expect(page).toHaveURL(/\/docs\/spec\/$/);
+  await nav.getByText('Project').hover();
+  await nav.getByRole('link', { name: 'Address' }).click();
+  await expect(page).toHaveURL(/\/docs\/address\/$/);
 });
 
 for (const module of MODULE_SLUGS) {
   test(`${module}: usage page, rules page and JS reference`, async ({ page }) => {
-    await page.goto(`docs/${module}/`);
-    await expect(page.locator('.mg-kicker')).toHaveText('Modules');
+    await page.goto(`docs/intl/${module}/`);
+    await expect(page.locator('.mg-kicker')).toHaveText('Malagasy Intl');
     await expect(page.locator('table.mg-api tr').first()).toBeVisible();
 
-    await page.goto(`docs/${module}/rules/`);
+    await page.goto(`docs/intl/${module}/rules/`);
     await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible();
 
-    await page.goto(`docs/reference/js/${module}/`);
+    await page.goto(`docs/intl/reference/js/${module}/`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`@mdgascar/${module}`);
   });
 }
 
 test('the language tab choice is shared across code blocks', async ({ page }) => {
-  await page.goto('docs/ariary/');
+  await page.goto('docs/intl/ariary/');
   await page.getByRole('tab', { name: 'PHP' }).first().click();
   await expect(page.getByText('Ariary::fromInt(1500)->spell()').first()).toBeVisible();
 });
 
 test('translated pages are written in their language', async ({ page }) => {
-  await page.goto('fr/docs/installation/using-composer/');
+  await page.goto('fr/docs/intl/installation/using-composer/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Bien démarrer avec malagasy-intl pour PHP',
+    'Premiers pas avec malagasy-intl pour PHP',
   );
   await expect(page.getByRole('link', { name: /Avec Composer/ })).toHaveAttribute(
     'aria-current',
@@ -70,35 +71,78 @@ test('translated pages are written in their language', async ({ page }) => {
 });
 
 test('untranslated pages fall back to English with a notice', async ({ page }) => {
-  await page.goto('fr/docs/phone-number/rules/');
+  await page.goto('fr/docs/intl/reference/js/ariary/');
   await expect(
     page.getByText('Ce contenu n’est pas encore disponible dans votre langue.'),
   ).toBeVisible();
 });
 
-test('the landing shows real calls and the invoice they print', async ({ page }) => {
+test('the landing shows pictures of real results', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Malagasy data, right in one call',
   );
-  const demo = page.getByRole('region', { name: 'Code and its result' });
-  const invoice = demo.getByRole('article', { name: 'Faktiora' });
-  await expect(invoice.getByText('150 000 Ar')).toBeVisible();
-  await expect(invoice).toContainText('Alatsinainy 23 Novambra 2026');
-  await demo.getByRole('tab', { name: 'receipt.php' }).click();
-  await expect(demo.getByText('MalagasyDate::fromString', { exact: false })).toBeVisible();
+  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
+  await expect(show.getByText('150 000 Ar')).toBeVisible();
+  await expect(show.getByText('Alatsinainy 23 Novambra 2026')).toBeVisible();
+  const stories = page.getByRole('region', { name: 'Made for the things people build' });
+  await expect(stories.getByText('Tsena Kely')).toBeVisible();
 });
 
-test('the landing shows where it runs, and the guides show every framework', async ({ page }) => {
-  await page.goto('');
-  await expect(page.getByRole('heading', { name: 'Works in any project' })).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/malagasy-intl-laravel')).toBeVisible();
-  await expect(page.getByText('composer require mdgascar/malagasy-intl-symfony')).toBeVisible();
-  await page.goto('docs/guides/frameworks/');
+test('the guides show every framework and use case', async ({ page }) => {
+  await page.goto('docs/intl/guides/frameworks/');
   for (const name of ['React', 'Vue', 'Angular', 'Svelte', 'Laravel', 'Symfony']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
-  await page.goto('docs/guides/use-cases/');
+  await page.goto('docs/intl/guides/use-cases/');
   await expect(page.getByText('UNKNOWN_OPERATOR', { exact: false })).toBeVisible();
   await expect(page.getByText('telo safatsiroa', { exact: false })).toBeVisible();
+});
+
+const LIVE_PULL_TITLE = 'feat: a pull request that only exists in the live answer';
+const LIVE_MERGED_TOTAL = 4321;
+const LIVE_EVENT = {
+  type: 'PullRequestEvent',
+  actor: { login: 'someone', avatar_url: 'https://avatars.githubusercontent.com/u/1' },
+  repo: { name: 'mdgascar/malagasy-intl-js' },
+  created_at: '2026-12-04T10:00:00Z',
+  payload: {
+    action: 'closed',
+    pull_request: {
+      title: LIVE_PULL_TITLE,
+      html_url: 'https://github.com/x',
+      number: 7,
+      merged: true,
+    },
+  },
+};
+
+test('the community block refreshes from the live GitHub answer', async ({ page }) => {
+  await page.route('https://api.github.com/**', (route) => {
+    const url = route.request().url();
+    const body = url.includes('/events')
+      ? [LIVE_EVENT]
+      : url.includes('/search/')
+        ? { total_count: LIVE_MERGED_TOTAL }
+        : [];
+    return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('');
+  const community = page.getByRole('region', { name: 'Built in the open' });
+  await expect(community.getByText(LIVE_PULL_TITLE)).toBeVisible();
+  await expect(community.getByText('Merged', { exact: true })).toBeVisible();
+  await expect(community.getByText('4,321').first()).toBeVisible();
+});
+
+test('the landing cards answer what the visitor types', async ({ page }) => {
+  await page.goto('');
+  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
+  await show.getByRole('textbox', { name: 'Money' }).fill('1500');
+  await expect(show.getByText('dimanjato sy arivo ariary')).toBeVisible();
+  await show.getByRole('textbox', { name: 'Phone numbers' }).fill('0321234567');
+  await expect(show.getByText('Orange Madagascar')).toBeVisible();
+  await show.getByRole('textbox', { name: 'Numbers', exact: true }).fill('21');
+  await expect(show.locator('[data-number-blocks] li')).not.toHaveCount(0);
+  await show.getByLabel('Time of day').fill('420');
+  await expect(show.locator('[data-clock]')).toHaveText('7:00');
 });

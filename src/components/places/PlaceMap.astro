@@ -1,0 +1,886 @@
+---
+/**
+ * An interactive map of the places data over Madagascar: the accepted area (bounds), the simplified
+ * shapes and the points of every level, so anyone can check the data by eye. Choosing a
+ * level shows all its shapes and points; a click asks what nearestPlace answers at that spot.
+ * Layers are fetched when turned on; everything is drawn from the same data the libraries use.
+ */
+import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import { EARTH_RADIUS_KM, MAP_BOUNDS, MAP_LEVELS } from './map-data.ts';
+
+interface Props {
+  locale: Locale;
+  layout?: 'inline' | 'split';
+}
+
+const { locale, layout = 'inline' } = Astro.props;
+const explorerHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${locale === 'fr' ? '/fr' : ''}/map/`;
+const s = (key: string) => t(locale, key as UiKey);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const strings = Object.fromEntries(
+  [
+    'map.outside',
+    'map.none',
+    'map.loading',
+    'map.km',
+    'map.km2',
+    'map.latitude',
+    'map.longitude',
+    'map.area',
+    'map.distance',
+    'map.nearest',
+    'map.noMatch',
+    'map.contains',
+    ...MAP_LEVELS.map((level) => `places.level.${level}`),
+  ].map((key) => [key, s(key)]),
+);
+const config = {
+  base,
+  radiusKm: EARTH_RADIUS_KM,
+  bounds: MAP_BOUNDS,
+  strings,
+};
+---
+
+<div class="mg-map not-content" data-map data-layout={layout} data-config={JSON.stringify(config)}>
+  <div class="mg-map-stage">
+    <div class="mg-map-leaflet" data-stage></div>
+    <canvas data-canvas class="mg-map-canvas" role="img" aria-label={s('map.hint')}></canvas>
+    <button type="button" class="mg-map-fit" data-fit aria-label={s('map.fit')}>
+      &#9635;
+    </button>
+    <p class="mg-map-cursor">
+      <span>{s('map.cursor')}</span> <code data-cursor>-</code>
+    </p>
+    <p class="mg-map-status" data-status hidden>
+      {s('map.loading')}
+    </p>
+  </div>
+  <p class="mg-map-hint">
+    {s('map.hint')}
+    {layout === 'inline' && <a href={explorerHref}>{s('map.fullscreen')}</a>}
+  </p>
+  <div class="mg-map-side">
+    <slot name="top" />
+    <label class="mg-map-level">
+      {s('map.level')}
+      <select data-level>
+        {MAP_LEVELS.map((level) => (
+          <option value={level} selected={level === 'region'}>
+            {s(`places.level.${level}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+    <div class="mg-map-search">
+      <label for="mg-map-search-input">{s('map.search')}</label>
+      <input
+        id="mg-map-search-input"
+        type="search"
+        data-search
+        autocomplete="off"
+        placeholder={s('map.searchPlaceholder')}
+      />
+      <ul class="mg-map-matches" data-matches></ul>
+    </div>
+    <fieldset class="mg-map-layers">
+      <legend>{s('map.layers')}</legend>
+      <label>
+        <input type="checkbox" data-layer="bounds" checked /> {s('map.bounds')}
+      </label>
+      <label>
+        <input type="checkbox" data-layer="basemap" checked /> {s('map.basemap')}
+      </label>
+      {MAP_LEVELS.map((level) => (
+        <label>
+          <input type="checkbox" data-layer={`${level}-shape`} />
+          {s(`map.shapes.${level}`)}
+        </label>
+      ))}
+      {MAP_LEVELS.map((level) => (
+        <label>
+          <input type="checkbox" data-layer={`${level}-points`} />
+          {s(`map.points.${level}`)}
+        </label>
+      ))}
+    </fieldset>
+    <div class="mg-map-result" data-result aria-live="polite">
+      <h3>{s('map.result')}</h3>
+      <p data-empty>{s('map.empty')}</p>
+      <dl data-answer hidden></dl>
+    </div>
+  </div>
+</div>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  type Level = 'region' | 'district' | 'commune' | 'fokontany';
+  type Point = [string, string, number, number, number];
+  type Box = [number, number, number, number];
+  type Part = { rings: number[][]; flat: Float64Array[]; box: Box };
+  type Shape = { code: string; parts: Part[] };
+  type Config = {
+    base: string;
+    radiusKm: number;
+    bounds: Record<'minLatitude' | 'maxLatitude' | 'minLongitude' | 'maxLongitude', number>;
+    strings: Record<string, string>;
+  };
+
+  const LEVELS: Level[] = ['region', 'district', 'commune', 'fokontany'];
+  const POINT_COLORS: Record<Level, string> = {
+    region: '#b42318',
+    district: '#175cd3',
+    commune: '#067647',
+    fokontany: '#6d28d9',
+  };
+  const POINT_RADIUS: Record<Level, number> = {
+    region: 5,
+    district: 3.5,
+    commune: 2.5,
+    fokontany: 1.5,
+  };
+  const SHAPE_STROKE: Record<Level, string> = {
+    region: 'rgba(30, 30, 30, 0.95)',
+    district: 'rgba(30, 30, 30, 0.75)',
+    commune: 'rgba(30, 30, 30, 0.6)',
+    fokontany: 'rgba(30, 30, 30, 0.5)',
+  };
+  const SHAPE_FILL = 'rgba(234, 179, 8, 0.15)';
+  const BOUNDS_COLOR = '#b45309';
+  const MAX_MATCHES = 40;
+  const ZOOM_BY_LEVEL: Record<Level, number> = {
+    region: 7,
+    district: 9,
+    commune: 11,
+    fokontany: 13,
+  };
+  const MARK_COLOR = '#111111';
+  const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const TILES_ATTRIBUTION =
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const MIN_ZOOM = 5;
+  const MAX_ZOOM = 18;
+  const BOUNDS_PADDING = 1;
+  const CANVAS_PADDING = 0.25;
+  const PADDING_SIDES = 2;
+  const MIN_SHAPE_PIXELS = 3;
+  const VERTICES_PER_PIXEL = 2;
+  const MIN_VERTICES = 6;
+  const TILE_SIZE = 256;
+  const FULL_TURN_DEGREES = 360;
+  const HALF_TURN_DEGREES = 180;
+  const QUARTER = 4;
+  const DEGREES_TO_RADIANS = Math.PI / 180;
+  const DISTANCE_DECIMALS = 3;
+  const COORDINATE_DECIMALS = 5;
+  const HALF = 2;
+  const MARK_RADIUS = 7;
+  const MARK_ARM = 11;
+  const DASH: [number, number] = [8, 5];
+
+  function element<T extends Element>(root: ParentNode, selector: string): T {
+    const found = root.querySelector<T>(selector);
+    if (found === null) throw new Error(`Missing ${selector} in the map.`);
+    return found;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-map]')) startMap(root);
+
+  function boxOf(outer: number[]): Box {
+    const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let index = 0; index < outer.length; index += HALF) {
+      const longitude = outer[index] as number;
+      const latitude = outer[index + 1] as number;
+      box[0] = Math.min(box[0], longitude);
+      box[1] = Math.min(box[1], latitude);
+      box[2] = Math.max(box[2], longitude);
+      box[3] = Math.max(box[3], latitude);
+    }
+    return box;
+  }
+
+  function normalizedX(longitude: number): number {
+    return (longitude + HALF_TURN_DEGREES) / FULL_TURN_DEGREES;
+  }
+
+  function normalizedY(latitude: number): number {
+    const angle = Math.PI / QUARTER + (latitude * Math.PI) / (HALF_TURN_DEGREES * HALF);
+    return 0.5 - Math.log(Math.tan(angle)) / (Math.PI * HALF);
+  }
+
+  function flatten(ring: number[]): Float64Array {
+    const flat = new Float64Array(ring.length);
+    for (let index = 0; index < ring.length; index += HALF) {
+      flat[index] = normalizedX(ring[index] as number);
+      flat[index + 1] = normalizedY(ring[index + 1] as number);
+    }
+    return flat;
+  }
+
+  function flattenPoints(list: Point[]): Float64Array {
+    const flat = new Float64Array(list.length * HALF);
+    list.forEach((point, index) => {
+      flat[index * HALF] = normalizedX(point[3]);
+      flat[index * HALF + 1] = normalizedY(point[2]);
+    });
+    return flat;
+  }
+
+  function toShapes(raw: Record<string, number[][][]>): Shape[] {
+    return Object.entries(raw).map(([code, polygons]) => ({
+      code,
+      parts: polygons.map((rings) => ({
+        rings,
+        flat: rings.map(flatten),
+        box: boxOf(rings[0] ?? []),
+      })),
+    }));
+  }
+
+  function ringContains(ring: number[], latitude: number, longitude: number): boolean {
+    let inside = false;
+    const count = ring.length / HALF;
+    for (let current = 0, previous = count - 1; current < count; previous = current, current += 1) {
+      const currentLon = ring[current * HALF] as number;
+      const currentLat = ring[current * HALF + 1] as number;
+      const previousLon = ring[previous * HALF] as number;
+      const previousLat = ring[previous * HALF + 1] as number;
+      const crosses =
+        currentLat > latitude !== previousLat > latitude &&
+        longitude <
+          ((previousLon - currentLon) * (latitude - currentLat)) / (previousLat - currentLat) +
+            currentLon;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  function boxHolds(box: Box, latitude: number, longitude: number): boolean {
+    return longitude >= box[0] && longitude <= box[2] && latitude >= box[1] && latitude <= box[3];
+  }
+
+  function partHolds(part: Part, latitude: number, longitude: number): boolean {
+    const [outer, ...holes] = part.rings;
+    return (
+      boxHolds(part.box, latitude, longitude) &&
+      outer !== undefined &&
+      ringContains(outer, latitude, longitude) &&
+      !holes.some((hole) => ringContains(hole, latitude, longitude))
+    );
+  }
+
+  function containing(shapes: Shape[], latitude: number, longitude: number): string | undefined {
+    return shapes.find((shape) => shape.parts.some((part) => partHolds(part, latitude, longitude)))
+      ?.code;
+  }
+
+  function row(label: string, value: string): string {
+    return `<dt>${label}</dt><dd>${value}</dd>`;
+  }
+
+  function startMap(root: HTMLElement): void {
+    const config: Config = JSON.parse(root.dataset['config'] ?? '{}');
+    const stage = element<HTMLElement>(root, '[data-stage]');
+    const canvas = element<HTMLCanvasElement>(root, '[data-canvas]');
+    const context = canvas.getContext('2d');
+    if (context === null) return;
+    const status = element<HTMLElement>(root, '[data-status]');
+    const cursor = element<HTMLElement>(root, '[data-cursor]');
+    const answer = element<HTMLElement>(root, '[data-answer]');
+    const empty = element<HTMLElement>(root, '[data-empty]');
+    const levelSelect = element<HTMLSelectElement>(root, '[data-level]');
+    const searchInput = element<HTMLInputElement>(root, '[data-search]');
+    const matches = element<HTMLElement>(root, '[data-matches]');
+    const points: Partial<Record<Level, Point[]>> = {};
+    const projected: Partial<Record<Level, Float64Array>> = {};
+    const shapes: Partial<Record<Level, Shape[]>> = {};
+    const shown = new Set<string>();
+    let marked: { latitude: number; longitude: number } | undefined;
+    let isFramePending = false;
+
+    const { bounds } = config;
+    const edges = L.latLngBounds(
+      [bounds.minLatitude, bounds.minLongitude],
+      [bounds.maxLatitude, bounds.maxLongitude],
+    );
+    const map = L.map(stage, {
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
+      maxBounds: edges.pad(BOUNDS_PADDING),
+      zoomSnap: 0.25,
+      zoomAnimation: false,
+    });
+    const tiles = L.tileLayer(TILES_URL, {
+      attribution: TILES_ATTRIBUTION,
+      maxZoom: MAX_ZOOM,
+    });
+    map.fitBounds(edges);
+    map.getPane('overlayPane')?.append(canvas);
+
+    const canvasOrigin = { x: 0, y: 0 };
+    const frame = { size: 0, left: 0, top: 0 };
+
+    function startFrame(): void {
+      const corner = map.project(map.containerPointToLatLng([0, 0]));
+      frame.size = TILE_SIZE * 2 ** map.getZoom();
+      frame.left = corner.x - canvasOrigin.x;
+      frame.top = corner.y - canvasOrigin.y;
+    }
+
+    const screenX = (x: number): number => x * frame.size - frame.left;
+    const screenY = (y: number): number => y * frame.size - frame.top;
+    const toScreen = (latitude: number, longitude: number): [number, number] => [
+      screenX(normalizedX(longitude)),
+      screenY(normalizedY(latitude)),
+    ];
+
+    function placeCanvas(): void {
+      const ratio = window.devicePixelRatio || 1;
+      const size = map.getSize();
+      const margin = { x: size.x * CANVAS_PADDING, y: size.y * CANVAS_PADDING };
+      const width = size.x * (1 + PADDING_SIDES * CANVAS_PADDING);
+      const height = size.y * (1 + PADDING_SIDES * CANVAS_PADDING);
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      canvasOrigin.x = margin.x;
+      canvasOrigin.y = margin.y;
+      L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([-margin.x, -margin.y]));
+      context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function isVisible(box: Box, view: L.LatLngBounds): boolean {
+      return (
+        box[2] >= view.getWest() &&
+        box[0] <= view.getEast() &&
+        box[3] >= view.getSouth() &&
+        box[1] <= view.getNorth()
+      );
+    }
+
+    function pixelSize(box: Box): number {
+      const [left, top] = toScreen(box[3], box[0]);
+      const [right, bottom] = toScreen(box[1], box[2]);
+      return Math.max(right - left, bottom - top);
+    }
+
+    function traceRing(ring: Float64Array, stride: number): void {
+      const step = stride * HALF;
+      for (let index = 0; index < ring.length; index += step) {
+        const px = screenX(ring[index] as number);
+        const py = screenY(ring[index + 1] as number);
+        if (index === 0) context?.moveTo(px, py);
+        else context?.lineTo(px, py);
+      }
+      context?.closePath();
+    }
+
+    function strideFor(vertexCount: number, pixels: number): number {
+      const budget = Math.max(MIN_VERTICES, Math.floor(pixels * VERTICES_PER_PIXEL));
+      return Math.max(1, Math.ceil(vertexCount / budget));
+    }
+
+    function tracePart(part: Part, view: L.LatLngBounds): void {
+      if (!isVisible(part.box, view)) return;
+      const pixels = pixelSize(part.box);
+      if (pixels < MIN_SHAPE_PIXELS) return;
+      for (const ring of part.flat) traceRing(ring, strideFor(ring.length / HALF, pixels));
+    }
+
+    function drawShapes(level: Level, view: L.LatLngBounds): void {
+      const levelShapes = shapes[level];
+      if (levelShapes === undefined || context === null) return;
+      context.lineWidth = 1;
+      context.strokeStyle = SHAPE_STROKE[level];
+      context.fillStyle = SHAPE_FILL;
+      context.beginPath();
+      for (const shape of levelShapes) for (const part of shape.parts) tracePart(part, view);
+      if (level === 'region') context.fill('evenodd');
+      context.stroke();
+    }
+
+    function drawBounds(): void {
+      if (context === null) return;
+      const [left, top] = toScreen(bounds.maxLatitude, bounds.minLongitude);
+      const [right, bottom] = toScreen(bounds.minLatitude, bounds.maxLongitude);
+      context.save();
+      context.setLineDash(DASH);
+      context.lineWidth = 2;
+      context.strokeStyle = BOUNDS_COLOR;
+      context.strokeRect(left, top, right - left, bottom - top);
+      context.restore();
+    }
+
+    function drawPoints(level: Level, view: L.LatLngBounds): void {
+      const flat = projected[level];
+      if (flat === undefined || context === null) return;
+      context.fillStyle = POINT_COLORS[level];
+      const radius = POINT_RADIUS[level];
+      const [west, north] = [normalizedX(view.getWest()), normalizedY(view.getNorth())];
+      const [east, south] = [normalizedX(view.getEast()), normalizedY(view.getSouth())];
+      context.beginPath();
+      for (let index = 0; index < flat.length; index += HALF) {
+        const x = flat[index] as number;
+        const y = flat[index + 1] as number;
+        if (x < west || x > east || y < north || y > south) continue;
+        const px = screenX(x);
+        const py = screenY(y);
+        context.moveTo(px + radius, py);
+        context.arc(px, py, radius, 0, Math.PI * HALF);
+      }
+      context.fill();
+    }
+
+    function drawMark(): void {
+      if (marked === undefined || context === null) return;
+      const [px, py] = toScreen(marked.latitude, marked.longitude);
+      context.strokeStyle = MARK_COLOR;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(px, py, MARK_RADIUS, 0, Math.PI * HALF);
+      context.moveTo(px - MARK_ARM, py);
+      context.lineTo(px + MARK_ARM, py);
+      context.moveTo(px, py - MARK_ARM);
+      context.lineTo(px, py + MARK_ARM);
+      context.stroke();
+    }
+
+    function paint(): void {
+      isFramePending = false;
+      if (context === null) return;
+      placeCanvas();
+      startFrame();
+      const view = map.getBounds().pad(CANVAS_PADDING * PADDING_SIDES);
+      for (const level of LEVELS) if (shown.has(`${level}-shape`)) drawShapes(level, view);
+      if (shown.has('bounds')) drawBounds();
+      for (const level of [...LEVELS].reverse())
+        if (shown.has(`${level}-points`)) drawPoints(level, view);
+      drawMark();
+    }
+
+    function draw(): void {
+      if (isFramePending) return;
+      isFramePending = true;
+      requestAnimationFrame(paint);
+    }
+
+    async function fetchJson<T>(url: string): Promise<T> {
+      status.hidden = false;
+      try {
+        return (await (await fetch(url)).json()) as T;
+      } finally {
+        status.hidden = true;
+      }
+    }
+
+    async function ensurePoints(level: Level): Promise<Point[]> {
+      if (points[level] === undefined) {
+        const list = await fetchJson<Point[]>(`${config.base}/data/places-points-${level}.json`);
+        points[level] = list;
+        projected[level] = flattenPoints(list);
+      }
+      return points[level] as Point[];
+    }
+
+    async function ensureShapes(level: Level): Promise<Shape[]> {
+      if (shapes[level] === undefined) {
+        const raw = await fetchJson<{ shapes: Record<string, number[][][]> }>(
+          `${config.base}/data/places-shapes-${level}.json`,
+        );
+        shapes[level] = toShapes(raw.shapes);
+      }
+      return shapes[level] as Shape[];
+    }
+
+    function haversineKm(fromLat: number, fromLon: number, toLat: number, toLon: number): number {
+      const lat1 = fromLat * DEGREES_TO_RADIANS;
+      const lat2 = toLat * DEGREES_TO_RADIANS;
+      const halfLat = (lat2 - lat1) / HALF;
+      const halfLon = ((toLon - fromLon) * DEGREES_TO_RADIANS) / HALF;
+      const chord =
+        Math.sin(halfLat) ** HALF + Math.cos(lat1) * Math.cos(lat2) * Math.sin(halfLon) ** HALF;
+      return HALF * config.radiusKm * Math.atan2(Math.sqrt(chord), Math.sqrt(1 - chord));
+    }
+
+    function isInside(latitude: number, longitude: number): boolean {
+      return edges.contains([latitude, longitude]);
+    }
+
+    function describe(point: Point, level: Level, distanceKm: number): string {
+      const strings = config.strings;
+      return [
+        row(
+          strings['map.nearest'] ?? '',
+          `${strings[`places.level.${level}`] ?? level}: <code>${point[0]}</code> ${point[1]}`,
+        ),
+        row(strings['map.latitude'] ?? '', String(point[2])),
+        row(strings['map.longitude'] ?? '', String(point[3])),
+        row(strings['map.area'] ?? '', `${String(point[4])} ${strings['map.km2'] ?? ''}`),
+        row(
+          strings['map.distance'] ?? '',
+          `${distanceKm.toFixed(DISTANCE_DECIMALS)} ${strings['map.km'] ?? ''}`,
+        ),
+      ].join('');
+    }
+
+    function nearestPoint(
+      levelPoints: Point[],
+      latitude: number,
+      longitude: number,
+    ): { point: Point; distance: number } {
+      return levelPoints.reduce(
+        (best, point) => {
+          const distance = haversineKm(latitude, longitude, point[2], point[3]);
+          return distance < best.distance ? { point, distance } : best;
+        },
+        { point: levelPoints[0] as Point, distance: Infinity },
+      );
+    }
+
+    async function ask(latitude: number, longitude: number): Promise<void> {
+      marked = { latitude, longitude };
+      empty.hidden = true;
+      answer.hidden = false;
+      const strings = config.strings;
+      const head = `${row(strings['map.latitude'] ?? '', latitude.toFixed(COORDINATE_DECIMALS))}${row(strings['map.longitude'] ?? '', longitude.toFixed(COORDINATE_DECIMALS))}`;
+      if (!isInside(latitude, longitude)) {
+        answer.innerHTML = `${head}<dt>OUT_OF_RANGE</dt><dd>${strings['map.outside'] ?? ''}</dd>`;
+        draw();
+        return;
+      }
+      const level = levelSelect.value as Level;
+      const levelPoints = await ensurePoints(level);
+      const nearest = nearestPoint(levelPoints, latitude, longitude);
+      const code = containing(await ensureShapes(level), latitude, longitude);
+      const place = levelPoints.find((point) => point[0] === code);
+      const inside =
+        place === undefined
+          ? `<dd>${strings['map.none'] ?? ''}</dd>`
+          : `<dd><code>${place[0]}</code> ${place[1]}</dd>`;
+      answer.innerHTML = `${head}${describe(nearest.point, level, nearest.distance)}<dt>${strings['map.contains'] ?? ''}</dt>${inside}`;
+      draw();
+    }
+
+    function normalize(text: string): string {
+      return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function matchItem(point: Point, level: Level): HTMLLIElement {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${point[1]} (${point[0]})`;
+      button.addEventListener('click', () => {
+        map.setView([point[2], point[3]], ZOOM_BY_LEVEL[level]);
+        void ask(point[2], point[3]);
+      });
+      item.append(button);
+      return item;
+    }
+
+    async function showMatches(): Promise<void> {
+      const query = normalize(searchInput.value.trim());
+      matches.replaceChildren();
+      if (query === '') return;
+      const level = levelSelect.value as Level;
+      const found = (await ensurePoints(level))
+        .filter((point) => normalize(`${point[1]} ${point[0]}`).includes(query))
+        .slice(0, MAX_MATCHES);
+      if (found.length === 0) {
+        const none = document.createElement('li');
+        none.textContent = config.strings['map.noMatch'] ?? '';
+        matches.append(none);
+        return;
+      }
+      matches.append(...found.map((point) => matchItem(point, level)));
+    }
+
+    async function applyLayer(checkbox: HTMLInputElement): Promise<void> {
+      const layer = checkbox.dataset['layer'] ?? '';
+      if (!checkbox.checked) shown.delete(layer);
+      else {
+        shown.add(layer);
+        if (layer.endsWith('-points')) await ensurePoints(layer.replace('-points', '') as Level);
+        if (layer.endsWith('-shape')) await ensureShapes(layer.replace('-shape', '') as Level);
+        if (layer === 'basemap') tiles.addTo(map);
+      }
+      if (layer === 'basemap' && !checkbox.checked) tiles.remove();
+      draw();
+    }
+
+    for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
+      checkbox.addEventListener('change', () => void applyLayer(checkbox));
+      if (checkbox.checked) void applyLayer(checkbox);
+    }
+
+    function showOnly(level: Level): void {
+      for (const checkbox of root.querySelectorAll<HTMLInputElement>('[data-layer]')) {
+        const layer = checkbox.dataset['layer'] ?? '';
+        if (layer === 'bounds' || layer === 'basemap') continue;
+        const isChosen = layer === `${level}-shape` || layer === `${level}-points`;
+        if (checkbox.checked === isChosen) continue;
+        checkbox.checked = isChosen;
+        checkbox.dispatchEvent(new Event('change'));
+      }
+    }
+
+    map.on('moveend zoomend resize', draw);
+    map.on('click', (event: L.LeafletMouseEvent) => void ask(event.latlng.lat, event.latlng.lng));
+    map.on('mousemove', (event: L.LeafletMouseEvent) => {
+      cursor.textContent = `${event.latlng.lat.toFixed(COORDINATE_DECIMALS)}, ${event.latlng.lng.toFixed(COORDINATE_DECIMALS)}`;
+    });
+    searchInput.addEventListener('input', () => void showMatches());
+    levelSelect.addEventListener('change', () => {
+      showOnly(levelSelect.value as Level);
+      void showMatches();
+      if (marked !== undefined) void ask(marked.latitude, marked.longitude);
+    });
+    new ResizeObserver(() => map.invalidateSize()).observe(stage);
+    root.querySelector('[data-fit]')?.addEventListener('click', () => map.fitBounds(edges));
+    showOnly(levelSelect.value as Level);
+    draw();
+  }
+</script>
+
+<style>
+  .mg-map {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 1.5rem;
+  }
+
+  .mg-map-stage {
+    position: relative;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map-leaflet {
+    height: min(80vh, 42rem);
+    cursor: crosshair;
+  }
+
+  .mg-map-canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .mg-map-fit {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    z-index: 1000;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    cursor: pointer;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-cursor,
+  .mg-map-status {
+    position: absolute;
+    left: 0.5rem;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    z-index: 1000;
+    border-radius: 0.375rem;
+    font-size: var(--sl-text-xs);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-cursor {
+    bottom: 0.5rem;
+  }
+
+  .mg-map-status {
+    top: 0.5rem;
+  }
+
+  .mg-map-hint a {
+    margin-inline-start: 0.5rem;
+    font-weight: 600;
+  }
+
+  .mg-map-search {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mg-map-search label {
+    font-weight: 600;
+  }
+
+  .mg-map-search input {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-matches {
+    display: grid;
+    max-height: 12rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    font-size: var(--sl-text-sm);
+  }
+
+  .mg-map-matches :global(button) {
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    text-align: start;
+    cursor: pointer;
+    color: var(--sl-color-white);
+    background: transparent;
+  }
+
+  .mg-map-matches :global(button:hover) {
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map[data-layout='split'] {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    gap: 0;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-stage {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-leaflet {
+    height: 100%;
+  }
+
+  .mg-map[data-layout='split'] .mg-map-side {
+    grid-column: 1;
+    grid-row: 1;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--sl-color-hairline);
+  }
+
+  .mg-map[data-layout='split'] .mg-map-hint {
+    display: none;
+  }
+
+  @media (max-width: 50rem) {
+    .mg-map[data-layout='split'] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 55dvh auto;
+      height: auto;
+    }
+
+    .mg-map[data-layout='split'] .mg-map-stage {
+      grid-column: 1;
+    }
+
+    .mg-map[data-layout='split'] .mg-map-side {
+      grid-column: 1;
+      grid-row: 2;
+    }
+  }
+
+  .mg-map-hint {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+
+  .mg-map-side {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .mg-map-layers label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .mg-map-layers {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+  }
+
+  .mg-map-layers legend {
+    padding-inline: 0.25rem;
+    font-weight: 600;
+  }
+
+  .mg-map-level {
+    display: grid;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  .mg-map-level select {
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.375rem;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+  }
+
+  .mg-map-result {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--sl-color-gray-6);
+  }
+
+  .mg-map-result h3 {
+    margin: 0 0 0.5rem;
+    font-size: var(--sl-text-base);
+  }
+
+  .mg-map-result p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+
+  .mg-map-result dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+
+  .mg-map-result dt {
+    color: var(--sl-color-gray-3);
+  }
+
+  .mg-map-result dd {
+    margin: 0;
+  }
+</style>

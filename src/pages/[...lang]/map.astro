@@ -1,0 +1,57 @@
+---
+/**
+ * Full-screen places explorer (outside the Starlight layout), one page per locale: /map/ and
+ * /fr/map/. Filters and data on the left, the map filling the right.
+ */
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import PlaceMap from '../../components/places/PlaceMap.astro';
+import { BRAND_COLOR } from '../../config/brand.ts';
+import { localePath, t, toLocale } from '../../i18n/ui.ts';
+import '../../styles/explorer.css';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const locale = toLocale(Astro.params.lang);
+const title = t(locale, 'map.explorer');
+const docsHref = localePath(locale, '/docs/address/places/map/');
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | malagasy-address</title>
+    <link rel="icon" href={`${import.meta.env.BASE_URL}brand/favicon-32.png`} type="image/png" />
+    <meta name="theme-color" content={BRAND_COLOR} />
+    <script is:inline>
+      (() => {
+        const readStoredTheme = () => {
+          try {
+            return localStorage.getItem('starlight-theme') || 'auto';
+          } catch {
+            return 'auto';
+          }
+        };
+        const stored = readStoredTheme();
+        const dark =
+          stored === 'dark' ||
+          (stored === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <PlaceMap locale={locale} layout="split">
+      <Fragment slot="top">
+        <a class="mg-explorer-back" href={docsHref}>
+          &larr; {t(locale, 'map.back')}
+        </a>
+        <h1 class="mg-explorer-title">{title}</h1>
+      </Fragment>
+    </PlaceMap>
+  </body>
+</html>

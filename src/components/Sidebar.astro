@@ -1,0 +1,33 @@
+---
+/**
+ * Sidebar with the search box on top. The header keeps its own
+ * search on small screens and on pages without a sidebar.
+ */
+import Search from '@astrojs/starlight/components/Search.astro';
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+---
+
+<div class="mg-sidebar-search print:hidden">
+  <Search />
+</div>
+<Default>
+  <slot />
+</Default>
+
+<style>
+  .mg-sidebar-search {
+    display: none;
+  }
+
+  @media (min-width: 50rem) {
+    .mg-sidebar-search {
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .mg-sidebar-search :global(site-search),
+    .mg-sidebar-search :global(button) {
+      width: 100%;
+    }
+  }
+</style>

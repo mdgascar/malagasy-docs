@@ -11,7 +11,12 @@ export const links = {
   php: 'https://github.com/mdgascar/malagasy-intl-php',
   laravel: 'https://github.com/mdgascar/malagasy-intl-laravel',
   symfony: 'https://github.com/mdgascar/malagasy-intl-symfony',
-  docs: 'https://github.com/mdgascar/malagasy-intl-docs',
+  addressSpec: 'https://github.com/mdgascar/malagasy-address-spec',
+  addressJs: 'https://github.com/mdgascar/malagasy-address-js',
+  addressPhp: 'https://github.com/mdgascar/malagasy-address-php',
+  docs: 'https://github.com/mdgascar/malagasy-docs',
   npm: 'https://www.npmjs.com/package/@mdgascar/malagasy-intl',
   packagist: 'https://packagist.org/packages/mdgascar/malagasy-intl',
+  npmPlaces: 'https://www.npmjs.com/package/@mdgascar/places',
+  packagistAddress: 'https://packagist.org/packages/mdgascar/malagasy-address',
 } as const;

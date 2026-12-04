@@ -1,6 +1,6 @@
 ---
 /**
- * Header laid out like tailwindcss.com/docs: logo + version, search, Docs · Play · Spec, then
+ * Header laid out like tailwindcss.com/docs: logo + version, search, Intl · Address · Play, then
  * GitHub, theme and language. Starlight's own pieces are reused so search and menus keep working.
  */
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
@@ -13,19 +13,16 @@ import { localePath, t, toLocale } from '../i18n/ui.ts';
 
 const locale = toLocale(Astro.locals.starlightRoute.locale);
 const current = Astro.url.pathname;
-const nav = [
+const projects = [
+  { label: t(locale, 'home.intl'), href: localePath(locale, '/docs/intl/'), match: '/docs/intl/' },
   {
-    label: t(locale, 'nav.docs'),
-    href: localePath(locale, '/docs/installation/using-npm/'),
-    match: '/docs/',
+    label: t(locale, 'home.address'),
+    href: localePath(locale, '/docs/address/'),
+    match: '/docs/address/',
   },
-  { label: t(locale, 'nav.play'), href: localePath(locale, '/play/'), match: '/play/' },
-  { label: t(locale, 'nav.spec'), href: localePath(locale, '/docs/spec/'), match: '/docs/spec/' },
 ];
-const isActive = (match: string) =>
-  match === '/docs/'
-    ? current.includes('/docs/') && !current.includes('/docs/spec/')
-    : current.includes(match);
+const play = { label: t(locale, 'nav.play'), href: localePath(locale, '/play/'), match: '/play/' };
+const isActive = (match: string) => current.includes(match);
 ---
 
 <div class="mg-header">
@@ -39,11 +36,21 @@ const isActive = (match: string) =>
     <Search />
   </div>
   <nav class="mg-nav sl-hidden md:sl-flex print:hidden" aria-label={t(locale, 'a11y.siteNav')}>
-    {nav.map((item) => (
-      <a href={item.href} aria-current={isActive(item.match) ? 'page' : undefined}>
-        {item.label}
-      </a>
-    ))}
+    <details class="mg-projects" data-projects>
+      <summary>{t(locale, 'nav.project')}</summary>
+      <ul>
+        {projects.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.match) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    <a href={play.href} aria-current={isActive(play.match) ? 'page' : undefined}>
+      {play.label}
+    </a>
   </nav>
   <div class="mg-actions sl-hidden md:sl-flex print:hidden">
     <span class="mg-divider" aria-hidden="true"></span>
@@ -52,6 +59,29 @@ const isActive = (match: string) =>
     <LanguageSelect />
   </div>
 </div>
+
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-projects]');
+  document.addEventListener('click', (event) => {
+    for (const menu of menus) if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+  const HOVER_CLOSE_DELAY_MS = 150;
+  for (const menu of menus) {
+    let closing: ReturnType<typeof setTimeout> | undefined;
+    menu.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closing);
+      menu.open = true;
+    });
+    menu.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      closing = setTimeout(() => (menu.open = false), HOVER_CLOSE_DELAY_MS);
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') for (const menu of menus) menu.open = false;
+  });
+</script>
 
 <style>
   .mg-header {
@@ -70,12 +100,12 @@ const isActive = (match: string) =>
   }
 
   .mg-version {
-    border-radius: 999px;
+    border-radius: 0.375rem;
     padding: 0.125rem 0.5rem;
     background: var(--sl-color-gray-6);
     color: var(--sl-color-gray-2);
     font-size: var(--sl-text-xs);
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -85,8 +115,23 @@ const isActive = (match: string) =>
     justify-content: center;
   }
 
+  @media (min-width: 50rem) {
+    :global(body:has(.sidebar-pane) .mg-search) {
+      display: none;
+    }
+
+    :global(body:has(.sidebar-pane) .mg-brand),
+    :global(body:has(.sidebar-pane) .mg-actions) {
+      flex: 1;
+    }
+
+    :global(body:has(.sidebar-pane) .mg-actions) {
+      justify-content: flex-end;
+    }
+  }
+
   .mg-nav {
-    gap: 1.25rem;
+    gap: 1.5rem;
     font-size: var(--sl-text-sm);
     font-weight: 500;
   }
@@ -102,7 +147,54 @@ const isActive = (match: string) =>
   }
 
   .mg-nav a[aria-current='page'] {
-    color: var(--sl-color-accent-high);
+    color: var(--sl-color-white);
+  }
+
+  .mg-projects {
+    position: relative;
+  }
+
+  .mg-projects summary {
+    cursor: pointer;
+    color: var(--sl-color-gray-2);
+    list-style: none;
+  }
+
+  .mg-projects summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mg-projects summary::after {
+    content: ' \25BE';
+  }
+
+  .mg-projects summary:hover,
+  .mg-projects[open] summary {
+    color: var(--sl-color-white);
+  }
+
+  .mg-projects ul {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 0;
+    z-index: 10;
+    min-width: 10rem;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+  }
+
+  .mg-projects li a {
+    display: block;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+  }
+
+  .mg-projects li a:hover {
+    background: var(--sl-color-gray-6);
   }
 
   .mg-actions {

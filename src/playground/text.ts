@@ -43,6 +43,7 @@ export function playgroundText(locale: Locale): PlaygroundText {
       phone: t(locale, 'play.module.phone'),
       ariary: t(locale, 'play.module.ariary'),
       date: t(locale, 'play.module.date'),
+      places: t(locale, 'play.module.places'),
     },
   };
 }

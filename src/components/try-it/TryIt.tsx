@@ -5,6 +5,9 @@
 import { useMemo, useState } from 'react';
 import { toHash } from '../../playground/share.ts';
 import type { ModuleId } from '../../playground/types.ts';
+
+/** The modules with a try-it box: the intl ones. */
+type TryModuleId = Exclude<ModuleId, 'places'>;
 import { ariary } from './ariary.ts';
 import { date } from './date.ts';
 import { phone } from './phone.ts';
@@ -35,7 +38,7 @@ export type TryVariant =
   | 'spellDateTime';
 
 interface Props {
-  readonly module: ModuleId;
+  readonly module: TryModuleId;
   /** Another call of the module; its main call when omitted. */
   readonly variant?: TryVariant | undefined;
   readonly initialInput?: string | undefined;
@@ -52,7 +55,7 @@ interface Props {
   };
 }
 
-const MODULES: Record<ModuleId, TryModule> = { words, phone, ariary, date };
+const MODULES: Record<TryModuleId, TryModule> = { words, phone, ariary, date };
 const VARIANTS: Record<TryVariant, TryModule> = {
   ordinal,
   readWords,

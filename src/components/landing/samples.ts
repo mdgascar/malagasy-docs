@@ -152,13 +152,6 @@ $receipt = [
   },
 ];
 
-const LANDING_SAMPLE_IDS: readonly string[] = ['ts', 'php'];
-
-/** The landing demo keeps one sample per language; the docs Frameworks page shows them all. */
-export const landingSamples: Sample[] = samples.filter((item) =>
-  LANDING_SAMPLE_IDS.includes(item.id),
-);
-
 /** A sample by id, for the docs Frameworks page. */
 export function sampleById(id: string): Sample {
   const found = samples.find((item) => item.id === id);

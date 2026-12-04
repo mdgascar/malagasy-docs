@@ -1,0 +1,119 @@
+---
+/**
+ * What you can do with places, one row each: what you have, the call, what you get. Every result
+ * comes from the library.
+ */
+import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import { flows } from './place-demo.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = (key: string) => t(locale, key as UiKey);
+---
+
+<div class="mg-flows not-content" role="list">
+  {flows.map((flow) => (
+    <div class="mg-flow" role="listitem">
+      <p class="mg-flow-goal">{s(`places.flow.${flow.id}`)}</p>
+      <div class="mg-flow-row">
+        <div class="mg-flow-cell">
+          <span class="mg-flow-label">{s('places.have')}</span>
+          <code>{flow.have}</code>
+        </div>
+        <span class="mg-flow-arrow" aria-hidden="true">
+          →
+        </span>
+        <div class="mg-flow-cell mg-flow-call">
+          <span class="mg-flow-label">{s('places.call')}</span>
+          <code>{flow.call}</code>
+        </div>
+        <span class="mg-flow-arrow" aria-hidden="true">
+          →
+        </span>
+        <div class="mg-flow-cell mg-flow-get">
+          <span class="mg-flow-label">{s('places.get')}</span>
+          <span>{flow.get}</span>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .mg-flows {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1.5rem;
+  }
+
+  .mg-flow {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--sl-color-hairline);
+  }
+
+  .mg-flow-goal {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .mg-flow-row {
+    display: grid;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 50rem) {
+    .mg-flow-row {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto minmax(0, 2fr);
+      align-items: center;
+    }
+  }
+
+  .mg-flow-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .mg-flow-cell code {
+    background: none;
+    padding: 0;
+    color: var(--sl-color-white);
+  }
+
+  .mg-flow-call {
+    box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
+  }
+
+  .mg-flow-call code {
+    color: var(--sl-color-white);
+  }
+
+  .mg-flow-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+
+  .mg-flow-arrow {
+    justify-self: center;
+    color: var(--sl-color-gray-3);
+    transform: rotate(90deg);
+  }
+
+  @media (min-width: 50rem) {
+    .mg-flow-arrow {
+      transform: none;
+    }
+  }
+</style>

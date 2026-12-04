@@ -1,0 +1,37 @@
+---
+title: Une spécification, tous les langages
+description: Chaque paquet malagasy-intl implémente la même spécification, avec des données aux sources officielles et des vecteurs de test communs. Une fonction donne donc la même réponse en JavaScript, en PHP et dans tout futur portage.
+kicker: Projet
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Comment ça marche
+
+Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-intl-spec) réunit, pour chaque module, les règles en langage courant, les données avec leur source officielle et la date de vérification, et les **vecteurs de test** : des entrées accompagnées du résultat exact, ou du code d’erreur, que chaque portage doit produire.
+
+```text
+malagasy-intl-spec           données, règles, tableaux d’API publique, vecteurs de test
+  ├─ malagasy-intl-js        embarque la spécification, génère ses tables, exécute chaque vecteur
+  └─ malagasy-intl-php       embarque la spécification, génère ses tables, exécute chaque vecteur
+```
+
+<CardGrid>
+  <Card title="Les tests font foi" icon="approve-check">
+    Un portage est complet quand il réussit tous les vecteurs et fournit chaque fonction du tableau d’API publique de chaque module.
+  </Card>
+  <Card title="Les mêmes codes d’erreur" icon="warning">
+    `INVALID_TYPE`, `OUT_OF_RANGE`, `INVALID_FORMAT` et `UNKNOWN_OPERATOR` ont le même sens dans tous les langages.
+  </Card>
+  <Card title="Trois façons de lire" icon="list-format">
+    `parse` lève une erreur, `safeParse` renvoie la valeur ou le code d’erreur, `tryParse` renvoie la valeur ou rien.
+  </Card>
+  <Card title="Une source pour chaque valeur" icon="open-book">
+    Pas de source, pas de fusion : les données viennent de textes de loi, d’autorités de régulation ou de dictionnaires reconnus.
+  </Card>
+</CardGrid>
+
+## Implémentations
+
+<LinkCard title="malagasy-intl-js" description="Paquets npm @mdgascar/*, ESM, CommonJS et types" href="https://github.com/mdgascar/malagasy-intl-js" />
+<LinkCard title="malagasy-intl-php" description="Paquet Composer mdgascar/malagasy-intl, PHP 8.3+" href="https://github.com/mdgascar/malagasy-intl-php" />

@@ -12,27 +12,3 @@ export const INVOICE = {
   paid: 'Voaloa',
   thanks: 'Misaotra !',
 };
-
-export const JS_STACKS = [
-  'React',
-  'Next.js',
-  'Vue',
-  'Nuxt',
-  'Angular',
-  'Svelte',
-  'Astro',
-  'Node.js',
-  'Bun',
-  'Deno',
-  'Express',
-  'Browser',
-];
-
-export const PHP_STACKS = ['PHP', 'Laravel', 'Symfony', 'WordPress', 'Slim', 'Laminas'];
-
-export const MODULE_SLUG = {
-  words: 'number-words',
-  phone: 'phone-number',
-  ariary: 'ariary',
-  date: 'date-time',
-};

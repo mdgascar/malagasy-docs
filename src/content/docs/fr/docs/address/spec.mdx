@@ -1,0 +1,23 @@
+---
+title: Une spécification, tous les langages
+description: Chaque paquet de Malagasy Address implémente la même spécification, avec des données issues d'une source publiée et des vecteurs de test communs, pour qu'une fonction donne la même réponse en JavaScript et en PHP.
+kicker: Projet
+---
+
+Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-address-spec) contient, pour chaque module, les règles en langage clair, les données avec leur source et la date de vérification, et les **vecteurs de test** : des entrées avec le résultat exact ou le code d'erreur que chaque portage doit produire.
+
+```text
+malagasy-address-spec           données, règles, tableaux d'API publique, vecteurs de test
+  ├─ malagasy-address-js        inclut la spécification, génère ses tables, exécute chaque vecteur
+  └─ malagasy-address-php       inclut la spécification, génère ses tables, exécute chaque vecteur
+```
+
+- **Les tests font foi.** Un portage est complet quand il passe tous les vecteurs et fournit toutes les fonctions du tableau d'API publique.
+- **Mêmes codes d'erreur.** `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` et `OUT_OF_RANGE` ont le même sens dans tous les langages.
+- **Une source pour chaque valeur.** Les données viennent de la liste COD-AB d'OCHA. Voir [Règles et sources](/malagasy-docs/fr/docs/address/places/rules/).
+
+## Implémentations
+
+- [malagasy-address-js](https://github.com/mdgascar/malagasy-address-js) : paquet npm `@mdgascar/places`
+- [malagasy-address-php](https://github.com/mdgascar/malagasy-address-php) : paquet Composer `mdgascar/malagasy-address`, PHP 8.3+
+- [malagasy-address-laravel](https://github.com/mdgascar/malagasy-address-laravel) et [malagasy-address-symfony](https://github.com/mdgascar/malagasy-address-symfony) : paquets pour les frameworks

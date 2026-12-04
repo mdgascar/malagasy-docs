@@ -3,8 +3,6 @@
  * Full-screen playground (outside the Starlight layout), one page per locale:
  * /play/ and /fr/play/.
  */
-import logoDark from '../../assets/brand/mark-dark.svg';
-import logoLight from '../../assets/brand/mark-light.svg';
 import { BRAND_COLOR } from '../../config/brand.ts';
 import { localePath, toLocale } from '../../i18n/ui.ts';
 import Playground from '../../playground/Playground.tsx';
@@ -52,8 +50,7 @@ const description = 'Try every malagasy-intl function live, in JavaScript and PH
       client:load
       text={text}
       homeHref={localePath(locale, '/')}
-      docsHref={localePath(locale, '/docs/installation/using-npm/')}
-      logo={{ light: logoLight.src, dark: logoDark.src }}
+      docsHref={localePath(locale, '/docs/intl/installation/using-npm/')}
     />
   </body>
 </html>

@@ -1,0 +1,604 @@
+---
+/**
+ * Five cards that show what the libraries write, as pictures: an amount, a phone number, the time
+ * of day, a number and a date. Every value comes from the library at build time.
+ */
+import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
+import { DAY_PARTS } from '../../../ports/js/packages/date-time/src/generated/date-formats.ts';
+import {
+  formatDate,
+  monthName,
+  spellTime,
+} from '../../../ports/js/packages/date-time/src/index.ts';
+import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
+import {
+  OPERATOR_NAMES,
+  formatPhone,
+  parsePhone,
+} from '../../../ports/js/packages/phone-number/src/index.ts';
+import { t, type Locale } from '../../i18n/ui.ts';
+import Icon from '../Icon.astro';
+import { AMOUNT, DATE, PHONE } from './samples.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const HOURS_PER_DAY = 24;
+const PERCENT = 100;
+const CLOCK_HOUR = 14;
+const CLOCK_MINUTE = 30;
+const MINUTES_PER_HOUR = 60;
+const NUMBER_EXAMPLE = 2026;
+
+const { locale } = Astro.props;
+const text = {
+  title: t(locale, 'home.show.title'),
+  lead: t(locale, 'home.show.lead'),
+  money: t(locale, 'home.show.money'),
+  moneyAbout: t(locale, 'home.show.money.about'),
+  phone: t(locale, 'home.show.phone'),
+  phoneAbout: t(locale, 'home.show.phone.about'),
+  time: t(locale, 'home.show.time'),
+  timeAbout: t(locale, 'home.show.time.about'),
+  number: t(locale, 'home.show.number'),
+  numberAbout: t(locale, 'home.show.number.about'),
+  date: t(locale, 'home.show.date'),
+  dateAbout: t(locale, 'home.show.date.about'),
+  country: t(locale, 'home.show.country'),
+  prefix: t(locale, 'home.show.prefix'),
+  line: t(locale, 'home.show.line'),
+};
+
+const [country = '', prefix = '', ...subscriber] = formatPhone(PHONE, 'international').split(' ');
+const phoneParts = [
+  { value: country, label: text.country },
+  { value: prefix, label: text.prefix },
+  { value: subscriber.join(' '), label: text.line },
+];
+const operatorId = parsePhone(PHONE).operator;
+const operator = OPERATOR_NAMES[operatorId];
+
+const runs = DAY_PARTS.reduce<{ word: string; hours: number }[]>((all, word) => {
+  const last = all.at(-1);
+  if (last?.word === word) return [...all.slice(0, -1), { word, hours: last.hours + 1 }];
+  return [...all, { word, hours: 1 }];
+}, []);
+const nowPercent = ((CLOCK_HOUR + CLOCK_MINUTE / MINUTES_PER_HOUR) / HOURS_PER_DAY) * PERCENT;
+const spokenTime = spellTime({ hour: CLOCK_HOUR, minute: CLOCK_MINUTE });
+const clock = `${String(CLOCK_HOUR)}:${String(CLOCK_MINUTE)}`;
+
+const numberWords = spell(NUMBER_EXAMPLE).split(' ');
+const month = monthName(Number(DATE.slice(5, 7)));
+const day = String(Number(DATE.slice(8, 10)));
+---
+
+<section class="mg-show" aria-labelledby="mg-show-title">
+  <h2 id="mg-show-title">
+    <Icon name="sparkles" size={22} /> {text.title}
+  </h2>
+  <p class="mg-show-lead">{text.lead}</p>
+  <div class="mg-show-grid">
+    <article class="mg-card mg-card-money">
+      <header>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="banknote" size={16} />
+          </span>
+          {text.money}
+        </h3>
+        <p class="mg-card-about">{text.moneyAbout}</p>
+      </header>
+      <div class="mg-card-visual">
+        <input
+          class="mg-input"
+          data-money
+          inputmode="numeric"
+          maxlength="12"
+          value={AMOUNT}
+          aria-label={text.money}
+        />
+        <p class="mg-big" data-money-big>
+          {formatAriary(AMOUNT)}
+        </p>
+        <p class="mg-said" lang="mg" data-money-said>
+          {spellAriary(AMOUNT)}
+        </p>
+      </div>
+    </article>
+
+    <article class="mg-card mg-card-phone">
+      <header>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="phone" size={16} />
+          </span>
+          {text.phone}
+        </h3>
+        <p class="mg-card-about">{text.phoneAbout}</p>
+      </header>
+      <div class="mg-card-visual">
+        <input
+          class="mg-input"
+          data-phone
+          inputmode="tel"
+          maxlength="20"
+          value={PHONE}
+          aria-label={text.phone}
+        />
+        <ol class="mg-phone-parts" data-phone-parts>
+          {phoneParts.map((part) => (
+            <li>
+              <span class="mg-phone-value">{part.value}</span>
+              <span class="mg-phone-label">{part.label}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="mg-operator" data-phone-operator data-operator={operatorId}>
+          <span aria-hidden="true"></span>
+          <b data-phone-name>{operator}</b>
+        </p>
+      </div>
+    </article>
+
+    <article class="mg-card mg-card-time">
+      <header>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="clock" size={16} />
+          </span>
+          {text.time}
+        </h3>
+        <p class="mg-card-about">{text.timeAbout}</p>
+      </header>
+      <div class="mg-card-visual">
+        <input
+          class="mg-range"
+          type="range"
+          min="0"
+          max="1439"
+          step="5"
+          value={CLOCK_HOUR * MINUTES_PER_HOUR + CLOCK_MINUTE}
+          data-time
+          aria-label={text.time}
+        />
+        <div class="mg-day" aria-hidden="true">
+          {runs.map((run) => (
+            <span class={`mg-run mg-run-${run.word}`} style={`flex: ${run.hours}`}></span>
+          ))}
+          <i class="mg-now" data-now style={`left: ${nowPercent}%`}></i>
+        </div>
+        <p class="mg-clock" data-clock>
+          {clock}
+        </p>
+        <p class="mg-said" lang="mg" data-time-said>
+          {spokenTime}
+        </p>
+      </div>
+    </article>
+
+    <article class="mg-card mg-card-number">
+      <header>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="hash" size={16} />
+          </span>
+          {text.number}
+        </h3>
+        <p class="mg-card-about">{text.numberAbout}</p>
+      </header>
+      <div class="mg-card-visual">
+        <input
+          class="mg-input"
+          data-number
+          inputmode="numeric"
+          maxlength="12"
+          value={NUMBER_EXAMPLE}
+          aria-label={text.number}
+        />
+        <ul class="mg-blocks" lang="mg" data-number-blocks>
+          {numberWords.map((word) => (
+            <li>{word}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+
+    <article class="mg-card mg-card-date">
+      <header>
+        <h3>
+          <span class="mg-card-icon">
+            <Icon name="calendar" size={16} />
+          </span>
+          {text.date}
+        </h3>
+        <p class="mg-card-about">{text.dateAbout}</p>
+      </header>
+      <div class="mg-card-visual">
+        <input
+          class="mg-input"
+          type="date"
+          value={DATE}
+          min="1900-01-01"
+          max="2199-12-31"
+          data-date
+          aria-label={text.date}
+        />
+        <div class="mg-page" lang="mg">
+          <span class="mg-page-month" data-date-month>
+            {month}
+          </span>
+          <span class="mg-page-day" data-date-day>
+            {day}
+          </span>
+        </div>
+        <p class="mg-said" lang="mg" data-date-said>
+          {formatDate(DATE, 'full')}
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
+  import {
+    formatDate,
+    monthName,
+    spellTime,
+  } from '../../../ports/js/packages/date-time/src/index.ts';
+  import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
+  import {
+    OPERATOR_NAMES,
+    formatPhone,
+    safeParsePhone,
+  } from '../../../ports/js/packages/phone-number/src/index.ts';
+
+  const MINUTES_PER_HOUR = 60;
+  const MINUTES_PER_DAY = 1440;
+  const PERCENT = 100;
+  const ISO_MONTH_START = 5;
+  const ISO_DAY_START = 8;
+
+  function find<T extends HTMLElement>(selector: string): T | null {
+    return document.querySelector<T>(selector);
+  }
+
+  function setText(selector: string, text: string): void {
+    const target = find(selector);
+    if (target) target.textContent = text;
+  }
+
+  function digitsOf(input: HTMLInputElement): number | null {
+    const digits = input.value.replace(/\D/g, '');
+    return digits === '' ? null : Number(digits);
+  }
+
+  function moneyDemo(input: HTMLInputElement): void {
+    input.addEventListener('input', () => {
+      const amount = digitsOf(input);
+      setText('[data-money-big]', amount === null ? '' : formatAriary(amount));
+      setText('[data-money-said]', amount === null ? '' : spellAriary(amount));
+    });
+  }
+
+  function numberDemo(input: HTMLInputElement): void {
+    const list = find<HTMLElement>('[data-number-blocks]');
+    const sample = list?.firstElementChild;
+    if (!list || !sample) return;
+    input.addEventListener('input', () => {
+      const value = digitsOf(input);
+      const words = value === null ? [] : spell(value).split(' ');
+      list.replaceChildren(
+        ...words.map((word) => {
+          const block = sample.cloneNode(false) as HTMLElement;
+          block.textContent = word;
+          return block;
+        }),
+      );
+    });
+  }
+
+  function phoneDemo(input: HTMLInputElement): void {
+    const parts = find<HTMLElement>('[data-phone-parts]');
+    const operator = find<HTMLElement>('[data-phone-operator]');
+    const sample = parts?.firstElementChild;
+    if (!parts || !operator || !sample) return;
+    const labels = [...parts.children].map((child) => child.lastElementChild?.textContent ?? '');
+    input.addEventListener('input', () => {
+      const result = safeParsePhone(input.value);
+      if (!result.success) {
+        parts.replaceChildren();
+        operator.dataset['operator'] = '';
+        setText('[data-phone-name]', result.error.code);
+        return;
+      }
+      const [country = '', prefix = '', ...line] = formatPhone(input.value, 'international').split(
+        ' ',
+      );
+      parts.replaceChildren(
+        ...[country, prefix, line.join(' ')].map((value, index) => {
+          const chip = sample.cloneNode(true) as HTMLElement;
+          const [valueSlot, labelSlot] = [chip.firstElementChild, chip.lastElementChild];
+          if (valueSlot) valueSlot.textContent = value;
+          if (labelSlot) labelSlot.textContent = labels[index] ?? '';
+          return chip;
+        }),
+      );
+      operator.dataset['operator'] = result.data.operator;
+      setText('[data-phone-name]', OPERATOR_NAMES[result.data.operator]);
+    });
+  }
+
+  function timeDemo(input: HTMLInputElement): void {
+    input.addEventListener('input', () => {
+      const total = Number(input.value);
+      const hour = Math.floor(total / MINUTES_PER_HOUR);
+      const minute = total % MINUTES_PER_HOUR;
+      const now = find<HTMLElement>('[data-now]');
+      if (now) now.style.left = `${String((total / MINUTES_PER_DAY) * PERCENT)}%`;
+      setText('[data-clock]', `${String(hour)}:${String(minute).padStart(2, '0')}`);
+      setText('[data-time-said]', spellTime({ hour, minute }));
+    });
+  }
+
+  function dateDemo(input: HTMLInputElement): void {
+    input.addEventListener('input', () => {
+      if (input.value === '') return;
+      setText(
+        '[data-date-month]',
+        monthName(Number(input.value.slice(ISO_MONTH_START, ISO_MONTH_START + 2))),
+      );
+      setText('[data-date-day]', String(Number(input.value.slice(ISO_DAY_START))));
+      setText('[data-date-said]', formatDate(input.value, 'full'));
+    });
+  }
+
+  const demos: [string, (input: HTMLInputElement) => void][] = [
+    ['[data-money]', moneyDemo],
+    ['[data-phone]', phoneDemo],
+    ['[data-time]', timeDemo],
+    ['[data-number]', numberDemo],
+    ['[data-date]', dateDemo],
+  ];
+  for (const [selector, start] of demos) {
+    const input = find<HTMLInputElement>(selector);
+    if (input) start(input);
+  }
+</script>
+
+<style>
+  .mg-show {
+    margin-top: 3.5rem;
+  }
+  h2 :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.25rem;
+    color: var(--sl-color-accent-high);
+  }
+  h2 {
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+  .mg-show-lead {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-show-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    margin-top: 2rem;
+  }
+  .mg-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--mg-card-bg);
+  }
+  @media (min-width: 52rem) {
+    .mg-card {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 1.5rem;
+    }
+  }
+  .mg-card-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .mg-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 0.375rem;
+    vertical-align: middle;
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  .mg-card h3 {
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-card-about {
+    margin-top: 0.25rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-big {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-3xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-white);
+  }
+  .mg-said {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-phone-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-phone-parts li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+  }
+  .mg-phone-value {
+    font-size: var(--sl-text-lg);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-phone-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-operator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-operator span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+  }
+  .mg-day {
+    position: relative;
+    display: flex;
+    height: 1.5rem;
+    border-radius: 0.375rem;
+    overflow: hidden;
+  }
+  .mg-run-alina {
+    background: var(--color-daypart-night);
+  }
+  .mg-run-maraina {
+    background: var(--color-daypart-morning);
+  }
+  .mg-run-atoandro {
+    background: var(--color-daypart-noon);
+  }
+  .mg-run-tolakandro {
+    background: var(--color-daypart-afternoon);
+  }
+  .mg-run-hariva {
+    background: var(--color-daypart-evening);
+  }
+  .mg-now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--sl-color-white);
+    box-shadow: 0 0 0 1px var(--sl-color-black);
+  }
+  .mg-clock {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-blocks li {
+    padding: 0.25rem 0.625rem;
+    font-size: var(--sl-text-sm);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+    color: var(--sl-color-white);
+  }
+  .mg-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 5.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.625rem;
+    overflow: hidden;
+    text-align: center;
+  }
+  .mg-page-month {
+    width: 100%;
+    padding: 0.375rem 0;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+  }
+  .mg-page-day {
+    padding: 0.25rem 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+    background: var(--sl-color-black);
+  }
+  .mg-input:focus-visible,
+  .mg-range:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  .mg-range {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+  }
+  .mg-operator[data-operator='yas'] span {
+    background: #1a9e4b;
+  }
+  .mg-operator[data-operator='orange'] span {
+    background: #ff7900;
+  }
+  .mg-operator[data-operator='airtel'] span {
+    background: #e60000;
+  }
+  .mg-operator[data-operator=''] span {
+    background: var(--sl-color-gray-4);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-now {
+      transition: left 120ms ease;
+    }
+  }
+</style>

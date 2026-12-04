@@ -1,4 +1,4 @@
-# Contributing to malagasy-intl-docs
+# Contributing to malagasy-docs
 
 The [organisation guide](https://github.com/mdgascar/.github/blob/main/CONTRIBUTING.md)
 and [Code of Conduct](https://github.com/mdgascar/.github/blob/main/CODE_OF_CONDUCT.md)
@@ -23,7 +23,7 @@ with a Conventional Commit title. `main` is the live site: merging `dev` into `m
 | Command      | Does                                                       |
 | ------------ | ---------------------------------------------------------- |
 | `just setup` | Fetch submodules, install dependencies, browsers and hooks |
-| `just dev`   | Dev server on <http://localhost:4321/malagasy-intl-docs/>  |
+| `just dev`   | Dev server on <http://localhost:4321/malagasy-docs/>       |
 | `just lint`  | Prettier, ESLint, `astro check`, knip                      |
 | `just e2e`   | Build, then run the Playwright browser tests               |
 | `just ci`    | Everything CI runs                                         |

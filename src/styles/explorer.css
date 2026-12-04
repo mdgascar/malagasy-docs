@@ -1,0 +1,47 @@
+:root {
+  color-scheme: dark;
+  --sl-color-white: #ebebeb;
+  --sl-color-gray-2: #9b9b9b;
+  --sl-color-gray-3: #8b8b8b;
+  --sl-color-gray-6: #252525;
+  --sl-color-bg: #191919;
+  --sl-color-hairline: #2f2f2f;
+  --sl-text-xs: 0.75rem;
+  --sl-text-sm: 0.875rem;
+  --sl-text-base: 1rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --sl-color-white: #0d0d0d;
+  --sl-color-gray-2: #615d59;
+  --sl-color-gray-3: #7d7973;
+  --sl-color-gray-6: #f6f5f4;
+  --sl-color-bg: #ffffff;
+  --sl-color-hairline: #e9e8e6;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg);
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+.mg-explorer-back {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+}
+
+.mg-explorer-title {
+  margin: 0;
+  font-size: 1.25rem;
+}

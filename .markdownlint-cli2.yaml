@@ -3,5 +3,6 @@ config:
 ignores:
   - '**/node_modules/**'
   - 'spec/**'
+  - 'spec-address/**'
   - 'ports/**'
   - 'dist/**'
