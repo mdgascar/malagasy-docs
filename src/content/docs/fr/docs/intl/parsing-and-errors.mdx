@@ -1,0 +1,135 @@
+---
+title: Analyse et erreurs
+description: Chaque fonction de malagasy-intl rejette une mauvaise entrée avec les mêmes codes d’erreur dans tous les langages. Les fonctions de lecture existent en trois formes, pour choisir entre exception, code d’erreur et simple absence.
+kicker: Démarrer
+---
+
+import ParseForms from '../../../../../components/docs/ParseForms.astro';
+import Results from '../../../../../components/docs/Results.astro';
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Codes d’erreur
+
+| Code               | Signification                                                  |
+| ------------------ | -------------------------------------------------------------- |
+| `INVALID_TYPE`     | L’entrée a un mauvais type, par exemple un nombre à la place d’un texte |
+| `OUT_OF_RANGE`     | La valeur sort de ce que le module gère                  |
+| `INVALID_FORMAT`   | Texte illisible, par exemple `1.5` comme montant (le point n’est pas une virgule décimale par défaut) |
+| `UNKNOWN_OPERATOR` | Un préfixe de téléphone attribué à aucun opérateur malgache           |
+| `PRECISION_LOSS`   | Le texte est exact, mais un nombre ne peut pas le contenir : demandez les chiffres exacts en texte |
+
+Les codes sont définis une seule fois dans la spécification : un navigateur et un serveur PHP rejettent la même entrée avec le même code.
+
+## Gérer les erreurs
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    Chaque paquet lève `MalagasyIntlError`. Vérifiez `error.code`.
+
+    ```ts
+    import { MalagasyIntlError, parseAriary } from '@mdgascar/ariary';
+
+    try {
+      parseAriary('1,500');
+    } catch (error) {
+      if (error instanceof MalagasyIntlError) error.code; // 'INVALID_FORMAT'
+    }
+    ```
+
+    `instanceof MalagasyIntlError` fonctionne entre paquets et entre copies dupliquées d’un paquet.
+  </TabItem>
+  <TabItem label="PHP">
+    Chaque classe lève `MalagasyIntlException` (une `InvalidArgumentException`). Vérifiez `errorCode`.
+
+    ```php
+    use Mdgascar\MalagasyIntl\Ariary\Ariary;
+    use Mdgascar\MalagasyIntl\ErrorCode;
+    use Mdgascar\MalagasyIntl\MalagasyIntlException;
+
+    try {
+        Ariary::parse('1,500');
+    } catch (MalagasyIntlException $exception) {
+        $exception->errorCode === ErrorCode::InvalidFormat; // true
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+## Trois façons de lire
+
+Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de téléphone, montants en ariary) existent en trois formes.
+
+<ParseForms good="1 500 Ar" bad="abc" />
+
+| Forme       | Sur une mauvaise entrée          | À utiliser quand                          |
+| ----------- | -------------------------------- | ----------------------------------------- |
+| `parse`     | lève une exception               | une mauvaise entrée est un bug du code    |
+| `safeParse` | renvoie `{ success: false, error }` | vous montrez à l’utilisateur pourquoi l’entrée est rejetée |
+| `tryParse`  | ne renvoie rien (`undefined` / `null`) | vous voulez seulement savoir si cela a marché |
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { parsePhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
+
+    parsePhone('031 12 345 67'); // lève MalagasyIntlError UNKNOWN_OPERATOR
+
+    const result = safeParsePhone('031 12 345 67');
+    result.success; // false
+    if (!result.success) result.error.code; // 'UNKNOWN_OPERATOR'
+
+    tryParsePhone('031 12 345 67'); // undefined
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
+
+    PhoneNumber::parse('031 12 345 67'); // lève MalagasyIntlException UNKNOWN_OPERATOR
+
+    $result = PhoneNumber::safeParse('031 12 345 67');
+    $result->success;           // false
+    $result->error?->errorCode; // ErrorCode::UnknownOperator
+
+    PhoneNumber::tryParse('031 12 345 67'); // null
+    ```
+  </TabItem>
+</Tabs>
+
+## Écrire sans exception
+
+Chaque fonction d’écriture a deux formes sûres, nommées comme les fonctions de lecture : `safe…` renvoie `{ success, data }` ou `{ success, error }`, et `try…` renvoie la valeur ou `undefined` (`null` en PHP). Utilisez-les pour des valeurs que vous ne maîtrisez pas, comme des lignes de base de données, afin qu’une mauvaise valeur ne casse pas une page.
+
+<Results fn="tryFormatAriary" layout="table" calls={[[1500], ['abc']]} />
+
+<Results fn="safeFormatDate" layout="table" calls={[['2026-11-23'], ['2026-02-30']]} />
+
+En PHP, les formes sont `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Ariary::tryFromText()`, `MalagasyDate::tryFromString()`, `MalagasyTime::tryFromString()` et les autres, chacune avec sa jumelle `safe…()`.
+
+## Messages pour vos utilisateurs
+
+Chaque code d’erreur a un message prêt en anglais et en français : un formulaire peut montrer pourquoi une entrée est rejetée sans que vous écriviez le texte.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { describeError, safeParsePhone } from '@mdgascar/malagasy-intl';
+
+    const result = safeParsePhone('031 12 345 67');
+    if (!result.success) describeError(result.error, 'fr'); // le message français de UNKNOWN_OPERATOR
+    describeError('INVALID_FORMAT'); // 'This value is not written in a format we can read.'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MalagasyIntl\ErrorCode;
+    use Mdgascar\MalagasyIntl\MessageLocale;
+
+    ErrorCode::InvalidFormat->describe(); // 'This value is not written in a format we can read.'
+    ErrorCode::InvalidFormat->describe(MessageLocale::French);
+    ```
+  </TabItem>
+</Tabs>
+
+Les messages sont écrits pour l’utilisateur final d’un formulaire, pas pour les développeurs. Pour un objet qui réunit toutes les fonctions d’écriture et les messages, voir [Choisir ses réglages une fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/).

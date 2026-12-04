@@ -1,0 +1,328 @@
+---
+title: API Lieux
+description: Toutes les fonctions, méthodes, types et erreurs publics de @mdgascar/places et de mdgascar/malagasy-address.
+kicker: Référence
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Cette page recense tout ce que les deux paquets exposent. Le comportement et les codes d’erreur sont les mêmes en JavaScript et en PHP. Les données viennent du [COD-AB d’OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg) (licence CC BY-IGO).
+
+## Codes et niveaux
+
+Un code de lieu commence par `MG`, et le code d’un lieu commence par celui de son parent. Les quatre niveaux, du plus grand au plus petit :
+
+| Niveau | Code | Exemple | Nombre de lieux |
+| --- | --- | --- | --- |
+| `region` | `MG` + 2 chiffres | `MG11` | 24 |
+| `district` | région + 3 chiffres | `MG11102` | 120 |
+| `commune` | district + 3 chiffres | `MG11102430` | 1 645 |
+| `fokontany` | commune + 3 chiffres | `MG11102430001` | 17 465 |
+
+Toutes les fonctions qui prennent un code le lisent de la même façon : la casse et les espaces autour sont ignorés (`' mg11 '` vaut `MG11`), et un texte plus long que la limite est refusé avant d’être lu.
+
+## Erreurs
+
+Une entrée refusée lève `MalagasyAddressError` en JavaScript et `MalagasyAddressException` en PHP. Les deux portent le même code.
+
+| Code | Quand |
+| --- | --- |
+| `INVALID_TYPE` | Une valeur n’a pas le bon type : un code qui n’est pas du texte, une latitude ou une longitude qui n’est pas un nombre fini. |
+| `INVALID_FORMAT` | Un texte est illisible : un code mal écrit, un texte de recherche trop court ou trop long, un niveau ou une option de recherche inconnus. |
+| `UNKNOWN_PLACE` | Un code bien écrit mais absent de la liste, ou aucun lieu du niveau demandé n’est chargé. |
+| `OUT_OF_RANGE` | Une latitude hors de -90 à 90, une longitude hors de -180 à 180, ou un point situé en dehors de Madagascar. |
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    `MalagasyAddressError` étend `Error`. Elle porte `code` (un `ErrorCode`, en lecture seule) et son `name` vaut `'MalagasyAddressError'`.
+
+    | Export | Rôle |
+    | --- | --- |
+    | `describeError(error, locale?)` | Le message destiné à l’utilisateur final pour un code ou une erreur, en `'en'` (par défaut) ou en `'fr'`. |
+    | `ErrorCode` | `'INVALID_TYPE' \| 'INVALID_FORMAT' \| 'UNKNOWN_PLACE' \| 'OUT_OF_RANGE'`. |
+    | `MessageLocale` | `'en' \| 'fr'`. |
+    | `SafeParseResult<T>` | `{ success: true, data: T } \| { success: false, error: MalagasyAddressError }`. |
+    | `SPEC_VERSION` | La version de la spécification que le paquet implémente. |
+
+    ```ts
+    import { describeError, findPlace } from '@mdgascar/places';
+
+    try {
+      findPlace('MG99');
+    } catch (error) {
+      describeError(error, 'fr'); // 'Ce lieu ne figure pas dans la liste des divisions de Madagascar.'
+    }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    `MalagasyAddressException` étend `InvalidArgumentException`. Elle porte `errorCode` (en lecture seule), une énumération `ErrorCode`. Un argument du mauvais type provoque la `TypeError` native de PHP, que la spécification désigne par `INVALID_TYPE`.
+
+    | Classe | Membres |
+    | --- | --- |
+    | `ErrorCode` (énumération) | `InvalidType`, `InvalidFormat`, `UnknownPlace`, `OutOfRange` ; `describe(MessageLocale $locale = MessageLocale::English): string`. |
+    | `MessageLocale` (énumération) | `English`, `French`. |
+    | `SafeParseResult<T>` | `success` (booléen), `data` (la valeur ou `null`) et `error` (une `MalagasyAddressException` ou `null`), tous en lecture seule. |
+    | `SpecVersion` | `SpecVersion::VERSION`, la version de la spécification que le paquet implémente. |
+
+    ```php
+    use Mdgascar\MalagasyAddress\MalagasyAddressException;
+    use Mdgascar\MalagasyAddress\MessageLocale;
+    use Mdgascar\MalagasyAddress\Places\Places;
+
+    try {
+        Places::find('MG99');
+    } catch (MalagasyAddressException $exception) {
+        $exception->errorCode->describe(MessageLocale::French);
+    }
+    ```
+
+    Toutes les classes sont dans l’espace de noms `Mdgascar\MalagasyAddress`, et celles des lieux dans `Mdgascar\MalagasyAddress\Places`.
+  </TabItem>
+</Tabs>
+
+## Valeurs
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Type | Forme |
+    | --- | --- |
+    | `PlaceLevel` | `'region' \| 'district' \| 'commune' \| 'fokontany'` |
+    | `Place` | `{ code, level, name }` |
+    | `PlaceWithParents` | Un `Place` et `parents` : les lieux qui le contiennent, de la région jusqu’au parent direct. |
+    | `PlaceLocation` | `{ latitude, longitude, areaKm2 }` : des degrés (nord et est positifs, 5 décimales) et des km² (2 décimales). |
+    | `SearchOptions` | `{ level?: PlaceLevel, within?: string }` |
+    | `PlaceBook` | Les fonctions ci-dessous, avec les fokontany chargés : `findPlace`, `safeFindPlace`, `tryFindPlace`, `listPlaces`, `searchPlaces`, `formatPlace`, `locatePlace`, `distanceBetween`, `nearestPlace`. |
+    | `LoadPlacesOptions` | `{ read: BlobReader, regions?: readonly string[] }` |
+    | `BlobReader` | `(path: string) => Promise<RegionBlob \| GeoBlob>` |
+    | `RegionBlob` | `fokontany/<région>.json` : les fokontany de chaque commune, par code de commune. |
+    | `FokontanyOfCommune` | Les noms numérotés `001`, `002`, ... sous forme de liste, ou une table numéro → nom quand les numéros ne se suivent pas. |
+    | `GeoBlob` | `geo/<région>.json` : `[latitude, longitude, areaKm2]` de chaque fokontany, par code. |
+  </TabItem>
+  <TabItem label="PHP">
+    | Classe | Membres |
+    | --- | --- |
+    | `PlaceLevel` (énumération) | `Region`, `District`, `Commune`, `Fokontany` ; `fromCodeLength(int $length): ?PlaceLevel`, `codeLength(): int`, `child(): ?PlaceLevel` (`null` pour un fokontany), `names(): array<string, string>` (tous les lieux du niveau, par code). |
+    | `Place` | `code`, `level` (un `PlaceLevel`), `name` et `parents` (`list<Place>`, de la région jusqu’au parent direct), tous en lecture seule. |
+    | `PlaceLocation` | `latitude` (float), `longitude` (float) et `areaKm2` (float), en lecture seule : des degrés (5 décimales) et des km² (2 décimales). |
+  </TabItem>
+</Tabs>
+
+## Fonctions
+
+### Trouver un lieu
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `findPlace(code: string)` | `PlaceWithParents` | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+    | `safeFindPlace(code: unknown)` | `SafeParseResult<PlaceWithParents>` | jamais |
+    | `tryFindPlace(code: unknown)` | `PlaceWithParents \| undefined` | jamais |
+
+    ```ts
+    findPlace('MG11102').name; // 'Antananarivo Avaradrano'
+    findPlace('MG11102').parents[0]?.name; // 'Analamanga'
+    tryFindPlace('MG99'); // undefined
+    safeFindPlace('MG99'); // { success: false, error }
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::find(string $code)` | `Place` | `InvalidFormat`, `UnknownPlace` |
+    | `Places::safeFind(mixed $code)` | `SafeParseResult<Place>` | jamais |
+    | `Places::tryFind(mixed $code)` | `?Place` | jamais |
+
+    ```php
+    Places::find('MG11102')->name;             // 'Antananarivo Avaradrano'
+    Places::find('MG11102')->parents[0]->name; // 'Analamanga'
+    Places::tryFind('MG99');                   // null
+    Places::safeFind('MG99')->success;         // false
+    ```
+  </TabItem>
+</Tabs>
+
+Ces fonctions renvoient le lieu et les lieux qui le contiennent. Les trois formes lisent le code de la même manière. Seule `find` a des formes `safe` et `try` : les autres fonctions lèvent une erreur.
+
+### Lister ce qui se trouve sous un lieu
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `listPlaces(parentCode?: string \| null)` | `Place[]` | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    ```ts
+    listPlaces().length; // 24, les régions
+    listPlaces('MG11')[0]?.level; // 'district'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::list(?string $parentCode = null)` | `list<Place>` | `InvalidFormat`, `UnknownPlace` |
+
+    ```php
+    count(Places::list());          // 24, les régions
+    Places::list('MG11')[0]->level; // PlaceLevel::District
+    ```
+  </TabItem>
+</Tabs>
+
+Les lieux situés juste en dessous d’un lieu, dans l’ordre des codes ; sans code, la liste des régions. Un fokontany n’a rien en dessous : sa liste est vide.
+
+### Chercher par nom
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `searchPlaces(text: string, options?: SearchOptions)` | `PlaceWithParents[]` | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    ```ts
+    searchPlaces('avaradrano', { level: 'district' })[0]?.code; // 'MG11102'
+    searchPlaces('ambohi', { within: 'MG11102' })[0]?.name; // un lieu de ce district
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::search(string $text, ?PlaceLevel $level = null, ?string $within = null)` | `list<Place>` | `InvalidFormat`, `UnknownPlace` |
+
+    ```php
+    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    Places::search('ambohi', within: 'MG11102')[0]->name;        // un lieu de ce district
+    ```
+  </TabItem>
+</Tabs>
+
+La recherche ignore la casse, les accents et la ponctuation, et un lieu correspond quand son nom contient le texte. Les résultats sont classés : d’abord le nom exact, puis les noms qui commencent par le texte, puis ceux dont un mot commence par le texte, puis le reste. À rang égal, le nom le plus court passe en premier, puis le code le plus petit. Au plus 50 lieux sont renvoyés ; si rien ne correspond, le résultat est une liste vide, pas une erreur.
+
+| Option | Garde | Remarques |
+| --- | --- | --- |
+| `level` | Un seul niveau. | Un niveau inconnu donne `INVALID_FORMAT`. |
+| `within` | Les lieux situés sous un code. | Un lieu n’est pas sous lui-même. Un code mal écrit donne `INVALID_FORMAT`, un code inconnu `UNKNOWN_PLACE`. |
+
+Les deux options se combinent. En JavaScript, une clé d’option inconnue est refusée avec `INVALID_FORMAT`. Une fois simplifié (casse, accents, ponctuation), le texte doit compter au moins 2 caractères.
+
+### Écrire un lieu sur une ligne
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `formatPlace(code: string)` | `string` | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    ```ts
+    formatPlace('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::format(string $code)` | `string` | `InvalidFormat`, `UnknownPlace` |
+
+    ```php
+    Places::format('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
+    ```
+  </TabItem>
+</Tabs>
+
+Le nom du lieu, suivi du nom de chacun de ses parents jusqu’à la région, séparés par des virgules.
+
+### Point et surface
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `locatePlace(code: string)` | `PlaceLocation` | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    ```ts
+    locatePlace('MG11').areaKm2; // la surface d’Analamanga en km²
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::locate(string $code)` | `PlaceLocation` | `InvalidFormat`, `UnknownPlace` |
+
+    ```php
+    Places::locate('MG11')->areaKm2; // la surface d’Analamanga en km²
+    ```
+  </TabItem>
+</Tabs>
+
+Le point que le COD-AB donne pour le lieu, et sa surface. Ce point est un repère du lieu : il ne prouve pas que le lieu le contient.
+
+### Distance entre deux lieux
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `distanceBetween(codeA: string, codeB: string)` | `number` (km) | `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` |
+
+    ```ts
+    distanceBetween('MG11', 'MG12'); // les km entre les deux régions
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::distance(string $codeA, string $codeB)` | `float` (km) | `InvalidFormat`, `UnknownPlace` |
+
+    ```php
+    Places::distance('MG11', 'MG12'); // les km entre les deux régions
+    ```
+  </TabItem>
+</Tabs>
+
+La distance orthodromique (formule de haversine) entre les deux points, sur une sphère de rayon 6 371,0088 km, arrondie au mètre. Un lieu est à `0` de lui-même. Les deux codes sont vérifiés.
+
+### Lieu le plus proche d’un point
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    | Fonction | Renvoie | Lève |
+    | --- | --- | --- |
+    | `nearestPlace(latitude: number, longitude: number, level: PlaceLevel)` | `PlaceWithParents` | `INVALID_TYPE`, `INVALID_FORMAT`, `OUT_OF_RANGE`, `UNKNOWN_PLACE` |
+
+    ```ts
+    nearestPlace(-18.9, 47.52, 'region').name; // 'Analamanga'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    | Méthode | Renvoie | Lève |
+    | --- | --- | --- |
+    | `Places::nearest(float $latitude, float $longitude, PlaceLevel $level)` | `Place` | `InvalidType`, `OutOfRange` |
+
+    ```php
+    Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name; // 'Analamanga'
+    ```
+  </TabItem>
+</Tabs>
+
+Le lieu du niveau demandé dont le point est le plus proche du point donné ; en cas d’égalité, le code le plus petit l’emporte. La fonction répond « le point le plus proche », pas « le lieu qui contient le point » : près d’une limite, le lieu qui contient le point peut être un autre. Les vérifications se font dans cet ordre : latitude et longitude sont des nombres finis et le niveau est du texte (`INVALID_TYPE`) ; le niveau existe (`INVALID_FORMAT`) ; latitude et longitude sont dans leurs limites et le point se trouve dans le cadre autour de Madagascar, latitude de -26 à -11 et longitude de 43 à 51 (`OUT_OF_RANGE`). En JavaScript, `UNKNOWN_PLACE` signifie qu’aucun lieu de ce niveau n’est chargé, ce qui n’arrive que pour `fokontany` avant `loadPlaces`. Vous pouvez [vérifier ce cadre sur la carte](/malagasy-docs/fr/docs/address/places/map/).
+
+## Charger les fokontany (JavaScript)
+
+Les régions, les districts et les communes font partie du paquet. Les fokontany sont des fichiers bruts du dossier `data/`, deux par région, que vous chargez au moment voulu. PHP les embarque, donc rien de tout cela n’existe côté PHP.
+
+| Export | Renvoie | Lève |
+| --- | --- | --- |
+| `loadPlaces({ read, regions? })` | `Promise<PlaceBook>` | `INVALID_FORMAT` (un code qui n’est pas celui d’une région, ou un fichier invalide), `UNKNOWN_PLACE` |
+| `fetchBlobReader(baseUrl)` | `BlobReader` | `Error` quand un fichier est introuvable, `INVALID_FORMAT` quand il n’est pas du JSON |
+
+`read` obtient un fichier par son chemin, `fokontany/MG11.json` ou `geo/MG11.json`, et renvoie le JSON déjà interprété. `regions` liste les codes des régions à charger, chacune lue une seule fois ; sans cette option, les 24 régions sont chargées. Chaque fokontany des fichiers de noms doit avoir un point dans le fichier `geo`, sinon le chargement échoue avec `INVALID_FORMAT`.
+
+```ts
+import { fetchBlobReader, loadPlaces } from '@mdgascar/places';
+
+const places = await loadPlaces({
+  read: fetchBlobReader('https://example.com/malagasy-data/'),
+  regions: ['MG11'],
+});
+places.findPlace('MG11102430001').name; // 'Ankadinandriana'
+places.locatePlace('MG11102430001').areaKm2; // la surface de ce fokontany en km²
+```

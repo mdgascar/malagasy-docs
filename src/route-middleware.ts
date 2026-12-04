@@ -5,8 +5,10 @@ import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 type Entry = StarlightRouteData['sidebar'][number];
 type Route = StarlightRouteData;
 
-const INSTALLATION = /\/docs\/installation\//;
-const JS_REFERENCE = /\/docs\/reference\/js\/([\w-]+)\/$/;
+const INSTALLATION = /\/docs\/(intl|address)\/installation\//;
+const JS_REFERENCE = /\/docs\/intl\/reference\/js\/([\w-]+)\/$/;
+const PROJECT_PATH = /\/docs\/(intl|address)\//;
+const PROJECT_ORDER = ['intl', 'address'];
 
 /** Keep "Installation" current on every installation method page (like tailwindcss.com/docs). */
 function markInstallation(entries: Entry[], path: string): void {
@@ -25,9 +27,17 @@ function retitleJsReference(route: Route, module: string): void {
   }
 }
 
+/** Show only the tree of the project the page belongs to. */
+function keepProject(route: Route, path: string): void {
+  const project = PROJECT_PATH.exec(path)?.[1];
+  const group = route.sidebar[project === undefined ? -1 : PROJECT_ORDER.indexOf(project)];
+  if (group?.type === 'group') route.sidebar = group.entries;
+}
+
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
   const path = context.url.pathname;
+  keepProject(route, path);
   markInstallation(route.sidebar, path);
   const module = JS_REFERENCE.exec(path)?.[1];
   if (module !== undefined) retitleJsReference(route, module);

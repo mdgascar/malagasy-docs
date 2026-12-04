@@ -6,8 +6,10 @@ import TryIt, { type TryVariant } from './try-it/TryIt.tsx';
 import { localePath, toLocale, t } from '../i18n/ui.ts';
 import type { ModuleId } from '../playground/types.ts';
 
+type TryModuleId = Exclude<ModuleId, 'places'>;
+
 interface Props {
-  module: ModuleId;
+  module: TryModuleId;
   /** Another call of the module (ordinal, readWords, readOrdinal, readDate, readDateTime, typePhone, typeAmount, spellTime, spellDateTime); its main call when omitted. */
   variant?: TryVariant;
   /** Starting input; the module's default when omitted. */

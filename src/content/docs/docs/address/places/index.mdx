@@ -1,0 +1,180 @@
+---
+title: Places
+description: Find, list and search the regions, districts, communes and fokontany of Madagascar by code or by name.
+kicker: Malagasy Address
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import PlaceChain from '../../../../../components/places/PlaceChain.astro';
+import PlaceFlow from '../../../../../components/places/PlaceFlow.astro';
+import ApiTable from '../../../../../components/ApiTable.astro';
+
+## How places work
+
+A place is one of four levels: a region contains districts, a district contains communes, a commune contains fokontany. Every place has a code, and the code starts with the code of its parent. That is why one code is enough to find a place and everything around it.
+
+<PlaceChain locale="en" />
+
+### What do you want to do?
+
+<PlaceFlow locale="en" />
+
+## Quick reference
+
+<ApiTable module="places" />
+
+## Install
+
+<Tabs syncKey="platform">
+  <TabItem label="JavaScript">
+    **`@mdgascar/places`**: Works in the browser and on a server. The fokontany load on demand.
+
+    ```sh
+    npm install @mdgascar/places
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    **`mdgascar/malagasy-address`**: Plain PHP, no framework. The fokontany are built in.
+
+    ```sh
+    composer require mdgascar/malagasy-address
+    ```
+  </TabItem>
+  <TabItem label="Laravel">
+    **`mdgascar/malagasy-address-laravel`**: Adds the `mg_place` rule, the `@mgPlace` directive and the `AsPlace` cast. It installs the PHP package for you.
+
+    ```sh
+    composer require mdgascar/malagasy-address-laravel
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    **`mdgascar/malagasy-address-symfony`**: Adds the `MalagasyPlace` constraint, the `mg_place` Twig filter and the `mg_place` Doctrine type. It installs the PHP package for you.
+
+    ```sh
+    composer require mdgascar/malagasy-address-symfony
+    ```
+  </TabItem>
+</Tabs>
+
+## Basic usage
+
+A place has a code (`MG11` for a region, `MG11102` for a district, then a commune and a fokontany) that starts with the code of its parent. Several fokontany share a name, so the code is what tells them apart.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { findPlace, formatPlace, listPlaces, searchPlaces } from '@mdgascar/places';
+
+    findPlace('MG11102430').name; // 'Ankadinandriana' (a commune)
+    findPlace('MG11102430').parents[0]?.name; // 'Analamanga' (its region)
+    listPlaces('MG11'); // the districts of Analamanga
+    searchPlaces('avaradrano', { level: 'district' })[0]?.code; // 'MG11102'
+    searchPlaces('ambohi', { within: 'MG11102' })[0]?.name; // a place below that district
+    formatPlace('MG11102'); // 'Antananarivo Avaradrano, Analamanga'
+    ```
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    use Mdgascar\MalagasyAddress\Places\PlaceLevel;
+    use Mdgascar\MalagasyAddress\Places\Places;
+
+    Places::find('MG11102430')->name;             // 'Ankadinandriana' (a commune)
+    Places::find('MG11102430')->parents[0]->name; // 'Analamanga' (its region)
+    Places::list('MG11');                         // the districts of Analamanga
+    Places::search('avaradrano', PlaceLevel::District)[0]->code; // 'MG11102'
+    Places::search('ambohi', within: 'MG11102')[0]->name; // a place below that district
+    Places::format('MG11102');                    // 'Antananarivo Avaradrano, Analamanga'
+    ```
+  </TabItem>
+</Tabs>
+
+## Fokontany
+
+The regions, districts and communes are part of the package (about 18 KB gzipped). The 17,000 fokontany are raw files, one per region, loaded when you ask: an app that needs one region does not carry the other 23. PHP has them built in, so the same calls work without loading.
+
+```ts
+import { loadPlaces } from '@mdgascar/places';
+
+const places = await loadPlaces({ read, regions: ['MG11'] });
+places.findPlace('MG11102430001').name; // 'Ankadinandriana' (a fokontany)
+places.listPlaces('MG11102430'); // the fokontany of the commune
+```
+
+`read` gets a file by its path: `fetchBlobReader('https://example.com/malagasy-data/')` in a browser or on a server, or your own function that reads `node_modules/@mdgascar/places/data/<path>` from the disk. Without `regions`, all 24 regions load.
+
+## Search
+
+Searching ignores case, accents and punctuation and finds names that contain the text. The best match comes first: the exact name, then names that start with the text, then the rest. At most 50 places are returned. Nothing found is an empty list, not an error.
+
+Two options narrow a search: `level` keeps one level, and `within` keeps the places below a code, which is how you find one `Tanambao` among the 337. `formatPlace` writes a result with its parents, to show in a list.
+
+## Points, areas and distances
+
+Every place has a point (latitude and longitude) and an area in km2, from the COD-AB. `nearestPlace` finds the place of a level whose point is nearest to a point in Madagascar, and `distanceBetween` measures the km between two places. Nearest means the nearest point, not the place that contains it: near a boundary they can differ. A point out of range or outside Madagascar is `OUT_OF_RANGE`.
+
+<Tabs syncKey="language">
+  <TabItem label="JavaScript">
+    ```ts
+    import { distanceBetween, locatePlace, nearestPlace } from '@mdgascar/places';
+
+    locatePlace('MG11').areaKm2; // the area of Analamanga in km2
+    nearestPlace(-18.9, 47.52, 'region').name; // 'Analamanga'
+    distanceBetween('MG11', 'MG12'); // the km between the two regions
+    ```
+
+    With `loadPlaces`, the fokontany points are read from `geo/<region>.json` next to the names.
+  </TabItem>
+  <TabItem label="PHP">
+    ```php
+    Places::locate('MG11')->areaKm2;                          // the area of Analamanga in km2
+    Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name;  // 'Analamanga'
+    Places::distance('MG11', 'MG12');                         // the km between the two regions
+    ```
+  </TabItem>
+</Tabs>
+
+## Laravel and Symfony
+
+Both adapters have the same three features: a validation rule, a way to print a place with its parents, and a way to store a place as its code.
+
+<Tabs syncKey="framework">
+  <TabItem label="Laravel">
+    ```php
+    $request->validate([
+        'commune' => ['required', 'mg_place:commune,MG11102'],
+    ]);
+    ```
+
+    ```blade
+    @mgPlace($user->commune) {{-- Ankadinandriana, Antananarivo Avaradrano, Analamanga --}}
+    ```
+
+    ```php
+    protected function casts(): array
+    {
+        return ['commune' => AsPlace::class];
+    }
+    ```
+  </TabItem>
+  <TabItem label="Symfony">
+    ```php
+    #[MalagasyPlace(level: PlaceLevel::Commune, within: 'MG11102')]
+    public ?string $commune = null;
+    ```
+
+    ```twig
+    {{ user.commune|mg_place }} {# Ankadinandriana, Antananarivo Avaradrano, Analamanga #}
+    ```
+
+    ```php
+    #[ORM\Column(type: 'mg_place')]
+    private ?Place $commune = null;
+    ```
+  </TabItem>
+</Tabs>
+
+The level is optional, and `within` accepts only the places below a code. The cast and the column type store the code and read it back as a `Place` with its parents.
+
+## Where the data comes from
+
+The list is the [OCHA COD-AB for Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), published on the Humanitarian Data Exchange under CC BY-IGO (24 regions, 120 districts, 1 645 communes, 17 465 fokontany), a UN reference dataset, not a list published by the Malagasy government. Other lists count differently: see the [rules and sources](/malagasy-docs/docs/address/places/rules/).

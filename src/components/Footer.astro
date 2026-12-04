@@ -1,60 +1,87 @@
 ---
 /** Footer like tailwindcss.com: link columns + one copyright line. The edit link stays. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
-import wordmarkDark from '../assets/brand/wordmark-dark.svg';
-import wordmarkLight from '../assets/brand/wordmark-light.svg';
+import mark from '../assets/brand/mark.png';
 import { links } from '../config/site.ts';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
 import { localePath, t, toLocale } from '../i18n/ui.ts';
 
-const locale = toLocale(Astro.locals.starlightRoute.locale);
-const columns = [
+const { locale: routeLocale, entry } = Astro.locals.starlightRoute;
+const locale = toLocale(routeLocale);
+const isLanding = entry.data.template === 'splash';
+const columns: {
+  title: string;
+  icon: IconName;
+  item: IconName;
+  items: { label: string; href: string }[];
+}[] = [
   {
     title: t(locale, 'footer.docs'),
+    icon: 'book',
+    item: 'download',
     items: [
       {
         label: t(locale, 'footer.installation'),
-        href: localePath(locale, '/docs/installation/using-npm/'),
+        href: localePath(locale, '/docs/intl/installation/using-npm/'),
       },
       { label: t(locale, 'footer.playground'), href: localePath(locale, '/play/') },
     ],
   },
   {
     title: t(locale, 'footer.packages'),
+    icon: 'package',
+    item: 'package',
     items: [
       { label: 'npm · @mdgascar/*', href: links.npm },
       { label: 'Packagist · mdgascar/malagasy-intl', href: links.packagist },
+      { label: 'npm · @mdgascar/places', href: links.npmPlaces },
+      { label: 'Packagist · mdgascar/malagasy-address', href: links.packagistAddress },
     ],
   },
   {
     title: t(locale, 'footer.community'),
+    icon: 'users',
+    item: 'github',
     items: [
       { label: 'malagasy-intl-spec', href: links.spec },
       { label: 'malagasy-intl-js', href: links.js },
       { label: 'malagasy-intl-php', href: links.php },
       { label: 'malagasy-intl-laravel', href: links.laravel },
       { label: 'malagasy-intl-symfony', href: links.symfony },
-      { label: 'malagasy-intl-docs', href: links.docs },
+      { label: 'malagasy-address-spec', href: links.addressSpec },
+      { label: 'malagasy-address-js', href: links.addressJs },
+      { label: 'malagasy-address-php', href: links.addressPhp },
+      { label: 'malagasy-docs', href: links.docs },
     ],
   },
 ];
 ---
 
 <footer class="mg-footer">
-  <div class="mg-edit">
-    <EditLink />
-  </div>
+  {!isLanding && (
+    <div class="mg-edit">
+      <EditLink />
+    </div>
+  )}
   <div class="mg-columns">
     <a class="mg-org" href={links.github} aria-label={t(locale, 'a11y.org')}>
-      <img class="light:sl-hidden" src={wordmarkDark.src} alt="Mdgascar" width="151" height="40" />
-      <img class="dark:sl-hidden" src={wordmarkLight.src} alt="Mdgascar" width="151" height="40" />
+      <img src={mark.src} alt="" width="32" height="32" />
+      <span>md.gascar</span>
     </a>
     {columns.map((column) => (
       <div>
-        <p class="mg-column-title">{column.title}</p>
+        <p class="mg-column-title">
+          <Icon name={column.icon} size={16} />
+          {column.title}
+        </p>
         <ul>
           {column.items.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href}>
+                <Icon name={column.item} size={14} />
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>
@@ -74,6 +101,11 @@ const columns = [
     font-size: var(--sl-text-sm);
   }
 
+  :global(body:has(.mg-landing)) .mg-footer {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+
   .mg-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
@@ -81,9 +113,15 @@ const columns = [
     margin-top: 1.5rem;
   }
 
-  .mg-org img {
-    width: 11.5rem;
-    height: auto;
+  .mg-org {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    align-self: start;
+    font-family: var(--font-brand);
+    font-size: var(--sl-text-xl);
+    color: var(--sl-color-white);
+    text-decoration: none;
   }
 
   .mg-column-title {
@@ -111,5 +149,15 @@ const columns = [
   .mg-copyright {
     margin-top: 2rem;
     color: var(--sl-color-gray-3);
+  }
+  .mg-column-title :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.375rem;
+    color: var(--sl-color-accent-high);
+  }
+  .mg-columns li a :global(svg) {
+    vertical-align: -0.15em;
+    margin-inline-end: 0.375rem;
+    opacity: 0.7;
   }
 </style>

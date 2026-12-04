@@ -20,7 +20,6 @@ interface Props {
   readonly text: PlaygroundText;
   readonly homeHref: string;
   readonly docsHref: string;
-  readonly logo: { readonly light: string; readonly dark: string };
 }
 
 const AUTO_RUN_DELAY_MS = 400;
@@ -30,7 +29,7 @@ function initialState(): Snapshot {
   return { language: 'js', module: 'words', code: starter('js', 'words') };
 }
 
-export default function Playground({ text, homeHref, docsHref, logo }: Props) {
+export default function Playground({ text, homeHref, docsHref }: Props) {
   const [state, setState] = useState(initialState);
   const dark = useDarkMode();
   const { result, busy, run, clear } = useRunner();
@@ -66,12 +65,11 @@ export default function Playground({ text, homeHref, docsHref, logo }: Props) {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="flex h-dvh flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
       <TopBar
         text={text}
         homeHref={homeHref}
         docsHref={docsHref}
-        logoSrc={dark ? logo.dark : logo.light}
         language={state.language}
         module={state.module}
         copied={copied}

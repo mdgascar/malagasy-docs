@@ -1,0 +1,30 @@
+---
+title: Versions
+description: La spécification et les paquets suivent chacun le versionnage sémantique. Chaque paquet indique la version de la spécification qu’il implémente, et tous les paquets, JavaScript et PHP, partagent un même numéro de version.
+kicker: Projet
+---
+
+## Ce que dit un numéro de version
+
+- **Version de la spécification** : le comportement, c’est-à-dire les données, les règles et les vecteurs de test. Le README de chaque paquet indique `Implements spec x.y.z`, et son CI échoue si cette affirmation ne correspond pas aux vecteurs réussis.
+- **Version du paquet** : le code que vous installez. Tous les paquets `@mdgascar/*` partagent une seule version : `number-words` 0.3.0 va toujours avec `malagasy-intl` 0.3.0. Le paquet PHP `mdgascar/malagasy-intl` utilise le même numéro : PHP 0.8.0 se comporte exactement comme npm 0.8.0. Les paquets Laravel et Symfony ont leurs propres numéros, et chacun indique avec quelles versions de `mdgascar/malagasy-intl` il fonctionne.
+
+| Changement                                | Spécification | Paquet  |
+| ----------------------------------------- | ------------- | ------- |
+| Faute ou mauvaise valeur corrigée         | patch         | patch   |
+| Nouvelle donnée (opérateur, préfixe, mot) | mineure       | mineure |
+| Nouvelle fonction utilitaire              | mineure       | mineure |
+| La sortie change pour une entrée existante | majeure      | majeure |
+| Fonction renommée ou supprimée            | aucune        | majeure |
+| Version minimale du langage relevée       | aucune        | majeure |
+
+Avant la 1.0.0, un changement majeur augmente la version mineure.
+
+## Environnements pris en charge
+
+| Langage    | Versions prises en charge                              |
+| ---------- | ------------------------------------------------------ |
+| JavaScript | Node.js 22.18+, Deno et Bun actuels, navigateurs modernes |
+| PHP        | 8.3, 8.4, 8.5                                          |
+
+Abandonner une version d’un environnement est une version majeure.

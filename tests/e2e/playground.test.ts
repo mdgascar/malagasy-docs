@@ -27,6 +27,7 @@ test('runs the JavaScript starter for every module', async ({ page }) => {
     phone: 'UNKNOWN_OPERATOR',
     ariary: AMOUNT_WORDS,
     date: 'Alatsinainy 23 Novambra 2026',
+    places: 'Antananarivo Atsimondrano, Analamanga',
   };
   await page.goto('play/');
   const output = page.getByTestId('output');
@@ -129,7 +130,7 @@ test.describe('PHP', () => {
     await page.goto('play/');
     const output = page.getByTestId('output');
     await expect(output).toContainText(WORDS_OUTPUT);
-    for (const module of ['words', 'phone', 'ariary', 'date']) {
+    for (const module of ['words', 'phone', 'ariary', 'date', 'places']) {
       await page.getByRole('radio', { name: 'JavaScript' }).click();
       await page.selectOption(MODULE_PICKER, module);
       await expect(output).not.toContainText(NOT_RUN_YET);

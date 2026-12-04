@@ -1,0 +1,116 @@
+---
+/**
+ * A place code as a picture: each level adds a part to the code of the level above, and every
+ * level is a place with a name. Names and codes come from the library.
+ */
+import { t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import { chain } from './place-demo.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const levelLabel = (level: string) => t(locale, `places.level.${level}` as UiKey);
+---
+
+<figure class="mg-chain not-content">
+  <p class="mg-chain-code" aria-label={chain.at(-1)?.code}>
+    {chain.map((step) => (
+      <span data-level={step.level}>{step.segment}</span>
+    ))}
+  </p>
+  <ol class="mg-chain-steps">
+    {chain.map((step) => (
+      <li data-level={step.level}>
+        <span class="mg-chain-level">{levelLabel(step.level)}</span>
+        <strong>{step.name}</strong>
+        <code>{step.code}</code>
+      </li>
+    ))}
+  </ol>
+  <figcaption>{t(locale, 'places.chain.caption')}</figcaption>
+</figure>
+
+<style>
+  .mg-chain {
+    margin-block: 1.5rem;
+  }
+
+  .mg-chain-code {
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--__sl-font-mono);
+    font-size: clamp(1.25rem, 4vw, 2rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .mg-chain-code span {
+    padding: 0.25rem 0.5rem;
+    border-bottom: 4px solid var(--level-color);
+    background: var(--level-fill);
+  }
+
+  .mg-chain-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mg-chain-steps li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border-top: 4px solid var(--level-color);
+    background: var(--level-fill);
+  }
+
+  .mg-chain-level {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+
+  .mg-chain-steps strong {
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-base);
+  }
+
+  .mg-chain-steps code {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    background: none;
+    padding: 0;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+
+  [data-level='region'] {
+    --level-color: #6f8fb3;
+    --level-fill: color-mix(in srgb, #6f8fb3 8%, transparent);
+  }
+
+  [data-level='district'] {
+    --level-color: #9a8fb8;
+    --level-fill: color-mix(in srgb, #9a8fb8 8%, transparent);
+  }
+
+  [data-level='commune'] {
+    --level-color: #b5a182;
+    --level-fill: color-mix(in srgb, #b5a182 8%, transparent);
+  }
+
+  [data-level='fokontany'] {
+    --level-color: #7fa88c;
+    --level-fill: color-mix(in srgb, #7fa88c 8%, transparent);
+  }
+</style>

@@ -1,0 +1,394 @@
+---
+/**
+ * Four everyday situations as small pictures: an invoice, a sign-up form, a delivery address and
+ * an official paper. Values come from the libraries at build time.
+ */
+import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
+import {
+  formatDate,
+  spellDateTime,
+  spellTime,
+} from '../../../ports/js/packages/date-time/src/index.ts';
+import {
+  OPERATOR_NAMES,
+  formatPhone,
+  parsePhone,
+} from '../../../ports/js/packages/phone-number/src/index.ts';
+import { localePath, t, type Locale, type UiKey } from '../../i18n/ui.ts';
+import Icon from '../Icon.astro';
+import { chain } from '../places/place-demo.ts';
+import { INVOICE } from './content.ts';
+import { AMOUNT } from './samples.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const SIGNUP_PHONES = ['0341234567', '0321234567', '0331234567', '0391234567'];
+const OFFICIAL_DATE = '2026-06-26';
+const OFFICIAL_TIME = '09:30';
+
+const { locale } = Astro.props;
+const label = (key: string) => t(locale, `home.uses.${key}` as UiKey);
+const levelLabel = (level: string) => t(locale, `places.level.${level}` as UiKey);
+
+const signups = SIGNUP_PHONES.map((number) => {
+  const { operator } = parsePhone(number);
+  return {
+    number: formatPhone(number, 'national'),
+    operator,
+    name: OPERATOR_NAMES[operator].split(' ')[0] ?? '',
+  };
+});
+const REMINDER = { hour: 7, minute: 15 };
+const OPENING = { hour: 7, minute: 0 };
+const CLOSING = { hour: 17, minute: 0 };
+const clockOf = (time: { hour: number; minute: number }) =>
+  time.minute === 0 ? `${time.hour}h` : `${time.hour}h${String(time.minute).padStart(2, '0')}`;
+const officialDateTime = `${OFFICIAL_DATE}T${OFFICIAL_TIME}`;
+---
+
+<section class="mg-stories" aria-labelledby="mg-stories-title">
+  <h2 id="mg-stories-title">
+    <Icon name="store" size={22} /> {label('title')}
+  </h2>
+  <p class="mg-stories-lead">{label('lead')}</p>
+  <div class="mg-stories-grid">
+    <article class="mg-story">
+      <div class="mg-visual mg-invoice" lang="mg">
+        <p class="mg-inv-head">
+          <strong>{INVOICE.shop}</strong>
+          <span>{INVOICE.number}</span>
+        </p>
+        <p class="mg-inv-total">
+          <span>{INVOICE.total}</span>
+          <strong>{formatAriary(AMOUNT)}</strong>
+        </p>
+        <p class="mg-inv-words">{spellAriary(AMOUNT)}</p>
+        <p class="mg-inv-paid">✓ {INVOICE.paid}</p>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="store" size={16} />
+        </span>
+        {label('shop')}
+      </h3>
+      <p>{label('shop.about')}</p>
+    </article>
+
+    <article class="mg-story">
+      <div class="mg-visual mg-form">
+        {signups.map((signup) => (
+          <p class={`mg-field mg-operator-${signup.operator}`}>
+            <span>{signup.number}</span>
+            <em>{signup.name}</em>
+          </p>
+        ))}
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="phone" size={16} />
+        </span>
+        {label('signup')}
+      </h3>
+      <p>{label('signup.about')}</p>
+    </article>
+
+    <article class="mg-story">
+      <div class="mg-visual mg-address">
+        <ol>
+          {chain.map((step) => (
+            <li data-level={step.level}>
+              <span>{levelLabel(step.level)}</span>
+              <strong>{step.name}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="truck" size={16} />
+        </span>
+        {label('delivery')}
+      </h3>
+      <p>{label('delivery.about')}</p>
+    </article>
+
+    <article class="mg-story">
+      <div class="mg-visual mg-paper" lang="mg">
+        <p class="mg-paper-stamp">{formatDate(OFFICIAL_DATE, 'full')}</p>
+        <p class="mg-paper-time">{OFFICIAL_TIME}</p>
+        <p class="mg-paper-said">{spellDateTime(officialDateTime)}</p>
+        <span class="mg-paper-line"></span>
+        <span class="mg-paper-line mg-paper-short"></span>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="file" size={16} />
+        </span>
+        {label('paper')}
+      </h3>
+      <p>{label('paper.about')}</p>
+    </article>
+
+    <article class="mg-story">
+      <div class="mg-visual mg-reminder" lang="mg">
+        <p class="mg-reminder-clock">{clockOf(REMINDER)}</p>
+        <p class="mg-reminder-said">{spellTime(REMINDER)}</p>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="bell" size={16} />
+        </span>
+        {label('reminder')}
+      </h3>
+      <p>{label('reminder.about')}</p>
+    </article>
+
+    <article class="mg-story">
+      <div class="mg-visual mg-hours" lang="mg">
+        <p>
+          <strong>{clockOf(OPENING)}</strong>
+          <span>{spellTime(OPENING)}</span>
+        </p>
+        <p>
+          <strong>{clockOf(CLOSING)}</strong>
+          <span>{spellTime(CLOSING)}</span>
+        </p>
+      </div>
+      <h3>
+        <span class="mg-card-icon">
+          <Icon name="clock" size={16} />
+        </span>
+        {label('hours')}
+      </h3>
+      <p>{label('hours.about')}</p>
+    </article>
+  </div>
+  <a class="mg-stories-link" href={localePath(locale, '/docs/intl/guides/use-cases/')}>
+    {label('guides')} →
+  </a>
+</section>
+
+<style>
+  .mg-stories {
+    margin-top: 3.5rem;
+  }
+  h2 :global(svg) {
+    vertical-align: -0.2em;
+    margin-inline-end: 0.25rem;
+    color: var(--sl-color-accent-high);
+  }
+  h2 {
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+  .mg-stories-lead {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.875rem;
+    margin-top: 2rem;
+  }
+  .mg-story {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .mg-story h3 {
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-story > p {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 0.375rem;
+    vertical-align: middle;
+    color: var(--sl-color-gray-2);
+    background: var(--sl-color-gray-6);
+  }
+  .mg-reminder {
+    justify-content: center;
+  }
+  .mg-reminder-clock {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-3xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-reminder-said {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-hours {
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .mg-hours p {
+    display: flex;
+    flex-direction: column;
+  }
+  .mg-hours strong {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xl);
+    color: var(--sl-color-white);
+  }
+  .mg-hours span {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .mg-visual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 9.5rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--mg-card-bg);
+  }
+  .mg-visual p {
+    margin: 0;
+  }
+  .mg-invoice {
+    font-size: var(--sl-text-sm);
+  }
+  .mg-inv-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sl-color-gray-2);
+  }
+  .mg-inv-head strong,
+  .mg-inv-total strong {
+    color: var(--sl-color-white);
+  }
+  .mg-inv-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+  }
+  .mg-inv-total strong {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-xl);
+    font-variant-numeric: tabular-nums;
+  }
+  .mg-inv-words {
+    color: var(--sl-color-gray-2);
+  }
+  .mg-inv-paid {
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--sl-color-accent-high);
+  }
+  .mg-form {
+    justify-content: center;
+  }
+  .mg-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--sl-color-gray-5);
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+  .mg-field em {
+    font-family: var(--font-body);
+    font-size: var(--sl-text-sm);
+    font-style: normal;
+  }
+  .mg-field {
+    border-inline-start: 4px solid var(--operator-color);
+  }
+  .mg-field em {
+    color: var(--operator-color);
+    font-weight: 600;
+  }
+  .mg-operator-yas {
+    --operator-color: #2e7d4f;
+  }
+  .mg-operator-orange {
+    --operator-color: #b8591a;
+  }
+  .mg-operator-blueline {
+    --operator-color: #94579f;
+  }
+  .mg-operator-airtel {
+    --operator-color: #a8353a;
+  }
+  .mg-address ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mg-address li {
+    display: flex;
+    flex-direction: column;
+    padding: 0.125rem 0 0.125rem 0.75rem;
+    border-inline-start: 2px solid var(--sl-color-accent);
+  }
+  .mg-address li span {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .mg-address li strong {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+  }
+  .mg-paper {
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .mg-paper-stamp {
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-paper-time {
+    font-family: var(--font-mono);
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .mg-paper-said {
+    color: var(--sl-color-gray-2);
+  }
+  .mg-paper-line {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--sl-color-gray-5);
+  }
+  .mg-paper-short {
+    width: 60%;
+  }
+  .mg-stories-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-weight: 500;
+    color: var(--sl-color-accent-high);
+    text-decoration: none;
+  }
+</style>

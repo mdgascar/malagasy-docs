@@ -10,3 +10,15 @@
 	path = ports/php
 	url = https://github.com/mdgascar/malagasy-intl-php.git
 	branch = dev
+[submodule "spec-address"]
+	path = spec-address
+	url = https://github.com/mdgascar/malagasy-address-spec.git
+	branch = dev
+[submodule "ports/address-js"]
+	path = ports/address-js
+	url = https://github.com/mdgascar/malagasy-address-js
+	branch = dev
+[submodule "ports/address-php"]
+	path = ports/address-php
+	url = https://github.com/mdgascar/malagasy-address-php.git
+	branch = dev

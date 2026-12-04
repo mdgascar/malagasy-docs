@@ -1,9 +1,0 @@
-{
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/typedoc-module-names.mjs",
-    "src/playground/stubs/*.ts",
-    "src/route-middleware.ts"
-  ],
-  "ignore": ["ports/**", "spec/**"]
-}
