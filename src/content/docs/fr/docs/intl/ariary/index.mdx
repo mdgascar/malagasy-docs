@@ -1,6 +1,6 @@
 ---
 title: Montants en ariary
-description: Formater les montants en ariary (MGA), entiers ou décimaux, lire les montants saisis, les écrire en lettres et convertir les anciens francs malgaches (FMG).
+description: Mettre en forme les montants en ariary (MGA), entiers ou décimaux, lire un montant saisi, l'écrire en lettres et convertir les anciens francs malgaches (FMG).
 kicker: Malagasy Intl
 ---
 
@@ -14,9 +14,9 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 <Results fn="formatAriary" calls={[[1500], [2026000], [1500.5]]} />
 
-## Essayer
+## Essayer en direct
 
-Saisissez un montant comme on l’écrit. Le résultat le montre formaté et en lettres.
+Saisissez un montant tel que vous l'écririez. Le résultat s'affiche mis en forme, puis en lettres.
 
 <TryItBox module="ariary" examples={['Ar 2 026 000', '1.500 Ar', '1 500,50 Ar', 'MGA 1500', '0,5', '1.5']} />
 
@@ -24,13 +24,13 @@ Saisissez un montant comme on l’écrit. Le résultat le montre formaté et en 
 
 <ApiTable module="ariary" />
 
-## Formatage
+## Mise en forme
 
-Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les règles. Les milliers sont groupés par une espace insécable (ou un point), et les décimales suivent une virgule. La virgule n’est jamais un séparateur de milliers.
+Un montant est un nombre entier ou décimal, sans limite maximale dans les règles. Les milliers sont séparés par une espace insécable (ou un point), et la partie décimale vient après une virgule. La virgule n'est jamais un séparateur de milliers.
 
-<Breakdown fn="formatAriary" args={[1500.5]} parts={[{ text: '1 500', label: 'chiffres par groupes de trois' }, { text: ',5', label: 'décimales, après une virgule' }, { text: 'Ar', label: 'symbole' }]} caption="Chaque partie d’un montant" />
+<Breakdown fn="formatAriary" args={[1500.5]} parts={[{ text: '1 500', label: 'chiffres groupés par trois' }, { text: ',5', label: 'décimales, après la virgule' }, { text: 'Ar', label: 'symbole' }]} caption="Les éléments d'un montant" />
 
-<Results fn="formatAriary" layout="table" labels={['par défaut', 'groupes avec un point', 'symbole après', 'code ISO', 'style anglais', 'sans séparateur']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
+<Results fn="formatAriary" layout="table" labels={['par défaut', 'milliers avec un point', 'symbole après le montant', 'code ISO', 'style anglais', 'sans séparateur']} calls={[[1500.5], [1500.5, { grouping: 'dot' }], [1500.5, { symbolPosition: 'after' }], [1500.5, { currencyDisplay: 'code' }], [1500.5, { grouping: 'comma', decimal: 'dot' }], [1500.5, { grouping: 'none' }]]} />
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -62,52 +62,52 @@ Les montants sont des nombres, entiers ou décimaux, sans limite haute dans les 
   </TabItem>
 </Tabs>
 
-<Aside>Les espaces du résultat sont insécables (U+00A0) : un montant n’est jamais coupé sur deux lignes.</Aside>
+<Aside>Les espaces du résultat sont insécables (U+00A0) : un montant n'est jamais coupé en fin de ligne.</Aside>
 
 ## Séparateurs
 
-Comment les montants s'écrivent et se lisent, en un seul endroit :
+Comment les montants s'écrivent et se lisent, résumé en un seul tableau :
 
 | | Écriture (`formatAriary`) | Lecture (`parseAriary`) |
 | --- | --- | --- |
-| Milliers | Une espace insécable par défaut (`1 500 Ar`), ou un point (`1.500 Ar`) | Une espace, une espace insécable, une espace fine insécable ou un point, le même partout ; groupes de trois |
-| Décimales | Une virgule par défaut (`1 500,50 Ar`) | Une virgule par défaut : `1,500` vaut 1,5 Ar |
-| Devise | `Ar` avant le montant par défaut, ou après, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après, ou aucune |
-| Sans séparateur | En option : `{ grouping: 'none' }` écrit `1500,50 Ar` | La même option ne lit que les nombres simples : `1500,50` |
-| Style anglais | En option : `{ grouping: 'comma', decimal: 'dot' }` écrit `1,500.50 Ar` | Les mêmes options lisent `1,500.50` |
-| Refusé | | Signes, zéros en tête, autres devises, séparateurs mélangés, groupes de mauvaise taille |
+| Milliers | Une espace insécable par défaut (`1 500 Ar`), ou un point (`1.500 Ar`) | Une espace, une espace insécable, une espace fine insécable ou un point, toujours le même dans tout le nombre ; groupes de trois chiffres |
+| Décimales | Une virgule par défaut (`1 500,50 Ar`) | Une virgule par défaut : `1,500` se lit 1,5 Ar |
+| Devise | `Ar` placé après le montant par défaut, ou avant, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après le montant, ou aucune |
+| Sans séparateur | Avec l'option `{ grouping: 'none' }`, on obtient `1500,50 Ar` | La même option ne lit que les nombres sans séparateur : `1500,50` |
+| Style anglais | Avec `{ grouping: 'comma', decimal: 'dot' }`, on obtient `1,500.50 Ar` | Les mêmes options permettent de lire `1,500.50` |
+| Refusé | | Zéros au début, autres devises, séparateurs mélangés, groupes de taille incorrecte |
 
-## Lire les montants saisis
+## Relire un montant saisi
 
-`Ar 1 500`, `1.500 Ar`, `MGA 1500` et `1 500` se lisent tous 1500, et `1 500,50 Ar` se lit 1500.5. Les signes sont refusés, comme le point utilisé comme virgule décimale.
+`Ar 1 500`, `1.500 Ar`, `MGA 1500` et `1 500` donnent tous 1500, et `1 500,50 Ar` donne 1500.5. Le point utilisé comme séparateur décimal est refusé.
 
-### Comment le texte saisi est lu
+### Comment le texte est interprété
 
 Par défaut, sans option :
 
-- **Milliers :** des espaces (de tout type) ou un point, par groupes de trois chiffres : `1 500`, `1.500`.
+- **Milliers :** des espaces (de n'importe quel type) ou un point, par groupes de trois chiffres : `1 500`, `1.500`.
 - **Décimales :** une virgule : `1 500,50`, `1,5`.
-- **Tout le reste est une erreur, jamais une supposition.** `1.5` n'est ni 1,5 Ar ni 1500 Ar : c'est `INVALID_FORMAT`.
+- **Tout le reste est une erreur : la bibliothèque ne devine jamais.** `1.5` n'est ni 1,5 Ar ni 1500 Ar, c'est une erreur `INVALID_FORMAT`.
 
 <Results fn="safeParseAriary" layout="table" calls={[['1 500'], ['1.500'], ['1 500,50'], ['1,5'], ['1,500'], ['1.5']]} />
 
-Pour lire d'autres conventions, choisissez les séparateurs : `grouping` (`'space'`, `'dot'`, `'comma'` ou `'none'`) et `decimal` (`'comma'` ou `'dot'`). Avec un `grouping`, seul ce caractère sépare les milliers.
+Pour lire une autre convention d'écriture, indiquez les séparateurs : `grouping` (`'space'`, `'dot'`, `'comma'` ou `'none'`) et `decimal` (`'comma'` ou `'dot'`). Quand `grouping` est précisé, seul ce caractère est accepté pour séparer les milliers.
 
 <Results fn="safeParseAriary" layout="table" calls={[['1.5', { decimal: 'dot' }], ['1500.5', { decimal: 'dot' }], ['1,500.50', { grouping: 'comma', decimal: 'dot' }], ['1 500,50', { grouping: 'space' }], ['1.500,50', { grouping: 'space' }], ['1500,5', { grouping: 'none' }], ['1 500', { grouping: 'none' }], ['1.5', { grouping: 'none', decimal: 'dot' }]]} />
 
-Avec `grouping: 'none'`, seuls les chiffres et un séparateur décimal sont acceptés : la lecture la plus stricte, pour les champs où l'on tape un nombre simple.
+Avec `grouping: 'none'`, seuls les chiffres et un séparateur décimal sont acceptés. C'est la lecture la plus stricte, adaptée aux champs où l'on saisit un nombre simple.
 
-#### Toutes les options
+#### Récapitulatif des options
 
 | Option | Valeurs | Formatage (`formatAriary`) | Lecture (`parseAriary`) |
 | --- | --- | --- | --- |
-| `grouping` | `'space'` (par défaut), `'dot'`, `'comma'`, `'none'` | Le séparateur de milliers écrit | Le seul séparateur de milliers accepté ; sans lui, espaces et points |
-| `decimal` | `'comma'` (par défaut), `'dot'` | Le séparateur décimal écrit | Le séparateur décimal accepté |
-| `symbolPosition` | `'after'` (par défaut), `'before'` | `1 500 Ar` ou `Ar 1 500` | Pas une option : les deux positions sont lues |
-| `currencyDisplay` | `'symbol'` (par défaut), `'code'` | `Ar` ou `MGA` | Pas une option : `Ar`, `MGA` et `Ariary` sont lus |
-| `as` | `'number'` (par défaut), `'text'` | | Un nombre, ou les chiffres exacts en texte |
+| `grouping` | `'space'` (par défaut), `'dot'`, `'comma'`, `'none'` | Le séparateur de milliers utilisé | Le seul séparateur de milliers accepté ; sans cette option, espaces et points sont acceptés |
+| `decimal` | `'comma'` (par défaut), `'dot'` | Le séparateur décimal utilisé | Le séparateur décimal accepté |
+| `symbolPosition` | `'after'` (par défaut), `'before'` | `1 500 Ar` ou `Ar 1 500` | Sans objet : les deux positions sont acceptées |
+| `currencyDisplay` | `'symbol'` (par défaut), `'code'` | `Ar` ou `MGA` | Sans objet : `Ar`, `MGA` et `Ariary` sont acceptés |
+| `as` | `'number'` (par défaut), `'text'` | | Un nombre, ou les chiffres exacts sous forme de texte |
 
-`grouping` et `decimal` doivent être deux caractères différents, sinon l'appel lève `INVALID_TYPE`. Une option inconnue donne aussi `INVALID_TYPE`.
+`grouping` et `decimal` doivent désigner deux caractères différents, sinon l'appel lève `INVALID_TYPE`. Une option inconnue renvoie aussi `INVALID_TYPE`.
 
 <TryItBox module="ariary" input="1 500,50 Ar" examples={['1 500,50 Ar', '1.234.567,89', 'Ar 0,25', '1,500', '1,5,0', '-1 500', 'Ar 1 500 Ar']} />
 
@@ -139,11 +139,11 @@ Avec `grouping: 'none'`, seuls les chiffres et un séparateur décimal sont acce
   </TabItem>
 </Tabs>
 
-<Aside type="caution">Par défaut, `1,500` se lit **1,5** : à Madagascar, la virgule est le séparateur décimal (une décision enregistrée dans les règles). Si vos utilisateurs écrivent à l'anglaise, où `1,500` veut dire mille cinq cents, passez `{ grouping: 'comma', decimal: 'dot' }`, ou `{ decimal: 'dot' }` pour accepter `1.5`.</Aside>
+<Aside type="caution">Par défaut, `1,500` se lit **1,5** : à Madagascar, la virgule est le séparateur décimal (c'est un choix consigné dans les règles). Si vos utilisateurs écrivent à l'anglo-saxonne, où `1,500` signifie mille cinq cents, passez `{ grouping: 'comma', decimal: 'dot' }`, ou `{ decimal: 'dot' }` pour accepter `1.5`.</Aside>
 
-## Autres conventions
+## Autres conventions d'écriture
 
-Chaque option vaut par défaut l’usage malgache. Pour un texte écrit selon une autre convention, passez `grouping` et `decimal` : la bibliothèque ne devine jamais. Les deux doivent être des caractères différents.
+Par défaut, chaque option suit l'usage malgache. Pour un texte écrit selon une autre convention, passez `grouping` et `decimal` : la bibliothèque ne devine jamais. Les deux doivent être des caractères différents.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -168,7 +168,7 @@ Chaque option vaut par défaut l’usage malgache. Pour un texte écrit selon un
 
 ## Montants en lettres
 
-Pour les reçus et les chèques : le montant en lettres malgaches suivi de `ariary`. Les décimales suivent `faingo`.
+Pour les reçus et les chèques : le montant en lettres malgaches, suivi de `ariary`. La partie décimale vient après `faingo`.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -191,7 +191,7 @@ Pour les reçus et les chèques : le montant en lettres malgaches suivi de `aria
 
 ## Montants négatifs
 
-Un montant négatif prend le signe moins juste avant les chiffres : un remboursement, un solde, une dette. Il se relit de la même façon. Les montants en lettres et les conversions en FMG restent à partir de 0.
+Un montant négatif s'écrit avec le signe moins juste avant les chiffres, par exemple pour un remboursement, un solde ou une dette. Il se relit de la même façon. En revanche, l'écriture en lettres et la conversion en FMG n'acceptent que les montants à partir de 0.
 
 <Results fn="formatAriary" layout="table" calls={[[-1500], [-1500, { symbolPosition: 'before' }], ['-0.5']]} />
 
@@ -199,7 +199,7 @@ Un montant négatif prend le signe moins juste avant les chiffres : un rembourse
 
 ## Anciens francs malgaches (FMG)
 
-5 FMG = 1 Ar. La conversion est exacte en décimal : des francs non divisibles par 5 donnent des ariary décimaux, jamais un artefact d’arrondi.
+5 FMG = 1 Ar. La conversion est exacte en décimal : un nombre de francs non divisible par 5 donne des ariary décimaux, sans erreur d'arrondi.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -226,15 +226,15 @@ Un montant négatif prend le signe moins juste avant les chiffres : un rembourse
   </TabItem>
 </Tabs>
 
-## Jamais arrondi
+## Aucun arrondi
 
-La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas contenir le montant exactement, vous obtenez `PRECISION_LOSS` ; demandez plutôt les chiffres exacts en texte.
+La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas contenir le montant exactement, vous obtenez l'erreur `PRECISION_LOSS`. Demandez alors les chiffres exacts sous forme de texte.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
     parseAriary('1 500,50 Ar', { as: 'text' }); // '1500.5'
-    formatAriary('1500.25'); // '1 500,25 Ar' (texte en entrée, écrit exactement)
+    formatAriary('1500.25'); // '1 500,25 Ar' (le texte en entrée est reproduit exactement)
     ```
   </TabItem>
   <TabItem label="PHP">
@@ -245,11 +245,11 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
   </TabItem>
 </Tabs>
 
-## Pendant la saisie
+## Mise en forme pendant la saisie
 
 <TryItBox module="ariary" variant="typeAmount" examples={['1500', '1500,5']} />
 
-`formatAmountInput` groupe un champ de montant au fil de la frappe, avec les mêmes séparateurs que `formatAriary`. Il garde seulement les chiffres et le séparateur décimal et ne lit jamais le montant : il ne lève donc jamais d’exception pour le texte.
+`formatAmountInput` regroupe les chiffres d'un champ de montant au fil de la frappe, avec les mêmes séparateurs que `formatAriary`. Il ne garde que les chiffres et le séparateur décimal, et n'interprète pas le montant : il ne lève donc jamais d'exception à cause du texte.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -270,12 +270,12 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
 
 ## Erreurs
 
-| Entrée | Code d’erreur |
+| Entrée | Code d'erreur |
 | --- | --- |
-| Pas un nombre fini, options invalides, ou même caractère pour les milliers et les décimales | `INVALID_TYPE` |
-| Texte avec signe, point comme virgule décimale (par défaut) ou autre devise | `INVALID_FORMAT` |
-| Inférieur à 0, ou au-delà du plus grand nombre exact du langage | `OUT_OF_RANGE` |
+| Valeur qui n'est pas un nombre fini, options invalides, ou même caractère pour les milliers et les décimales | `INVALID_TYPE` |
+| Texte avec un signe mal placé, un point comme séparateur décimal (par défaut) ou une autre devise | `INVALID_FORMAT` |
+| Nombre inférieur à 0 (pour l'écriture en lettres et la conversion en FMG), ou supérieur au plus grand nombre exact du langage | `OUT_OF_RANGE` |
 
 ## Règles et sources
 
-<LinkCard title="Montants en ariary : règles et sources" description="Groupement, symboles, décimales, taux FMG, décisions consignées et points à revoir." href="/malagasy-docs/fr/docs/intl/ariary/rules/" />
+<LinkCard title="Montants en ariary : règles et sources" description="Séparateurs, symboles, décimales, taux FMG, décisions prises et points à revoir" href="/malagasy-docs/fr/docs/intl/ariary/rules/" />

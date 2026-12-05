@@ -1,6 +1,6 @@
 ---
 title: Lieux
-description: Trouver, lister et chercher les régions, districts, communes et fokontany de Madagascar par code ou par nom.
+description: Retrouver, lister et chercher les régions, districts, communes et fokontany de Madagascar, par code ou par nom.
 kicker: Malagasy Address
 ---
 
@@ -9,9 +9,9 @@ import PlaceChain from '../../../../../../components/places/PlaceChain.astro';
 import PlaceFlow from '../../../../../../components/places/PlaceFlow.astro';
 import ApiTable from '../../../../../../components/ApiTable.astro';
 
-## Comment fonctionnent les lieux
+## Comment les lieux sont organisés
 
-Un lieu est d'un de quatre niveaux : une région contient des districts, un district contient des communes, une commune contient des fokontany. Chaque lieu a un code, et le code commence par celui de son parent. Un seul code suffit donc pour trouver un lieu et tout ce qui l'entoure.
+Un lieu appartient à l'un de quatre niveaux : une région contient des districts, un district contient des communes, et une commune contient des fokontany. Chaque lieu a un code qui commence par celui de son parent. Un seul code suffit donc pour retrouver un lieu et tous ceux qui le contiennent.
 
 <PlaceChain locale="fr" />
 
@@ -27,28 +27,28 @@ Un lieu est d'un de quatre niveaux : une région contient des districts, un dist
 
 <Tabs syncKey="platform">
   <TabItem label="JavaScript">
-    **`@mdgascar/places`**: Fonctionne dans le navigateur et sur un serveur. Les fokontany se chargent à la demande.
+    **`@mdgascar/places`** : fonctionne dans le navigateur comme sur un serveur. Les fokontany sont chargés à la demande.
 
     ```sh
     npm install @mdgascar/places
     ```
   </TabItem>
   <TabItem label="PHP">
-    **`mdgascar/malagasy-address`**: PHP simple, sans framework. Les fokontany sont intégrés.
+    **`mdgascar/malagasy-address`** : PHP seul, sans framework. Les fokontany sont inclus dans le package.
 
     ```sh
     composer require mdgascar/malagasy-address
     ```
   </TabItem>
   <TabItem label="Laravel">
-    **`mdgascar/malagasy-address-laravel`**: Ajoute la règle `mg_place`, la directive `@mgPlace` et le cast `AsPlace`. Il installe le paquet PHP pour vous.
+    **`mdgascar/malagasy-address-laravel`** : ajoute la règle de validation `mg_place`, la directive `@mgPlace` et le cast `AsPlace`. Il installe aussi le package PHP.
 
     ```sh
     composer require mdgascar/malagasy-address-laravel
     ```
   </TabItem>
   <TabItem label="Symfony">
-    **`mdgascar/malagasy-address-symfony`**: Ajoute la contrainte `MalagasyPlace`, le filtre Twig `mg_place` et le type Doctrine `mg_place`. Il installe le paquet PHP pour vous.
+    **`mdgascar/malagasy-address-symfony`** : ajoute la contrainte `MalagasyPlace`, le filtre Twig `mg_place` et le type Doctrine `mg_place`. Il installe aussi le package PHP.
 
     ```sh
     composer require mdgascar/malagasy-address-symfony
@@ -58,7 +58,7 @@ Un lieu est d'un de quatre niveaux : une région contient des districts, un dist
 
 ## Utilisation de base
 
-Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une commune et un fokontany) qui commence par le code de son parent. Plusieurs fokontany portent le même nom : seul le code les distingue.
+Chaque lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une commune et un fokontany) qui commence par le code de son parent. Plusieurs fokontany portent le même nom : seul le code permet de les distinguer.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -90,7 +90,7 @@ Un lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis une
 
 ## Fokontany
 
-Les régions, districts et communes font partie du paquet (environ 18 Ko compressés). Les 17 000 fokontany sont des fichiers bruts, un par région, chargés à la demande : une application qui n'a besoin que d'une région ne transporte pas les 23 autres. PHP les a intégrés, donc les mêmes appels marchent sans chargement.
+Les régions, districts et communes sont inclus dans le package (environ 18 Ko compressés). Les 17 000 fokontany sont des fichiers à part, un par région, chargés à la demande : une application qui n'a besoin que d'une région n'embarque pas les 23 autres. En PHP, ils sont déjà inclus, donc les mêmes appels fonctionnent sans chargement.
 
 ```ts
 import { loadPlaces } from '@mdgascar/places';
@@ -100,42 +100,42 @@ places.findPlace('MG11102430001').name; // 'Ankadinandriana' (un fokontany)
 places.listPlaces('MG11102430'); // les fokontany de la commune
 ```
 
-`read` obtient un fichier par son chemin : `fetchBlobReader('https://example.com/malagasy-data/')` dans un navigateur ou sur un serveur, ou votre propre fonction qui lit `node_modules/@mdgascar/places/data/<chemin>` sur le disque. Sans `regions`, les 24 régions sont chargées.
+`read` est une fonction qui renvoie le contenu d'un fichier à partir de son chemin : `fetchBlobReader('https://example.com/malagasy-data/')` dans un navigateur ou sur un serveur, ou votre propre fonction qui lit `node_modules/@mdgascar/places/data/<chemin>` sur le disque. Sans l'option `regions`, les 24 régions sont chargées.
 
 ## Recherche
 
-La recherche ignore la casse, les accents et la ponctuation et trouve les noms qui contiennent le texte. Le meilleur résultat vient en premier : le nom exact, puis les noms qui commencent par le texte, puis le reste. Au plus 50 lieux sont rendus. Rien de trouvé donne une liste vide, pas une erreur.
+La recherche ignore les majuscules, les accents et la ponctuation, et trouve tous les noms qui contiennent le texte. Les résultats sont classés par pertinence : d'abord le nom exact, puis les noms qui commencent par le texte, puis les autres. Au plus 50 lieux sont renvoyés. Si rien n'est trouvé, le résultat est une liste vide, pas une erreur.
 
-Deux options restreignent une recherche : `level` garde un seul niveau, et `within` garde les lieux sous un code, ce qui permet de trouver un seul `Tanambao` parmi les 337. `formatPlace` écrit un résultat avec ses parents, pour l'afficher dans une liste.
+Deux options restreignent la recherche : `level` ne garde qu'un niveau, et `within` ne garde que les lieux situés sous un code donné, ce qui permet de retrouver le bon `Tanambao` parmi les 337. `formatPlace` écrit un lieu avec ses parents, pour l'afficher dans une liste.
 
-## Points, surfaces et distances
+## Position, superficie et distances
 
-Chaque lieu a un point (latitude et longitude) et une surface en km2, tirés du COD-AB. `nearestPlace` trouve le lieu d'un niveau dont le point est le plus proche d'un point de Madagascar, et `distanceBetween` mesure les km entre deux lieux. Le plus proche est le point le plus proche, pas le lieu qui contient le point : près d'une limite, ce peut être différent. Un point hors des limites ou hors de Madagascar donne `OUT_OF_RANGE`.
+Chaque lieu a une position (latitude et longitude) et une superficie en km², tirées du COD-AB. `nearestPlace` renvoie le lieu d'un niveau donné dont la position est la plus proche d'un point de Madagascar, et `distanceBetween` donne la distance en km entre deux lieux. Attention : « le plus proche » désigne le lieu dont la position est la plus proche, pas forcément le lieu qui contient le point. Près d'une limite, ce n'est pas toujours le même. Un point en dehors de Madagascar renvoie `OUT_OF_RANGE`.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
     import { distanceBetween, locatePlace, nearestPlace } from '@mdgascar/places';
 
-    locatePlace('MG11').areaKm2; // la surface d'Analamanga en km2
+    locatePlace('MG11').areaKm2; // la superficie d'Analamanga en km²
     nearestPlace(-18.9, 47.52, 'region').name; // 'Analamanga'
-    distanceBetween('MG11', 'MG12'); // les km entre les deux régions
+    distanceBetween('MG11', 'MG12'); // la distance en km entre les deux régions
     ```
 
-    Avec `loadPlaces`, les points des fokontany sont lus dans `geo/<région>.json`, à côté des noms.
+    Avec `loadPlaces`, les positions des fokontany sont lues dans `geo/<région>.json`, à côté des noms.
   </TabItem>
   <TabItem label="PHP">
     ```php
-    Places::locate('MG11')->areaKm2;                          // la surface d'Analamanga en km2
+    Places::locate('MG11')->areaKm2;                          // la superficie d'Analamanga en km²
     Places::nearest(-18.9, 47.52, PlaceLevel::Region)->name;  // 'Analamanga'
-    Places::distance('MG11', 'MG12');                         // les km entre les deux régions
+    Places::distance('MG11', 'MG12');                         // la distance en km entre les deux régions
     ```
   </TabItem>
 </Tabs>
 
 ## Laravel et Symfony
 
-Les deux adaptateurs ont les mêmes trois fonctions : une règle de validation, un moyen d'afficher un lieu avec ses parents, et un moyen de stocker un lieu par son code.
+Les deux packages proposent les mêmes trois outils : une règle de validation, un moyen d'afficher un lieu avec ses parents, et un moyen d'enregistrer un lieu en base à partir de son code.
 
 <Tabs syncKey="framework">
   <TabItem label="Laravel">
@@ -173,8 +173,8 @@ Les deux adaptateurs ont les mêmes trois fonctions : une règle de validation, 
   </TabItem>
 </Tabs>
 
-Le niveau est facultatif, et `within` n'accepte que les lieux sous un code. Le cast et le type de colonne stockent le code et le relisent comme un `Place` avec ses parents.
+Le niveau est facultatif, et `within` n'accepte que les lieux situés sous un code donné. Le cast et le type de colonne enregistrent le code, puis le relisent sous forme de `Place` avec ses parents.
 
 ## D'où viennent les données
 
-La liste est le [COD-AB d'OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), publié sur la Humanitarian Data Exchange sous CC BY-IGO (24 régions, 120 districts, 1 645 communes, 17 465 fokontany), un jeu de référence de l'ONU, pas une liste publiée par le gouvernement malgache. D'autres listes comptent autrement : voir les [règles et sources](/malagasy-docs/fr/docs/address/places/rules/).
+La liste vient du [COD-AB d'OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), publié sur la Humanitarian Data Exchange sous licence CC BY-IGO (24 régions, 120 districts, 1 645 communes, 17 465 fokontany). C'est un jeu de données de référence de l'ONU, et non une liste publiée par le gouvernement malgache. D'autres listes comptent différemment : voir les [règles et sources](/malagasy-docs/fr/docs/address/places/rules/).

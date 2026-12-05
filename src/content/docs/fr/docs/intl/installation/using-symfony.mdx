@@ -1,6 +1,6 @@
 ---
-title: Premiers pas avec malagasy-intl pour Symfony
-description: mdgascar/malagasy-intl-symfony ajoute des contraintes de validation, des filtres Twig et des types Doctrine au paquet PHP. Symfony 7.4 LTS et 8, PHP 8.3+.
+title: Installer avec Symfony
+description: mdgascar/malagasy-intl-symfony ajoute au package PHP des contraintes de validation, des filtres Twig et des types Doctrine. Symfony 7.4 LTS et 8, PHP 8.3 ou plus récent.
 kicker: Installation
 ---
 
@@ -19,10 +19,10 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    composer require mdgascar/malagasy-intl-symfony
    ```
 
-   Avec Symfony Flex, le bundle est activé pour vous ; sinon, ajoutez
-   `Mdgascar\MalagasyIntlBundle\MalagasyIntlBundle::class => ['all' => true]` à `config/bundles.php`.
-   Il installe aussi `mdgascar/malagasy-intl`, donc toutes les classes de
-   [Avec Composer](/malagasy-docs/fr/docs/intl/installation/using-composer/) fonctionnent aussi.
+   Avec Symfony Flex, le bundle est activé automatiquement. Sinon, ajoutez
+   `Mdgascar\MalagasyIntlBundle\MalagasyIntlBundle::class => ['all' => true]` dans `config/bundles.php`.
+   Il installe aussi `mdgascar/malagasy-intl` : toutes les classes présentées dans
+   [Installer avec Composer](/malagasy-docs/fr/docs/intl/installation/using-composer/) sont donc disponibles.
 
 2. ### Valider les saisies
 
@@ -41,11 +41,11 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    }
    ```
 
-   `MalagasyPhone` accepte `034 12 345 67` ou `+261 34 12 345 67` et refuse
-   `031 12 345 67`. `AriaryAmount` accepte `Ar 1 500`, `1 500,50` ou `1500` venant de JSON, à partir de 0 (`sign: AllowedSign::Any` accepte aussi les montants négatifs).
-   Les messages existent en anglais et en français. `MalagasyText(ReadableText::Date)` (aussi `Words`, `Ordinal`, `Time`, `DateTime`) accepte le texte que la bibliothèque lit, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`). Dans Twig, `|mg_phone_input` et `|mg_amount_input` groupent un champ pendant la saisie.
+   `MalagasyPhone` accepte `034 12 345 67` et `+261 34 12 345 67`, et refuse
+   `031 12 345 67`. `AriaryAmount` accepte `Ar 1 500`, `1 500,50` ou `1500` venant d'un JSON, à partir de 0 (avec `sign: AllowedSign::Any`, les montants négatifs sont acceptés aussi).
+   Les messages d'erreur existent en anglais et en français. `MalagasyText(ReadableText::Date)` (ou `Words`, `Ordinal`, `Time`, `DateTime`) accepte tout texte que la bibliothèque sait lire, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`). Dans Twig, `|mg_phone_input` et `|mg_amount_input` regroupent les chiffres d'un champ pendant la saisie.
 
-3. ### Enregistrer des objets valeur avec Doctrine
+3. ### Enregistrer des objets avec Doctrine
 
    ```php title="src/Entity/Order.php"
    use Doctrine\ORM\Mapping as ORM;
@@ -69,8 +69,8 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    {{ order.createdAt|mg_date }}  {# 27 Novambra 2026 #}
    ```
 
-   `mg_phone`, `mg_date` et `mg_spell` acceptent un nom : `mg_phone('international')`,
-   `mg_date('numeric')`, `mg_spell('traditional')` (un nom par puissance de dix). Chaque filtre n’affiche rien pour `null`.
+   `mg_phone`, `mg_date` et `mg_spell` acceptent un argument : `mg_phone('international')`,
+   `mg_date('numeric')`, `mg_spell('traditional')` (un mot pour chaque puissance de dix). Chaque filtre n'affiche rien si la valeur est `null`.
 
 </Steps>
 
@@ -86,9 +86,9 @@ malagasy_intl:
     decimal: comma # comma or dot
 ```
 
-Une valeur incorrecte échoue à la construction du conteneur, en nommant l’option.
+Une valeur incorrecte provoque une erreur dès la construction du conteneur, avec le nom de l'option concernée.
 
-<Aside type="tip" title="Envie d’aller plus loin ?">
-  L’API complète, y compris les codes de violation et les types Doctrine, se trouve dans le
+<Aside type="tip" title="Pour aller plus loin">
+  L'API complète, y compris les codes de violation et les types Doctrine, est décrite dans le
   [README du bundle](https://github.com/mdgascar/malagasy-intl-symfony#readme).
 </Aside>
