@@ -1,0 +1,25 @@
+---
+/**
+ * The mobile sidebar menu's footer: the site links first, then Starlight's own social, theme and
+ * language controls.
+ */
+import Default from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import { toLocale } from '../i18n/ui.ts';
+import SiteLinks from './SiteLinks.astro';
+
+const locale = toLocale(Astro.locals.starlightRoute.locale);
+---
+
+<div class="mg-mobile-links">
+  <SiteLinks locale={locale} />
+</div>
+<Default />
+
+<style>
+  .mg-mobile-links {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+    color: var(--sl-color-gray-1);
+  }
+</style>

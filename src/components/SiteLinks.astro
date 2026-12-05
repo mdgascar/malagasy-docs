@@ -1,0 +1,62 @@
+---
+/**
+ * The site's main places as a list: the two projects, the playground and the places map. Used
+ * wherever the header links are hidden, such as the mobile menus.
+ */
+import { localePath, t, type Locale } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = Astro.url.pathname;
+const links = [
+  {
+    label: t(locale, 'home.family.intl'),
+    href: localePath(locale, '/docs/intl/'),
+    match: '/docs/intl/',
+  },
+  {
+    label: t(locale, 'home.family.address'),
+    href: localePath(locale, '/docs/address/'),
+    match: '/docs/address/',
+  },
+  { label: t(locale, 'nav.play'), href: localePath(locale, '/play/'), match: '/play/' },
+  { label: t(locale, 'map.explorer'), href: localePath(locale, '/map/'), match: '/map/' },
+];
+---
+
+<ul class="mg-site-links">
+  {links.map((link) => (
+    <li>
+      <a href={link.href} aria-current={current.includes(link.match) ? 'page' : undefined}>
+        {link.label}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .mg-site-links {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mg-site-links a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    font-weight: 500;
+    color: inherit;
+  }
+
+  .mg-site-links a:hover,
+  .mg-site-links a[aria-current='page'] {
+    background: rgb(127 127 127 / 0.15);
+  }
+</style>

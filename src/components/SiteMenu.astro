@@ -1,0 +1,200 @@
+---
+/**
+ * A menu button for pages that have no sidebar menu: site links, language and theme. It does not
+ * depend on Starlight, so the playground and the map use it too.
+ */
+import { t, type Locale, type UiKey } from '../i18n/ui.ts';
+import SiteLinks from './SiteLinks.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const THEMES = ['auto', 'dark', 'light'] as const;
+const LOCALES = [
+  { id: 'en', label: 'English' },
+  { id: 'fr', label: 'Français' },
+] as const;
+
+const { locale } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const label = (key: string) => t(locale, key as UiKey);
+---
+
+<details class="mg-site-menu" data-site-menu data-base={base}>
+  <summary aria-label={label('menu.open')}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d="M4 7h16M4 12h16M4 17h16"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        fill="none"
+      ></path>
+    </svg>
+  </summary>
+  <div class="mg-site-panel">
+    <SiteLinks locale={locale} />
+    <p class="mg-site-label">{label('menu.language')}</p>
+    <div class="mg-site-choices">
+      {LOCALES.map((item) => (
+        <a
+          href="#"
+          lang={item.id}
+          data-locale-link={item.id}
+          aria-current={item.id === locale ? 'true' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+    <p class="mg-site-label">{label('menu.theme')}</p>
+    <div class="mg-site-choices">
+      {THEMES.map((theme) => (
+        <button type="button" data-theme-choice={theme} aria-pressed="false">
+          {label(`menu.theme.${theme}`)}
+        </button>
+      ))}
+    </div>
+  </div>
+</details>
+
+<script>
+  const THEME_KEY = 'starlight-theme';
+  const FRENCH_PREFIX = '/fr';
+
+  function storedTheme(): string {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'auto';
+    } catch {
+      return 'auto';
+    }
+  }
+
+  function applyTheme(theme: string): void {
+    const dark =
+      theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
+    try {
+      localStorage.setItem(THEME_KEY, theme === 'auto' ? '' : theme);
+    } catch {
+      return;
+    }
+  }
+
+  function otherLocalePath(base: string, locale: string): string {
+    const rest = location.pathname.slice(base.length);
+    const english = rest.startsWith(`${FRENCH_PREFIX}/`) ? rest.slice(FRENCH_PREFIX.length) : rest;
+    return `${base}${locale === 'fr' ? FRENCH_PREFIX : ''}${english}${location.search}${location.hash}`;
+  }
+
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-site-menu]')) {
+    const base = menu.dataset['base'] ?? '';
+    const refresh = (): void => {
+      for (const link of menu.querySelectorAll<HTMLAnchorElement>('[data-locale-link]')) {
+        link.href = otherLocalePath(base, link.dataset['localeLink'] ?? 'en');
+      }
+      for (const button of menu.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+        button.setAttribute(
+          'aria-pressed',
+          String(button.dataset['themeChoice'] === storedTheme()),
+        );
+      }
+    };
+    menu.addEventListener('toggle', refresh);
+    for (const button of menu.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')) {
+      button.addEventListener('click', () => {
+        applyTheme(button.dataset['themeChoice'] ?? 'auto');
+        refresh();
+      });
+    }
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') menu.open = false;
+    });
+    refresh();
+  }
+</script>
+
+<style>
+  .mg-site-menu {
+    --menu-bg: #fff;
+    --menu-fg: #0d0d0d;
+    --menu-border: #d9d7d3;
+    --menu-muted: #615d59;
+    position: relative;
+    color: var(--menu-fg);
+  }
+
+  :global(:root[data-theme='dark']) .mg-site-menu {
+    --menu-bg: #191919;
+    --menu-fg: #ebebeb;
+    --menu-border: #3a3a3a;
+    --menu-muted: #9b9b9b;
+  }
+
+  .mg-site-menu summary {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--menu-border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--menu-fg);
+  }
+
+  .mg-site-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mg-site-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 50;
+    width: min(16rem, calc(100vw - 2rem));
+    padding: 0.5rem;
+    border: 1px solid var(--menu-border);
+    border-radius: 0.75rem;
+    background: var(--menu-bg);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  .mg-site-label {
+    margin: 0.75rem 0.75rem 0.25rem;
+    font-size: 0.75rem;
+    color: var(--menu-muted);
+  }
+
+  .mg-site-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .mg-site-choices a,
+  .mg-site-choices button {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--menu-border);
+    border-radius: 0.375rem;
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--menu-fg);
+  }
+
+  .mg-site-choices [aria-current='true'],
+  .mg-site-choices [aria-pressed='true'] {
+    background: var(--menu-fg);
+    color: var(--menu-bg);
+  }
+</style>

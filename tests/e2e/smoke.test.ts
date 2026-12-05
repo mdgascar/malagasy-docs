@@ -160,3 +160,30 @@ test('the landing amount card shows the library error for text that is not an am
   await expect(show.locator('[data-money-big]')).toHaveText(BAD_AMOUNT_CODE);
   await expect(amount).toHaveAttribute('aria-invalid', 'true');
 });
+
+const MOBILE_WIDTH = 390;
+const MOBILE_HEIGHT = 800;
+const MENU_LINKS = ['Malagasy Intl', 'Malagasy Address', 'Play', 'Places explorer'];
+
+for (const path of ['', 'play/', 'map/']) {
+  test(`the menu on a phone reaches the site, language and theme: ${path || 'landing'}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: MOBILE_WIDTH, height: MOBILE_HEIGHT });
+    await page.goto(path);
+    await page.locator('summary[aria-label="Menu"]').first().click();
+    const menu = page.locator('[data-site-menu]').first();
+    for (const name of MENU_LINKS) await expect(menu.getByRole('link', { name })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Français' })).toBeVisible();
+    await menu.getByRole('button', { name: 'Dark' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+}
+
+test('the sidebar menu on a phone also lists the site links', async ({ page }) => {
+  await page.setViewportSize({ width: MOBILE_WIDTH, height: MOBILE_HEIGHT });
+  await page.goto('docs/intl/number-words/');
+  await page.getByRole('button', { name: /menu/i }).first().click();
+  const links = page.locator('.mg-mobile-links');
+  for (const name of MENU_LINKS) await expect(links.getByRole('link', { name })).toBeAttached();
+});
