@@ -26,6 +26,7 @@ const methods = [
 ] as const;
 ---
 
+<p class="mg-methods-hint not-content">{t(locale, 'install.hint')}</p>
 <nav class="mg-methods not-content" aria-label={t(locale, 'install.methods')}>
   {methods.map((method) => (
     <a
@@ -39,6 +40,11 @@ const methods = [
 </nav>
 
 <style>
+  .mg-methods-hint {
+    margin-bottom: -1rem;
+    color: var(--sl-color-gray-2);
+  }
+
   .mg-methods {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

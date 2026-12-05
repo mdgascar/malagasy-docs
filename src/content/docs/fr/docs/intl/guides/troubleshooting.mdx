@@ -1,0 +1,25 @@
+---
+title: Dépannage
+description: "Les questions les plus fréquentes : un numéro ou un montant est refusé, un nombre perd des chiffres, ou une sortie a changé après une mise à jour."
+kicker: Guides
+---
+
+## Un numéro est refusé avec `UNKNOWN_OPERATOR`
+
+Le préfixe n’est attribué à aucun opérateur malgache, par exemple `031`. Vérifiez le numéro, ou interceptez l’erreur et demandez à l’utilisateur de le ressaisir. Voir [Numéros de téléphone](/malagasy-docs/fr/docs/intl/phone-number/).
+
+## Un montant comme `1.5` est refusé avec `INVALID_FORMAT`
+
+Par défaut, le point n’est pas une virgule décimale. Indiquez les séparateurs attendus, par exemple `{ grouping: 'comma', decimal: 'dot' }`. Voir [Montants en ariary](/malagasy-docs/fr/docs/intl/ariary/).
+
+## J’obtiens `PRECISION_LOSS`
+
+Un nombre JavaScript ne peut pas contenir tous les chiffres de cette valeur. Passez la valeur en texte, ou demandez les chiffres exacts avec `{ as: 'text' }`. La bibliothèque n’arrondit jamais en silence. Voir [Analyse et erreurs](/malagasy-docs/fr/docs/intl/parsing-and-errors/).
+
+## La sortie a changé après une mise à jour
+
+Cherchez la version dans [Mise à jour](/malagasy-docs/fr/docs/intl/upgrading/). La page liste chaque changement qui demande une action, avec l’ancienne et la nouvelle sortie.
+
+## Je ne sais pas quelle fonction utiliser
+
+Partez de ce que vous avez dans [Quelle fonction choisir ?](/malagasy-docs/fr/docs/intl/guides/cheat-sheet/), ou essayez l’appel dans l’[éditeur en ligne](/malagasy-docs/fr/play/).

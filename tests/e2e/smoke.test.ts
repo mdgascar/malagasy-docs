@@ -80,12 +80,12 @@ test('untranslated pages fall back to English with a notice', async ({ page }) =
 test('the landing shows pictures of real results', async ({ page }) => {
   await page.goto('');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Malagasy data, right in one call',
+    'Malagasy numbers, phones, money and dates, in your own language',
   );
-  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
+  const show = page.getByRole('region', { name: 'See it work' });
   await expect(show.getByText('150 000 Ar')).toBeVisible();
   await expect(show.getByText('Alatsinainy 23 Novambra 2026')).toBeVisible();
-  const stories = page.getByRole('region', { name: 'Made for the things people build' });
+  const stories = page.getByRole('region', { name: 'Where people use it' });
   await expect(stories.getByText('Tsena Kely')).toBeVisible();
 });
 
@@ -136,13 +136,27 @@ test('the community block refreshes from the live GitHub answer', async ({ page 
 
 test('the landing cards answer what the visitor types', async ({ page }) => {
   await page.goto('');
-  const show = page.getByRole('region', { name: 'What it writes, the Malagasy way' });
-  await show.getByRole('textbox', { name: 'Money' }).fill('1500');
+  const show = page.getByRole('region', { name: 'See it work' });
+  await show.getByRole('textbox', { name: 'Ariary amounts' }).fill('1500');
   await expect(show.getByText('dimanjato sy arivo ariary')).toBeVisible();
   await show.getByRole('textbox', { name: 'Phone numbers' }).fill('0321234567');
   await expect(show.getByText('Orange Madagascar')).toBeVisible();
-  await show.getByRole('textbox', { name: 'Numbers', exact: true }).fill('21');
+  await show.getByRole('textbox', { name: 'Number words' }).fill('21');
   await expect(show.locator('[data-number-blocks] li')).not.toHaveCount(0);
-  await show.getByLabel('Time of day').fill('420');
+  await show.getByLabel('Times of day').fill('420');
   await expect(show.locator('[data-clock]')).toHaveText('7:00');
+});
+
+const BAD_AMOUNT = '1500009j0';
+const BAD_AMOUNT_CODE = 'INVALID_FORMAT';
+
+test('the landing amount card shows the library error for text that is not an amount', async ({
+  page,
+}) => {
+  await page.goto('');
+  const show = page.getByRole('region', { name: 'See it work' });
+  const amount = show.getByRole('textbox', { name: 'Ariary amounts' });
+  await amount.fill(BAD_AMOUNT);
+  await expect(show.locator('[data-money-big]')).toHaveText(BAD_AMOUNT_CODE);
+  await expect(amount).toHaveAttribute('aria-invalid', 'true');
 });
