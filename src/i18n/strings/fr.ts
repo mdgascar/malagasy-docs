@@ -266,4 +266,10 @@ export const fr: Record<UiKey, string> = {
   'home.show.docs': 'Lire la documentation',
   'home.show.edit': 'Modifiez la valeur',
   'home.show.rejected': 'Pas un numéro malgache',
+  'menu.open': 'Menu',
+  'menu.language': 'Langue',
+  'menu.theme': 'Thème',
+  'menu.theme.auto': 'Auto',
+  'menu.theme.dark': 'Sombre',
+  'menu.theme.light': 'Clair',
 };

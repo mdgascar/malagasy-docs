@@ -1,4 +1,5 @@
 /** Top bar: brand, module picker, language switch and the Reset, Run, Share and Docs actions. */
+import type { ReactNode } from 'react';
 import { LANGUAGES } from '../runners/index.ts';
 import type { PlaygroundText } from '../text.ts';
 import { MODULES, type LanguageId, type ModuleId } from '../types.ts';
@@ -7,6 +8,7 @@ interface Props {
   readonly text: PlaygroundText;
   readonly homeHref: string;
   readonly docsHref: string;
+  readonly menu?: ReactNode;
   readonly language: LanguageId;
   readonly module: ModuleId;
   readonly copied: boolean;
@@ -94,6 +96,7 @@ export default function TopBar(props: Props) {
         >
           {text.docs}
         </a>
+        {props.menu}
       </div>
     </header>
   );

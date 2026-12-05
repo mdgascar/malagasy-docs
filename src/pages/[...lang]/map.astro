@@ -6,6 +6,7 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import PlaceMap from '../../components/places/PlaceMap.astro';
+import SiteMenu from '../../components/SiteMenu.astro';
 import { BRAND_COLOR } from '../../config/brand.ts';
 import { localePath, t, toLocale } from '../../i18n/ui.ts';
 import '../../styles/explorer.css';
@@ -47,11 +48,23 @@ const docsHref = localePath(locale, '/docs/address/places/map/');
   <body>
     <PlaceMap locale={locale} layout="split">
       <Fragment slot="top">
-        <a class="mg-explorer-back" href={docsHref}>
-          &larr; {t(locale, 'map.back')}
-        </a>
+        <div class="mg-explorer-bar">
+          <a class="mg-explorer-back" href={docsHref}>
+            &larr; {t(locale, 'map.back')}
+          </a>
+          <SiteMenu locale={locale} />
+        </div>
         <h1 class="mg-explorer-title">{title}</h1>
       </Fragment>
     </PlaceMap>
   </body>
 </html>
+
+<style>
+  .mg-explorer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+</style>

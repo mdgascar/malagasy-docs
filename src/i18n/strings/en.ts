@@ -259,6 +259,12 @@ export const en = {
   'home.show.docs': 'Read the docs',
   'home.show.edit': 'Edit the value',
   'home.show.rejected': 'Not a Madagascar phone number',
+  'menu.open': 'Menu',
+  'menu.language': 'Language',
+  'menu.theme': 'Theme',
+  'menu.theme.auto': 'Auto',
+  'menu.theme.dark': 'Dark',
+  'menu.theme.light': 'Light',
 } as const;
 
 export type UiKey = keyof typeof en;

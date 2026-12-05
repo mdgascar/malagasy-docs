@@ -5,6 +5,7 @@
  */
 import { BRAND_COLOR } from '../../config/brand.ts';
 import { localePath, toLocale } from '../../i18n/ui.ts';
+import SiteMenu from '../../components/SiteMenu.astro';
 import Playground from '../../playground/Playground.tsx';
 import { playgroundText } from '../../playground/text.ts';
 import '../../styles/play.css';
@@ -51,6 +52,8 @@ const description = 'Try every malagasy-intl function live, in JavaScript and PH
       text={text}
       homeHref={localePath(locale, '/')}
       docsHref={localePath(locale, '/docs/intl/installation/using-npm/')}
-    />
+    >
+      <SiteMenu slot="menu" locale={locale} />
+    </Playground>
   </body>
 </html>
