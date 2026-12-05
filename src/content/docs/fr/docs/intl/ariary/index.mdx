@@ -75,11 +75,11 @@ Comment les montants s'écrivent et se lisent, résumé en un seul tableau :
 | Devise | `Ar` placé après le montant par défaut, ou avant, ou le code `MGA` | `Ar`, `MGA` ou `Ariary`, avant ou après le montant, ou aucune |
 | Sans séparateur | Avec l'option `{ grouping: 'none' }`, on obtient `1500,50 Ar` | La même option ne lit que les nombres sans séparateur : `1500,50` |
 | Style anglais | Avec `{ grouping: 'comma', decimal: 'dot' }`, on obtient `1,500.50 Ar` | Les mêmes options permettent de lire `1,500.50` |
-| Refusé | | Zéros au début, autres devises, séparateurs mélangés, groupes de taille incorrecte |
+| Refusé | | Signe plus, signe moins ailleurs que juste avant les chiffres, zéros au début, autres devises, séparateurs mélangés, groupes de taille incorrecte |
 
 ## Relire un montant saisi
 
-`Ar 1 500`, `1.500 Ar`, `MGA 1500` et `1 500` donnent tous 1500, et `1 500,50 Ar` donne 1500.5. Le point utilisé comme séparateur décimal est refusé.
+`Ar 1 500`, `1.500 Ar`, `MGA 1500` et `1 500` donnent tous 1500, et `1 500,50 Ar` donne 1500.5. Un signe moins juste avant les chiffres donne un montant négatif (`-1 500 Ar`, voir plus bas). Tout autre signe est refusé, ainsi que le point utilisé comme séparateur décimal.
 
 ### Comment le texte est interprété
 
@@ -273,7 +273,7 @@ La lecture et la conversion n'arrondissent jamais. Quand un nombre ne peut pas c
 | Entrée | Code d'erreur |
 | --- | --- |
 | Valeur qui n'est pas un nombre fini, options invalides, ou même caractère pour les milliers et les décimales | `INVALID_TYPE` |
-| Texte avec un signe mal placé, un point comme séparateur décimal (par défaut) ou une autre devise | `INVALID_FORMAT` |
+| Texte avec un signe plus ou un signe moins mal placé, un point comme séparateur décimal (par défaut) ou une autre devise | `INVALID_FORMAT` |
 | Nombre inférieur à 0 (pour l'écriture en lettres et la conversion en FMG), ou supérieur au plus grand nombre exact du langage | `OUT_OF_RANGE` |
 
 ## Règles et sources
