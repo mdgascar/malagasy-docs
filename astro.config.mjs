@@ -47,6 +47,7 @@ export default defineConfig({
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
         Sidebar: './src/components/Sidebar.astro',
+        MobileMenuFooter: './src/components/MobileMenuFooter.astro',
       },
       expressiveCode: { defaultProps: { wrap: true } },
       lastUpdated: true,

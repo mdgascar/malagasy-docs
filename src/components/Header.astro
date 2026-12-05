@@ -8,6 +8,7 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import SiteMenu from './SiteMenu.astro';
 import { versionLabel } from '../config/site.ts';
 import { localePath, t, toLocale } from '../i18n/ui.ts';
 
@@ -52,6 +53,9 @@ const isActive = (match: string) => current.includes(match);
       {play.label}
     </a>
   </nav>
+  <div class="mg-mobile-menu print:hidden">
+    <SiteMenu locale={locale} />
+  </div>
   <div class="mg-actions sl-hidden md:sl-flex print:hidden">
     <span class="mg-divider" aria-hidden="true"></span>
     <SocialIcons />
@@ -128,6 +132,20 @@ const isActive = (match: string) => current.includes(match);
     :global(body:has(.sidebar-pane) .mg-actions) {
       justify-content: flex-end;
     }
+  }
+
+  .mg-mobile-menu {
+    display: block;
+  }
+
+  @media (min-width: 50rem) {
+    .mg-mobile-menu {
+      display: none;
+    }
+  }
+
+  :global(body:has(.sidebar-pane)) .mg-mobile-menu {
+    display: none;
   }
 
   .mg-nav {

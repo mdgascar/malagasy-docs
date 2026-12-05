@@ -3,7 +3,7 @@
  * the output on the right (stacked on small screens). Runs automatically as you type.
  * Code from a share link is someone else's code: it waits for an explicit Run first.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Editor from './Editor.tsx';
 import { useDarkMode } from './hooks/useDarkMode.ts';
 import { useCopyNotice } from './hooks/useCopyNotice.ts';
@@ -20,6 +20,7 @@ interface Props {
   readonly text: PlaygroundText;
   readonly homeHref: string;
   readonly docsHref: string;
+  readonly menu?: ReactNode;
 }
 
 const AUTO_RUN_DELAY_MS = 400;
@@ -29,7 +30,7 @@ function initialState(): Snapshot {
   return { language: 'js', module: 'words', code: starter('js', 'words') };
 }
 
-export default function Playground({ text, homeHref, docsHref }: Props) {
+export default function Playground({ text, homeHref, docsHref, menu }: Props) {
   const [state, setState] = useState(initialState);
   const dark = useDarkMode();
   const { result, busy, run, clear } = useRunner();
@@ -70,6 +71,7 @@ export default function Playground({ text, homeHref, docsHref }: Props) {
         text={text}
         homeHref={homeHref}
         docsHref={docsHref}
+        menu={menu}
         language={state.language}
         module={state.module}
         copied={copied}
