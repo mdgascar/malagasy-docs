@@ -1,0 +1,19 @@
+---
+title: Upgrading
+description: Every breaking change since 0.2, as old behaviour, new behaviour and what to do.
+kicker: About
+---
+
+Before 1.0, a breaking change bumps the minor version. The [changelog](/malagasy-docs/docs/intl/changelog/) has every detail; this page lists the changes that need an action from you.
+
+| Version | Before | Now | What to do |
+| --- | --- | --- | --- |
+| 0.16 | `spellTime` said `amin'ny roa sy telopolo minitra` | `amin'ny roa ora sy telopolo minitra` (adds `ora`) | Update any stored or tested text. `parseTime` reads only the new spelling. |
+| 0.15 | `formatAriary(1500)` gave `Ar 1 500` | `1 500 Ar` | Pass `{ symbolPosition: 'before' }` to keep `Ar 1 500`. |
+| 0.13 | Time said with `sy sasany` and other forms | Every minute counted with `minitra` | Update stored or tested text. |
+| 0.12 | Older package names | Every package name says what it does | Install the new names. Function names are unchanged. |
+| 0.11 | Error code `AMBIGUOUS` | Removed | Remove handling of `AMBIGUOUS`. `parseWords` gives `OUT_OF_RANGE` beyond 15 digits around `faingo`. |
+| 0.9 | Amounts that a number cannot hold were rounded or `OUT_OF_RANGE` | `PRECISION_LOSS` | Handle `PRECISION_LOSS`, or use `{ as: 'text' }`. |
+| 0.9 | `036` and fixed lines were `UNKNOWN_OPERATOR` | Valid, with `type` and `area` | None, unless you rejected them on purpose. |
+| 0.8 | `numberToWords`, `ariaryToWords`, `parsePhoneNumber`, `getMonthName` | `spell`, `spellAriary`, `parsePhone`, `monthName` | Rename the calls. Outputs are unchanged. |
+| 0.6 | Operator `telma` | `yas`, named `Yas Madagascar` (PHP: `Operator::Yas`) | Rename the id in your code. |

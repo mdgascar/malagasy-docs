@@ -1,0 +1,47 @@
+---
+title: Glossary
+description: "The words used in these docs: Ariary, FMG, fokontany, operator, spec, test vector and the parse forms."
+kicker: Guides
+---
+
+## Madagascar
+
+**Ariary (MGA)**
+: The money of Madagascar. `1 500 Ar` is fifteen hundred ariary. See [Ariary amounts](/malagasy-docs/docs/intl/ariary/).
+
+**FMG**
+: The old Malagasy franc, replaced by the Ariary. The Ariary module converts both ways.
+
+**+261**
+: The calling code of Madagascar. See [Phone numbers](/malagasy-docs/docs/intl/phone-number/).
+
+**Operator**
+: The company a phone prefix belongs to. The phone module finds it from the number.
+
+**Fokontany**
+: The smallest administrative unit of Madagascar, like a village or a neighbourhood. See [Places](/malagasy-docs/docs/address/places/).
+
+**COD-AB**
+: The OCHA list of Madagascar's administrative divisions that the places data comes from.
+
+## The project
+
+**Spec**
+: The shared rules, data and test vectors that every package follows. See [One spec, every language](/malagasy-docs/docs/intl/spec/).
+
+**Test vector**
+: An input with the exact output or error code every package must give.
+
+**Package and module**
+: A module is one feature (number words, phone numbers, Ariary amounts, dates and times). A package is what you install; some packages hold one module, others all of them.
+
+## In the code
+
+**parse, safeParse, tryParse**
+: Three ways to read input. `parse` throws on bad input, `safeParse` returns a result with the error code, `tryParse` returns nothing. See [Parsing and errors](/malagasy-docs/docs/intl/parsing-and-errors/).
+
+**Error code**
+: A short shared name for a failure, such as `INVALID_FORMAT`. Every language gives the same code for the same input.
+
+**Standard and traditional system**
+: The two ways to count that the number words module supports. See [Number words](/malagasy-docs/docs/intl/number-words/).
