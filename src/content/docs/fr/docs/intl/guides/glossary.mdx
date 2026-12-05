@@ -1,0 +1,47 @@
+---
+title: Glossaire
+description: "Les mots utilisés dans cette documentation : ariary, FMG, fokontany, opérateur, spec, vecteur de test et les formes de lecture."
+kicker: Guides
+---
+
+## Madagascar
+
+**Ariary (MGA)**
+: La monnaie de Madagascar. `1 500 Ar` se lit mille cinq cents ariary. Voir [Montants en ariary](/malagasy-docs/fr/docs/intl/ariary/).
+
+**FMG**
+: L’ancien franc malgache, remplacé par l’ariary. Le module ariary convertit dans les deux sens.
+
+**+261**
+: L’indicatif téléphonique de Madagascar. Voir [Numéros de téléphone](/malagasy-docs/fr/docs/intl/phone-number/).
+
+**Opérateur**
+: L’entreprise à laquelle appartient un préfixe de téléphone. Le module téléphone le trouve à partir du numéro.
+
+**Fokontany**
+: La plus petite unité administrative de Madagascar, comme un village ou un quartier. Voir [Lieux](/malagasy-docs/fr/docs/address/places/).
+
+**COD-AB**
+: La liste d’OCHA des divisions administratives de Madagascar, d’où viennent les données des lieux.
+
+## Le projet
+
+**Spec**
+: Les règles, données et vecteurs de test communs que suit chaque paquet. Voir [Une spécification, tous les langages](/malagasy-docs/fr/docs/intl/spec/).
+
+**Vecteur de test**
+: Une entrée avec la sortie exacte ou le code d’erreur que chaque paquet doit donner.
+
+**Paquet et module**
+: Un module est une fonctionnalité (nombres en lettres, numéros de téléphone, montants en ariary, dates et heures). Un paquet est ce que vous installez ; certains contiennent un module, d’autres tous.
+
+## Dans le code
+
+**parse, safeParse, tryParse**
+: Trois façons de lire une entrée. `parse` lève une erreur si l’entrée est mauvaise, `safeParse` renvoie un résultat avec le code d’erreur, `tryParse` ne renvoie rien. Voir [Analyse et erreurs](/malagasy-docs/fr/docs/intl/parsing-and-errors/).
+
+**Code d’erreur**
+: Un nom court et commun pour un échec, comme `INVALID_FORMAT`. Chaque langage donne le même code pour la même entrée.
+
+**Système standard et traditionnel**
+: Les deux façons de compter que gère le module nombres en lettres. Voir [Nombres en lettres](/malagasy-docs/fr/docs/intl/number-words/).

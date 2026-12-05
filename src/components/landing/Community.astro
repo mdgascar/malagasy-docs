@@ -42,11 +42,8 @@ const stats =
     ? []
     : [
         { id: 'repositories', value: totals.repositories },
-        { id: 'commits', value: totals.commits },
         { id: 'merged', value: totals.mergedPulls },
         { id: 'contributors', value: totals.contributors },
-        { id: 'stars', value: totals.stars },
-        { id: 'issues', value: totals.openIssues },
       ];
 
 const liveLabels = {
@@ -85,9 +82,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
     data-locale={locale}
     data-labels={JSON.stringify(liveLabels)}
   >
-    <h2 id="mg-community-title">
-      <Icon name="users" size={22} /> {label('community.title')}
-    </h2>
+    <h2 id="mg-community-title">{label('community.title')}</h2>
     <p class="mg-community-lead">{label('community.lead')}</p>
     <div class="mg-community-actions">
       <a class="mg-cta mg-cta-primary" href={ORGANISATION_URL}>
@@ -112,9 +107,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
 
     <div class="mg-community-body">
       <div>
-        <h3>
-          <Icon name="commit" size={18} /> {label('feed.title')}
-        </h3>
+        <h3>{label('feed.title')}</h3>
         <ol class="mg-feed" data-feed>
           {feed.map((entry) => (
             <li class="mg-post">
@@ -172,9 +165,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
       </div>
 
       <aside>
-        <h3>
-          <Icon name="heart" size={18} /> {label('feed.people')}
-        </h3>
+        <h3>{label('feed.people')}</h3>
         <ul class="mg-people">
           {contributors.map((person) => (
             <li>
@@ -193,9 +184,7 @@ function badge(entry: FeedItem): { text: string; tone: string } | null {
           ))}
         </ul>
         <div class="mg-help">
-          <h3>
-            <Icon name="sparkles" size={18} /> {label('community.help')}
-          </h3>
+          <h3>{label('community.help')}</h3>
           <p>{label('community.help.lead')}</p>
           <ul class="mg-ways">
             {HELP_WAYS.map((way) => (

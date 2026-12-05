@@ -1,13 +1,13 @@
 ---
 title: Versions
-description: La spécification et les paquets suivent chacun le versionnage sémantique. Chaque paquet indique la version de la spécification qu’il implémente, et tous les paquets, JavaScript et PHP, partagent un même numéro de version.
-kicker: Projet
+description: La spécification et les paquets suivent chacun le versionnage sémantique. Chaque paquet indique sa version de la spécification, et tous les paquets partagent un même numéro.
+kicker: À propos
 ---
 
 ## Ce que dit un numéro de version
 
 - **Version de la spécification** : le comportement, c’est-à-dire les données, les règles et les vecteurs de test. Le README de chaque paquet indique `Implements spec x.y.z`, et son CI échoue si cette affirmation ne correspond pas aux vecteurs réussis.
-- **Version du paquet** : le code que vous installez. Tous les paquets `@mdgascar/*` partagent une seule version : `number-words` 0.3.0 va toujours avec `malagasy-intl` 0.3.0. Le paquet PHP `mdgascar/malagasy-intl` utilise le même numéro : PHP 0.8.0 se comporte exactement comme npm 0.8.0. Les paquets Laravel et Symfony ont leurs propres numéros, et chacun indique avec quelles versions de `mdgascar/malagasy-intl` il fonctionne.
+- **Version du paquet** : le code que vous installez. Tous les paquets `@mdgascar/*` partagent une seule version : `number-words` et `malagasy-intl` portent toujours le même numéro. Le paquet PHP `mdgascar/malagasy-intl` utilise le même numéro : une version PHP et une version npm de même numéro se comportent exactement pareil. Les paquets Laravel et Symfony ont leurs propres numéros, et chacun indique avec quelles versions de `mdgascar/malagasy-intl` il fonctionne.
 
 | Changement                                | Spécification | Paquet  |
 | ----------------------------------------- | ------------- | ------- |

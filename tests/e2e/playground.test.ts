@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { toHash } from '../../src/playground/share.ts';
 import type { LanguageId, ModuleId } from '../../src/playground/types.ts';
 
@@ -15,6 +15,13 @@ const MODULE_PICKER = '#play-module';
 const INVALID_AMOUNT = '1.5';
 const VALID_AMOUNT = '1.500 Ar';
 const AMOUNT_WORDS = 'dimanjato sy arivo ariary';
+
+const PLAYGROUND_ISLAND = 'astro-island[component-url*="Playground"]:not([ssr])';
+
+/** Waits until the playground is interactive, so a click on Run is never lost. */
+async function waitForHydration(page: Page): Promise<void> {
+  await expect(page.locator(PLAYGROUND_ISLAND)).toHaveCount(1);
+}
 
 /** A share link: the playground opens with this code and waits for Run. */
 function playUrl(language: LanguageId, module: ModuleId, code: string): string {
@@ -67,6 +74,7 @@ test('a run does not see timers left by the previous run', async ({ page }) => {
       `setTimeout(() => console.log('late'), ${String(TIMER_DELAY_MS)});\nconsole.log('first');\n`,
     ),
   );
+  await waitForHydration(page);
   await page.getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('output')).toContainText('first');
   await page.getByRole('button', { name: 'Run' }).click();
@@ -78,12 +86,14 @@ test('a run does not see timers left by the previous run', async ({ page }) => {
 test('shows the spec error code of an uncaught error', async ({ page }) => {
   const code = `import { parseAriary } from '@mdgascar/ariary';\n\nparseAriary('${INVALID_AMOUNT}');\n`;
   await page.goto(playUrl('js', 'ariary', code));
+  await waitForHydration(page);
   await page.getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('error')).toContainText('INVALID_FORMAT');
 });
 
 test('stops an infinite loop', async ({ page }) => {
   await page.goto(playUrl('js', 'words', 'while (true) {}\n'));
+  await waitForHydration(page);
   await page.getByRole('button', { name: 'Run' }).click();
   await expect(page.getByTestId('error')).toContainText('Stopped after', { timeout: LOOP_STOP_MS });
 });
@@ -134,7 +144,7 @@ test.describe('PHP', () => {
       await page.getByRole('radio', { name: 'JavaScript' }).click();
       await page.selectOption(MODULE_PICKER, module);
       await expect(output).not.toContainText(NOT_RUN_YET);
-      await expect(page.getByText(/Ran in/)).toBeVisible();
+      await expect(page.getByText(/^Ran in/)).toBeVisible();
       const javascript = (await output.innerText()).trim();
 
       await page.getByRole('radio', { name: 'PHP' }).click();
@@ -147,6 +157,7 @@ test.describe('PHP', () => {
   test('reports the spec error code of an uncaught exception', async ({ page }) => {
     const code = `<?php\n\nuse Mdgascar\\MalagasyIntl\\Ariary\\Ariary;\n\necho Ariary::parse('${INVALID_AMOUNT}')->amount;\n`;
     await page.goto(playUrl('php', 'ariary', code));
+    await waitForHydration(page);
     await page.getByRole('button', { name: 'Run' }).click();
     await expect(page.getByTestId('error')).toContainText('INVALID_FORMAT', {
       timeout: PHP_BOOT_MS,

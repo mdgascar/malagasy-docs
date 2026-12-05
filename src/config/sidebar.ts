@@ -9,6 +9,8 @@ import { ADDRESS_MODULES, MODULES } from './modules.ts';
 type Sidebar = NonNullable<StarlightUserConfig['sidebar']>;
 type Group = Sidebar[number];
 type Project = 'intl' | 'address';
+
+const CONTRIBUTING_URL = 'https://github.com/mdgascar/.github/blob/main/CONTRIBUTING.md';
 type Feature = { slug: string; label: string; fr: string };
 
 const page = (project: Project, path: string): string => `/docs/${project}/${path}`;
@@ -36,8 +38,8 @@ function featureGroup(project: Project, feature: Feature, apiLink: string): Grou
 
 function projectPages(project: Project, extra: Group[] = []): Group {
   return {
-    label: 'Project',
-    translations: { fr: 'Projet' },
+    label: 'About',
+    translations: { fr: 'À propos' },
     items: [
       ...extra,
       item(
@@ -48,6 +50,7 @@ function projectPages(project: Project, extra: Group[] = []): Group {
       item('Supported versions', 'Versions prises en charge', page(project, 'supported-versions/')),
       item('Versioning', 'Versions', page(project, 'versioning/')),
       item('Changelog', 'Journal des modifications', page(project, 'changelog/')),
+      item('Contribute', 'Contribuer', CONTRIBUTING_URL),
     ],
   };
 }
@@ -73,6 +76,8 @@ const intl: Group = {
       items: [
         item('Frameworks', 'Frameworks', page('intl', 'guides/frameworks/')),
         item('Use cases', 'Cas d’usage', page('intl', 'guides/use-cases/')),
+        item('Troubleshooting', 'Dépannage', page('intl', 'guides/troubleshooting/')),
+        item('Glossary', 'Glossaire', page('intl', 'guides/glossary/')),
         item(
           'Choose your settings once',
           'Choisir ses réglages une fois',
@@ -85,7 +90,10 @@ const intl: Group = {
         ),
       ],
     },
-    projectPages('intl', [item('PHP API', 'API PHP', page('intl', 'reference/php/'))]),
+    projectPages('intl', [
+      item('PHP API', 'API PHP', page('intl', 'reference/php/')),
+      item('Upgrading', 'Mise à jour', page('intl', 'upgrading/')),
+    ]),
   ],
 };
 

@@ -49,6 +49,7 @@ export default defineConfig({
         Sidebar: './src/components/Sidebar.astro',
       },
       expressiveCode: { defaultProps: { wrap: true } },
+      lastUpdated: true,
       editLink: { baseUrl: 'https://github.com/mdgascar/malagasy-docs/edit/dev/' },
       plugins: [
         typeDocPlugin,

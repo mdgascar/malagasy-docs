@@ -1,0 +1,25 @@
+---
+title: Troubleshooting
+description: "The questions people ask most: a phone number or amount is rejected, a number loses digits, or an output changed after an upgrade."
+kicker: Guides
+---
+
+## A phone number is rejected with `UNKNOWN_OPERATOR`
+
+The prefix is not assigned to a Malagasy operator, for example `031`. Check the number, or catch the error and ask the user to retype it. See [Phone numbers](/malagasy-docs/docs/intl/phone-number/).
+
+## An amount such as `1.5` is rejected with `INVALID_FORMAT`
+
+By default a dot is not a decimal point. Pass the separators you expect, for example `{ grouping: 'comma', decimal: 'dot' }`. See [Separators](/malagasy-docs/docs/intl/ariary/#separators).
+
+## I get `PRECISION_LOSS`
+
+A JavaScript number cannot hold every digit of that value. Pass the value as text, or ask for the exact digits with `{ as: 'text' }`. The library never rounds silently. See [Parsing and errors](/malagasy-docs/docs/intl/parsing-and-errors/).
+
+## The output changed after I upgraded
+
+Look the version up in [Upgrading](/malagasy-docs/docs/intl/upgrading/). It lists every change that needs a code change, with the old and new output.
+
+## I do not know which function to use
+
+Start from what you have in [Which function do I need?](/malagasy-docs/docs/intl/guides/cheat-sheet/), or try the call in the [playground](/malagasy-docs/play/).

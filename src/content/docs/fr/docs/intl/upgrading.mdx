@@ -1,0 +1,19 @@
+---
+title: Mise à jour
+description: Chaque changement cassant depuis la 0.2, avec l’ancien comportement, le nouveau et ce qu’il faut faire.
+kicker: À propos
+---
+
+Avant la 1.0, un changement cassant augmente la version mineure. Le [journal des modifications](/malagasy-docs/fr/docs/intl/changelog/) donne tous les détails ; cette page liste les changements qui demandent une action de votre part.
+
+| Version | Avant | Maintenant | Que faire |
+| --- | --- | --- | --- |
+| 0.16 | `spellTime` disait `amin'ny roa sy telopolo minitra` | `amin'ny roa ora sy telopolo minitra` (ajoute `ora`) | Mettez à jour les textes enregistrés ou testés. `parseTime` ne lit que la nouvelle forme. |
+| 0.15 | `formatAriary(1500)` donnait `Ar 1 500` | `1 500 Ar` | Passez `{ symbolPosition: 'before' }` pour garder `Ar 1 500`. |
+| 0.13 | L’heure se disait avec `sy sasany` et d’autres formes | Chaque minute est comptée avec `minitra` | Mettez à jour les textes enregistrés ou testés. |
+| 0.12 | Anciens noms de paquets | Chaque nom de paquet dit ce qu’il fait | Installez les nouveaux noms. Les noms de fonctions ne changent pas. |
+| 0.11 | Code d’erreur `AMBIGUOUS` | Supprimé | Retirez la gestion de `AMBIGUOUS`. `parseWords` donne `OUT_OF_RANGE` au-delà de 15 chiffres autour de `faingo`. |
+| 0.9 | Les montants qu’un nombre ne peut pas contenir étaient arrondis ou `OUT_OF_RANGE` | `PRECISION_LOSS` | Gérez `PRECISION_LOSS`, ou utilisez `{ as: 'text' }`. |
+| 0.9 | `036` et les lignes fixes étaient `UNKNOWN_OPERATOR` | Valides, avec `type` et `area` | Rien, sauf si vous les refusiez exprès. |
+| 0.8 | `numberToWords`, `ariaryToWords`, `parsePhoneNumber`, `getMonthName` | `spell`, `spellAriary`, `parsePhone`, `monthName` | Renommez les appels. Les sorties ne changent pas. |
+| 0.6 | Opérateur `telma` | `yas`, nommé `Yas Madagascar` (PHP : `Operator::Yas`) | Renommez l’identifiant dans votre code. |

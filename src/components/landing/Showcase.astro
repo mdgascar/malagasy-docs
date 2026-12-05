@@ -16,7 +16,7 @@ import {
   formatPhone,
   parsePhone,
 } from '../../../ports/js/packages/phone-number/src/index.ts';
-import { t, type Locale } from '../../i18n/ui.ts';
+import { localePath, t, type Locale } from '../../i18n/ui.ts';
 import Icon from '../Icon.astro';
 import { AMOUNT, DATE, PHONE } from './samples.ts';
 
@@ -45,6 +45,9 @@ const text = {
   numberAbout: t(locale, 'home.show.number.about'),
   date: t(locale, 'home.show.date'),
   dateAbout: t(locale, 'home.show.date.about'),
+  said: t(locale, 'home.show.said'),
+  docs: t(locale, 'home.show.docs'),
+  rejected: t(locale, 'home.show.rejected'),
   country: t(locale, 'home.show.country'),
   prefix: t(locale, 'home.show.prefix'),
   line: t(locale, 'home.show.line'),
@@ -74,9 +77,7 @@ const day = String(Number(DATE.slice(8, 10)));
 ---
 
 <section class="mg-show" aria-labelledby="mg-show-title">
-  <h2 id="mg-show-title">
-    <Icon name="sparkles" size={22} /> {text.title}
-  </h2>
+  <h2 id="mg-show-title">{text.title}</h2>
   <p class="mg-show-lead">{text.lead}</p>
   <div class="mg-show-grid">
     <article class="mg-card mg-card-money">
@@ -88,6 +89,10 @@ const day = String(Number(DATE.slice(8, 10)));
           {text.money}
         </h3>
         <p class="mg-card-about">{text.moneyAbout}</p>
+        <p class="mg-card-meta">
+          <code>formatAriary · spellAriary</code>
+          <a href={localePath(locale, '/docs/intl/ariary/')}>{text.docs} →</a>
+        </p>
       </header>
       <div class="mg-card-visual">
         <input
@@ -101,6 +106,7 @@ const day = String(Number(DATE.slice(8, 10)));
         <p class="mg-big" data-money-big>
           {formatAriary(AMOUNT)}
         </p>
+        <span class="mg-said-label">{text.said}</span>
         <p class="mg-said" lang="mg" data-money-said>
           {spellAriary(AMOUNT)}
         </p>
@@ -116,11 +122,16 @@ const day = String(Number(DATE.slice(8, 10)));
           {text.phone}
         </h3>
         <p class="mg-card-about">{text.phoneAbout}</p>
+        <p class="mg-card-meta">
+          <code>parsePhone · formatPhone</code>
+          <a href={localePath(locale, '/docs/intl/phone-number/')}>{text.docs} →</a>
+        </p>
       </header>
       <div class="mg-card-visual">
         <input
           class="mg-input"
           data-phone
+          data-rejected={text.rejected}
           inputmode="tel"
           maxlength="20"
           value={PHONE}
@@ -150,6 +161,10 @@ const day = String(Number(DATE.slice(8, 10)));
           {text.time}
         </h3>
         <p class="mg-card-about">{text.timeAbout}</p>
+        <p class="mg-card-meta">
+          <code>spellTime</code>
+          <a href={localePath(locale, '/docs/intl/date-time/')}>{text.docs} →</a>
+        </p>
       </header>
       <div class="mg-card-visual">
         <input
@@ -171,6 +186,7 @@ const day = String(Number(DATE.slice(8, 10)));
         <p class="mg-clock" data-clock>
           {clock}
         </p>
+        <span class="mg-said-label">{text.said}</span>
         <p class="mg-said" lang="mg" data-time-said>
           {spokenTime}
         </p>
@@ -186,6 +202,10 @@ const day = String(Number(DATE.slice(8, 10)));
           {text.number}
         </h3>
         <p class="mg-card-about">{text.numberAbout}</p>
+        <p class="mg-card-meta">
+          <code>spell</code>
+          <a href={localePath(locale, '/docs/intl/number-words/')}>{text.docs} →</a>
+        </p>
       </header>
       <div class="mg-card-visual">
         <input
@@ -196,6 +216,7 @@ const day = String(Number(DATE.slice(8, 10)));
           value={NUMBER_EXAMPLE}
           aria-label={text.number}
         />
+        <span class="mg-said-label">{text.said}</span>
         <ul class="mg-blocks" lang="mg" data-number-blocks>
           {numberWords.map((word) => (
             <li>{word}</li>
@@ -213,6 +234,10 @@ const day = String(Number(DATE.slice(8, 10)));
           {text.date}
         </h3>
         <p class="mg-card-about">{text.dateAbout}</p>
+        <p class="mg-card-meta">
+          <code>formatDate · monthName</code>
+          <a href={localePath(locale, '/docs/intl/date-time/')}>{text.docs} →</a>
+        </p>
       </header>
       <div class="mg-card-visual">
         <input
@@ -232,6 +257,7 @@ const day = String(Number(DATE.slice(8, 10)));
             {day}
           </span>
         </div>
+        <span class="mg-said-label">{text.said}</span>
         <p class="mg-said" lang="mg" data-date-said>
           {formatDate(DATE, 'full')}
         </p>
@@ -241,13 +267,16 @@ const day = String(Number(DATE.slice(8, 10)));
 </section>
 
 <script>
-  import { formatAriary, spellAriary } from '../../../ports/js/packages/ariary/src/index.ts';
+  import {
+    safeFormatAriary,
+    safeSpellAriary,
+  } from '../../../ports/js/packages/ariary/src/index.ts';
   import {
     formatDate,
     monthName,
     spellTime,
   } from '../../../ports/js/packages/date-time/src/index.ts';
-  import { spell } from '../../../ports/js/packages/number-words/src/index.ts';
+  import { safeSpell } from '../../../ports/js/packages/number-words/src/index.ts';
   import {
     OPERATOR_NAMES,
     formatPhone,
@@ -269,16 +298,22 @@ const day = String(Number(DATE.slice(8, 10)));
     if (target) target.textContent = text;
   }
 
-  function digitsOf(input: HTMLInputElement): number | null {
-    const digits = input.value.replace(/\D/g, '');
-    return digits === '' ? null : Number(digits);
+  interface Outcome {
+    success: boolean;
+    data?: string;
+    error?: { code: string };
+  }
+
+  function shown(outcome: Outcome): string {
+    return outcome.success ? (outcome.data ?? '') : (outcome.error?.code ?? '');
   }
 
   function moneyDemo(input: HTMLInputElement): void {
     input.addEventListener('input', () => {
-      const amount = digitsOf(input);
-      setText('[data-money-big]', amount === null ? '' : formatAriary(amount));
-      setText('[data-money-said]', amount === null ? '' : spellAriary(amount));
+      const written = safeFormatAriary(input.value);
+      input.setAttribute('aria-invalid', String(!written.success));
+      setText('[data-money-big]', shown(written));
+      setText('[data-money-said]', shown(safeSpellAriary(input.value)));
     });
   }
 
@@ -287,14 +322,16 @@ const day = String(Number(DATE.slice(8, 10)));
     const sample = list?.firstElementChild;
     if (!list || !sample) return;
     input.addEventListener('input', () => {
-      const value = digitsOf(input);
-      const words = value === null ? [] : spell(value).split(' ');
+      const spelled = safeSpell(input.value);
+      input.setAttribute('aria-invalid', String(!spelled.success));
       list.replaceChildren(
-        ...words.map((word) => {
-          const block = sample.cloneNode(false) as HTMLElement;
-          block.textContent = word;
-          return block;
-        }),
+        ...shown(spelled)
+          .split(' ')
+          .map((word) => {
+            const block = sample.cloneNode(false) as HTMLElement;
+            block.textContent = word;
+            return block;
+          }),
       );
     });
   }
@@ -310,7 +347,7 @@ const day = String(Number(DATE.slice(8, 10)));
       if (!result.success) {
         parts.replaceChildren();
         operator.dataset['operator'] = '';
-        setText('[data-phone-name]', result.error.code);
+        setText('[data-phone-name]', input.dataset['rejected'] ?? '');
         return;
       }
       const [country = '', prefix = '', ...line] = formatPhone(input.value, 'international').split(
@@ -371,6 +408,23 @@ const day = String(Number(DATE.slice(8, 10)));
   .mg-show {
     margin-top: 3.5rem;
   }
+  .mg-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-xs);
+  }
+
+  .mg-card-meta a {
+    color: var(--sl-color-accent-high);
+  }
+
+  .mg-said-label {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+
   h2 :global(svg) {
     vertical-align: -0.2em;
     margin-inline-end: 0.25rem;
@@ -565,6 +619,10 @@ const day = String(Number(DATE.slice(8, 10)));
     font-weight: 600;
     color: var(--sl-color-white);
   }
+  .mg-input[aria-invalid='true'] {
+    outline: 2px solid var(--sl-color-red, #d33);
+  }
+
   .mg-input {
     width: 100%;
     padding: 0.625rem 0.875rem;
