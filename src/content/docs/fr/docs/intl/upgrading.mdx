@@ -1,19 +1,19 @@
 ---
 title: Mise à jour
-description: Tous les changements incompatibles depuis la version 0.2, avec l'ancien comportement, le nouveau, et ce qu'il faut faire.
+description: Tous les changements incompatibles depuis la version 0.2, avec l’ancien comportement, le nouveau, et ce qu’il faut faire.
 kicker: À propos
 ---
 
-Tant que la version 1.0 n'est pas sortie, un changement incompatible augmente le numéro de version mineure. Le [changelog](/malagasy-docs/fr/docs/intl/changelog/) donne tous les détails. Cette page ne liste que les changements qui demandent une action de votre part.
+Tant que la version 1.0 n’est pas sortie, un changement incompatible augmente le numéro de version mineure. Le [changelog](/malagasy-docs/fr/docs/intl/changelog/) donne tous les détails. Cette page ne liste que les changements qui demandent une action de votre part.
 
-| Version | Avant | Maintenant | Ce qu'il faut faire |
+| Version | Avant | Maintenant | Ce qu’il faut faire |
 | --- | --- | --- | --- |
 | 0.16 | `spellTime` disait `amin'ny roa sy telopolo minitra` | `amin'ny roa ora sy telopolo minitra` (le mot `ora` est ajouté) | Mettez à jour les textes enregistrés ou testés. `parseTime` ne lit plus que la nouvelle forme. |
 | 0.15 | `formatAriary(1500)` donnait `Ar 1 500` | `1 500 Ar` | Passez `{ symbolPosition: 'before' }` pour garder `Ar 1 500`. |
-| 0.13 | L'heure se disait avec `sy sasany` et d'autres tournures | Chaque minute est comptée avec `minitra` | Mettez à jour les textes enregistrés ou testés. |
-| 0.12 | Anciens noms de packages | Chaque nom de package dit ce qu'il fait | Installez les packages sous leur nouveau nom. Les noms de fonctions ne changent pas. |
-| 0.11 | Code d'erreur `AMBIGUOUS` | Supprimé | Retirez la gestion de `AMBIGUOUS`. `parseWords` renvoie `OUT_OF_RANGE` au-delà de 15 chiffres autour de `faingo`. |
-| 0.9 | Un montant qu'un nombre ne peut pas contenir était arrondi, ou renvoyait `OUT_OF_RANGE` | `PRECISION_LOSS` | Gérez `PRECISION_LOSS`, ou utilisez `{ as: 'text' }`. |
+| 0.13 | L’heure se disait avec `sy sasany` et d’autres tournures | Chaque minute est comptée avec `minitra` | Mettez à jour les textes enregistrés ou testés. |
+| 0.12 | Anciens noms de packages | Chaque nom de package dit ce qu’il fait | Installez les packages sous leur nouveau nom. Les noms de fonctions ne changent pas. |
+| 0.11 | Code d’erreur `AMBIGUOUS` | Supprimé | Retirez la gestion de `AMBIGUOUS`. `parseWords` renvoie `OUT_OF_RANGE` au-delà de 15 chiffres autour de `faingo`. |
+| 0.9 | Un montant qu’un nombre ne peut pas contenir était arrondi, ou renvoyait `OUT_OF_RANGE` | `PRECISION_LOSS` | Gérez `PRECISION_LOSS`, ou utilisez `{ as: 'text' }`. |
 | 0.9 | `036` et les lignes fixes renvoyaient `UNKNOWN_OPERATOR` | Numéros valides, avec `type` et `area` | Rien à faire, sauf si vous les refusiez volontairement. |
 | 0.8 | `numberToWords`, `ariaryToWords`, `parsePhoneNumber`, `getMonthName` | `spell`, `spellAriary`, `parsePhone`, `monthName` | Renommez les appels. Les résultats ne changent pas. |
-| 0.6 | Opérateur `telma` | `yas`, nommé `Yas Madagascar` (en PHP : `Operator::Yas`) | Renommez l'identifiant dans votre code. |
+| 0.6 | Opérateur `telma` | `yas`, nommé `Yas Madagascar` (en PHP : `Operator::Yas`) | Renommez l’identifiant dans votre code. |

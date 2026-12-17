@@ -42,8 +42,8 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    ```
 
    `MalagasyPhone` accepte `034 12 345 67` et `+261 34 12 345 67`, et refuse
-   `031 12 345 67`. `AriaryAmount` accepte `Ar 1 500`, `1 500,50` ou `1500` venant d'un JSON, à partir de 0 (avec `sign: AllowedSign::Any`, les montants négatifs sont acceptés aussi).
-   Les messages d'erreur existent en anglais et en français. `MalagasyText(ReadableText::Date)` (ou `Words`, `Ordinal`, `Time`, `DateTime`) accepte tout texte que la bibliothèque sait lire, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`). Dans Twig, `|mg_phone_input` et `|mg_amount_input` regroupent les chiffres d'un champ pendant la saisie.
+   `031 12 345 67`. `AriaryAmount` accepte `Ar 1 500`, `1 500,50` ou `1500` venant d’un JSON, à partir de 0 (avec `sign: AllowedSign::Any`, les montants négatifs sont acceptés aussi).
+   Les messages d’erreur existent en anglais et en français. `MalagasyText(ReadableText::Date)` (ou `Words`, `Ordinal`, `Time`, `DateTime`) accepte tout texte que la bibliothèque sait lire, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`). Dans Twig, `|mg_phone_input` et `|mg_amount_input` regroupent les chiffres d’un champ pendant la saisie.
 
 3. ### Enregistrer des objets avec Doctrine
 
@@ -70,7 +70,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    ```
 
    `mg_phone`, `mg_date` et `mg_spell` acceptent un argument : `mg_phone('international')`,
-   `mg_date('numeric')`, `mg_spell('traditional')` (un mot pour chaque puissance de dix). Chaque filtre n'affiche rien si la valeur est `null`.
+   `mg_date('numeric')`, `mg_spell('traditional')` (un mot pour chaque puissance de dix). Chaque filtre n’affiche rien si la valeur est `null`.
 
 </Steps>
 
@@ -86,9 +86,9 @@ malagasy_intl:
     decimal: comma # comma or dot
 ```
 
-Une valeur incorrecte provoque une erreur dès la construction du conteneur, avec le nom de l'option concernée.
+Une valeur incorrecte provoque une erreur dès la construction du conteneur, avec le nom de l’option concernée.
 
 <Aside type="tip" title="Pour aller plus loin">
-  L'API complète, y compris les codes de violation et les types Doctrine, est décrite dans le
+  L’API complète, y compris les codes de violation et les types Doctrine, est décrite dans le
   [README du bundle](https://github.com/mdgascar/malagasy-intl-symfony#readme).
 </Aside>

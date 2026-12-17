@@ -8,7 +8,7 @@ Tout se trouve dans le namespace `Mdgascar\MalagasyIntl`. Les erreurs lèvent un
 
 ## Nombres en lettres
 
-| Méthode                                                              | Renvoie                        | Codes d'erreur                             |
+| Méthode                                                              | Renvoie                        | Codes d’erreur                             |
 | ------------------------------------------------------------------- | ------------------------------ | --------------------------------------- |
 | `NumberWords\NumberWords::spell(int\|float\|string $n, NumberSystem)`     | `string`                       | `OUT_OF_RANGE`, `INVALID_FORMAT`        |
 | `NumberWords\NumberWords::spellOrdinal(int\|string $n, NumberSystem)`     | `string`                       | `OUT_OF_RANGE`, `INVALID_FORMAT`        |
@@ -22,7 +22,7 @@ Tout se trouve dans le namespace `Mdgascar\MalagasyIntl`. Les erreurs lèvent un
 
 ## Numéros de téléphone
 
-| Méthode                                                    | Renvoie                         | Codes d'erreur                          |
+| Méthode                                                    | Renvoie                         | Codes d’erreur                          |
 | --------------------------------------------------------- | ------------------------------- | ------------------------------------ |
 | `PhoneNumber\PhoneNumber::parse(string $input)`                 | `PhoneNumber`                   | `INVALID_FORMAT`, `UNKNOWN_OPERATOR` |
 | `PhoneNumber\PhoneNumber::safeParse(mixed $input)`              | `SafeParseResult<PhoneNumber>`  | aucun                                |
@@ -38,7 +38,7 @@ Tout se trouve dans le namespace `Mdgascar\MalagasyIntl`. Les erreurs lèvent un
 
 ## Montants en ariary
 
-| Méthode                                                                 | Renvoie                    | Codes d'erreur                       |
+| Méthode                                                                 | Renvoie                    | Codes d’erreur                       |
 | ---------------------------------------------------------------------- | -------------------------- | --------------------------------- |
 | `Ariary\Ariary::fromInt(int $amount)`                                  | `Ariary`                   | `OUT_OF_RANGE`                    |
 | `Ariary\Ariary::fromFloat(float $amount)`                              | `Ariary`                   | `OUT_OF_RANGE`, `INVALID_TYPE`    |
@@ -59,7 +59,7 @@ Tout se trouve dans le namespace `Mdgascar\MalagasyIntl`. Les erreurs lèvent un
 
 ## Dates et heures
 
-| Méthode                                                       | Renvoie                        | Codes d'erreur                                     |
+| Méthode                                                       | Renvoie                        | Codes d’erreur                                     |
 | ------------------------------------------------------------ | ------------------------------ | ----------------------------------------------- |
 | `DateTime\MalagasyDate::fromString(string $isoDate)`             | `MalagasyDate`                 | `INVALID_FORMAT`, `OUT_OF_RANGE`                |
 | `DateTime\MalagasyDate::fromParts(int $year, int $month, int $day)` | `MalagasyDate`              | `OUT_OF_RANGE`                                  |

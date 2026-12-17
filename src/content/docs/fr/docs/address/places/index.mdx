@@ -11,7 +11,7 @@ import ApiTable from '../../../../../../components/ApiTable.astro';
 
 ## Comment les lieux sont organisés
 
-Un lieu appartient à l'un de quatre niveaux : une région contient des districts, un district contient des communes, et une commune contient des fokontany. Chaque lieu a un code qui commence par celui de son parent. Un seul code suffit donc pour retrouver un lieu et tous ceux qui le contiennent.
+Un lieu appartient à l’un de quatre niveaux : une région contient des districts, un district contient des communes, et une commune contient des fokontany. Chaque lieu a un code qui commence par celui de son parent. Un seul code suffit donc pour retrouver un lieu et tous ceux qui le contiennent.
 
 <PlaceChain locale="fr" />
 
@@ -90,7 +90,7 @@ Chaque lieu a un code (`MG11` pour une région, `MG11102` pour un district, puis
 
 ## Fokontany
 
-Les régions, districts et communes sont inclus dans le package (environ 18 Ko compressés). Les 17 000 fokontany sont des fichiers à part, un par région, chargés à la demande : une application qui n'a besoin que d'une région n'embarque pas les 23 autres. En PHP, ils sont déjà inclus, donc les mêmes appels fonctionnent sans chargement.
+Les régions, districts et communes sont inclus dans le package (environ 18 Ko compressés). Les 17 000 fokontany sont des fichiers à part, un par région, chargés à la demande : une application qui n’a besoin que d’une région n’embarque pas les 23 autres. En PHP, ils sont déjà inclus, donc les mêmes appels fonctionnent sans chargement.
 
 ```ts
 import { loadPlaces } from '@mdgascar/places';
@@ -100,17 +100,17 @@ places.findPlace('MG11102430001').name; // 'Ankadinandriana' (un fokontany)
 places.listPlaces('MG11102430'); // les fokontany de la commune
 ```
 
-`read` est une fonction qui renvoie le contenu d'un fichier à partir de son chemin : `fetchBlobReader('https://example.com/malagasy-data/')` dans un navigateur ou sur un serveur, ou votre propre fonction qui lit `node_modules/@mdgascar/places/data/<chemin>` sur le disque. Sans l'option `regions`, les 24 régions sont chargées.
+`read` est une fonction qui renvoie le contenu d’un fichier à partir de son chemin : `fetchBlobReader('https://example.com/malagasy-data/')` dans un navigateur ou sur un serveur, ou votre propre fonction qui lit `node_modules/@mdgascar/places/data/<chemin>` sur le disque. Sans l’option `regions`, les 24 régions sont chargées.
 
 ## Recherche
 
-La recherche ignore les majuscules, les accents et la ponctuation, et trouve tous les noms qui contiennent le texte. Les résultats sont classés par pertinence : d'abord le nom exact, puis les noms qui commencent par le texte, puis les autres. Au plus 50 lieux sont renvoyés. Si rien n'est trouvé, le résultat est une liste vide, pas une erreur.
+La recherche ignore les majuscules, les accents et la ponctuation, et trouve tous les noms qui contiennent le texte. Les résultats sont classés par pertinence : d’abord le nom exact, puis les noms qui commencent par le texte, puis les autres. Au plus 50 lieux sont renvoyés. Si rien n’est trouvé, le résultat est une liste vide, pas une erreur.
 
-Deux options restreignent la recherche : `level` ne garde qu'un niveau, et `within` ne garde que les lieux situés sous un code donné, ce qui permet de retrouver le bon `Tanambao` parmi les 337. `formatPlace` écrit un lieu avec ses parents, pour l'afficher dans une liste.
+Deux options restreignent la recherche : `level` ne garde qu’un niveau, et `within` ne garde que les lieux situés sous un code donné, ce qui permet de retrouver le bon `Tanambao` parmi les 337. `formatPlace` écrit un lieu avec ses parents, pour l’afficher dans une liste.
 
 ## Position, superficie et distances
 
-Chaque lieu a une position (latitude et longitude) et une superficie en km², tirées du COD-AB. `nearestPlace` renvoie le lieu d'un niveau donné dont la position est la plus proche d'un point de Madagascar, et `distanceBetween` donne la distance en km entre deux lieux. Attention : « le plus proche » désigne le lieu dont la position est la plus proche, pas forcément le lieu qui contient le point. Près d'une limite, ce n'est pas toujours le même. Un point en dehors de Madagascar renvoie `OUT_OF_RANGE`.
+Chaque lieu a une position (latitude et longitude) et une superficie en km², tirées du COD-AB. `nearestPlace` renvoie le lieu d’un niveau donné dont la position est la plus proche d’un point de Madagascar, et `distanceBetween` donne la distance en km entre deux lieux. Attention : « le plus proche » désigne le lieu dont la position est la plus proche, pas forcément le lieu qui contient le point. Près d’une limite, ce n’est pas toujours le même. Un point en dehors de Madagascar renvoie `OUT_OF_RANGE`.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -135,7 +135,7 @@ Chaque lieu a une position (latitude et longitude) et une superficie en km², ti
 
 ## Laravel et Symfony
 
-Les deux packages proposent les mêmes trois outils : une règle de validation, un moyen d'afficher un lieu avec ses parents, et un moyen d'enregistrer un lieu en base à partir de son code.
+Les deux packages proposent les mêmes trois outils : une règle de validation, un moyen d’afficher un lieu avec ses parents, et un moyen d’enregistrer un lieu en base à partir de son code.
 
 <Tabs syncKey="framework">
   <TabItem label="Laravel">
@@ -173,8 +173,8 @@ Les deux packages proposent les mêmes trois outils : une règle de validation, 
   </TabItem>
 </Tabs>
 
-Le niveau est facultatif, et `within` n'accepte que les lieux situés sous un code donné. Le cast et le type de colonne enregistrent le code, puis le relisent sous forme de `Place` avec ses parents.
+Le niveau est facultatif, et `within` n’accepte que les lieux situés sous un code donné. Le cast et le type de colonne enregistrent le code, puis le relisent sous forme de `Place` avec ses parents.
 
-## D'où viennent les données
+## D’où viennent les données
 
-La liste vient du [COD-AB d'OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), publié sur la Humanitarian Data Exchange sous licence CC BY-IGO (24 régions, 120 districts, 1 645 communes, 17 465 fokontany). C'est un jeu de données de référence de l'ONU, et non une liste publiée par le gouvernement malgache. D'autres listes comptent différemment : voir les [règles et sources](/malagasy-docs/fr/docs/address/places/rules/).
+La liste vient du [COD-AB d’OCHA pour Madagascar](https://data.humdata.org/dataset/cod-ab-mdg), publié sur la Humanitarian Data Exchange sous licence CC BY-IGO (24 régions, 120 districts, 1 645 communes, 17 465 fokontany). C’est un jeu de données de référence de l’ONU, et non une liste publiée par le gouvernement malgache. D’autres listes comptent différemment : voir les [règles et sources](/malagasy-docs/fr/docs/address/places/rules/).

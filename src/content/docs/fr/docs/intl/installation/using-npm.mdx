@@ -35,7 +35,7 @@ Chaque module est un package à part : `@mdgascar/number-words`, `@mdgascar/phon
 
 2. ### Importer une fonction
 
-   Chaque module exporte de simples fonctions. Voici comment lire un numéro écrit de n'importe quelle façon courante, puis le mettre en forme.
+   Chaque module exporte de simples fonctions. Voici comment lire un numéro écrit de n’importe quelle façon courante, puis le mettre en forme.
 
    ```ts title="signup.ts"
    import { formatPhone, parsePhone } from '@mdgascar/phone-number';
@@ -48,7 +48,7 @@ Chaque module est un package à part : `@mdgascar/number-words`, `@mdgascar/phon
 
 3. ### Gérer les saisies invalides
 
-   Les fonctions `parse…` lèvent une `MalagasyIntlError`. Utilisez `safeParse…` pour récupérer le code d'erreur sans exception, ou `tryParse…` pour récupérer `undefined`.
+   Les fonctions `parse…` lèvent une `MalagasyIntlError`. Utilisez `safeParse…` pour récupérer le code d’erreur sans exception, ou `tryParse…` pour récupérer `undefined`.
 
    ```ts title="signup.ts"
    import { safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
@@ -59,9 +59,9 @@ Chaque module est un package à part : `@mdgascar/number-words`, `@mdgascar/phon
    tryParsePhone('not a number'); // undefined
    ```
 
-4. ### Afficher le bon message d'erreur
+4. ### Afficher le bon message d’erreur
 
-   Les codes d'erreur sont les mêmes dans tous les langages. Un formulaire peut donc afficher le même message, que la vérification ait lieu dans le navigateur ou sur un serveur PHP.
+   Les codes d’erreur sont les mêmes dans tous les langages. Un formulaire peut donc afficher le même message, que la vérification ait lieu dans le navigateur ou sur un serveur PHP.
 
    ```ts title="signup.ts"
    import { MalagasyIntlError, parsePhone } from '@mdgascar/phone-number';
@@ -77,7 +77,7 @@ Chaque module est un package à part : `@mdgascar/number-words`, `@mdgascar/phon
 
 ## TypeScript
 
-Les options, les formats et les codes d'erreur sont tous typés : l'éditeur propose l'autocomplétion, et une faute de frappe ne compile pas.
+Les options, les formats et les codes d’erreur sont tous typés : l’éditeur propose l’autocomplétion, et une faute de frappe ne compile pas.
 
 ```ts title="signup.ts"
 import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone-number';

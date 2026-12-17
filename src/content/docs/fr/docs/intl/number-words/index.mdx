@@ -25,7 +25,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Utilisation de base
 
-En malgache, un nombre s'énonce en commençant par la plus petite unité et en finissant par la plus grande. Le dernier chiffre se rattache à la dizaine par `ambin'ny` après 10, par `amby` après 20 à 90 et après 100, et par `sy` après 200 à 900 et après les groupes plus grands.
+En malgache, un nombre s’énonce en commençant par la plus petite unité et en finissant par la plus grande. Le dernier chiffre se rattache à la dizaine par `ambin'ny` après 10, par `amby` après 20 à 90 et après 100, et par `sy` après 200 à 900 et après les groupes plus grands.
 
 <NumberParts value={2026} parts={[6, 20, 2000]} />
 
@@ -74,7 +74,7 @@ En malgache, un nombre s'énonce en commençant par la plus petite unité et en 
 
 <Breakdown fn="spellOrdinal" args={[3]} parts={[{ text: 'faha', label: 'préfixe de l\'ordinal' }, { text: 'telo', label: 'trois' }]} caption="Un ordinal se compose du préfixe et du nombre" />
 
-<Breakdown fn="spellOrdinal" args={[4]} parts={[{ text: 'fah', label: 'préfixe devant une voyelle' }, { text: 'efatra', label: 'quatre' }]} caption="Devant une voyelle, le préfixe s'abrège" />
+<Breakdown fn="spellOrdinal" args={[4]} parts={[{ text: 'fah', label: 'préfixe devant une voyelle' }, { text: 'efatra', label: 'quatre' }]} caption="Devant une voyelle, le préfixe s’abrège" />
 
 <TryItBox module="words" variant="ordinal" examples={['1', '2', '3', '4', '10', '11', '21', '100']} />
 
@@ -103,7 +103,7 @@ En malgache, un nombre s'énonce en commençant par la plus petite unité et en 
 
 ## Relire un nombre écrit en lettres
 
-`parseWords` retrouve le nombre à partir du texte. Les majuscules et les espaces en trop sont ignorés. `safeParseWords` renvoie l'erreur au lieu de la lever, et `tryParseWords` renvoie `undefined` (en PHP : `safeParse` et `tryParse`).
+`parseWords` retrouve le nombre à partir du texte. Les majuscules et les espaces en trop sont ignorés. `safeParseWords` renvoie l’erreur au lieu de la lever, et `tryParseWords` renvoie `undefined` (en PHP : `safeParse` et `tryParse`).
 
 <TryItBox module="words" variant="readWords" examples={['roa arivo', 'iraika amby roapolo', 'valo amby efapolo sy telonjato', 'telo faingo dimy']} />
 
@@ -126,11 +126,11 @@ En malgache, un nombre s'énonce en commençant par la plus petite unité et en 
   </TabItem>
 </Tabs>
 
-<Aside>La lecture n'arrondit jamais. Si le nombre est trop grand pour le langage, l'erreur `PRECISION_LOSS` est levée. Utilisez alors `{ as: 'text' }` (en PHP : `->digits`) pour obtenir tous les chiffres sous forme de texte.</Aside>
+<Aside>La lecture n’arrondit jamais. Si le nombre est trop grand pour le langage, l’erreur `PRECISION_LOSS` est levée. Utilisez alors `{ as: 'text' }` (en PHP : `->digits`) pour obtenir tous les chiffres sous forme de texte.</Aside>
 
 ## Grands nombres
 
-Les règles ne fixent pas de limite : `lavitrisa` (10⁹), le plus grand mot de groupe, accepte un multiplicateur de n'importe quelle taille. Le multiplicateur et le mot de groupe forment une seule expression, reliée par `amby`. Chaque langage s'arrête seulement là où ses nombres cessent d'être exacts : `Number.MAX_SAFE_INTEGER` en JavaScript, `PHP_INT_MAX` en PHP.
+Les règles ne fixent pas de limite : `lavitrisa` (10⁹), le plus grand mot de groupe, accepte un multiplicateur de n’importe quelle taille. Le multiplicateur et le mot de groupe forment une seule expression, reliée par `amby`. Chaque langage s’arrête seulement là où ses nombres cessent d’être exacts : `Number.MAX_SAFE_INTEGER` en JavaScript, `PHP_INT_MAX` en PHP.
 
 <TryItBox module="words" input="1000000" examples={['1000000', '25000000', '280000000']} />
 
@@ -151,7 +151,7 @@ Les règles ne fixent pas de limite : `lavitrisa` (10⁹), le plus grand mot de 
 
 ## Système traditionnel
 
-Le malgache possède aussi un nom pour chaque puissance de dix. Ce système n'est pas utilisé dans la langue courante, mais les manuels d'apprentissage le présentent. Passez `system: 'traditional'` pour l'employer : chaque nom est précédé d'un seul chiffre, de 1 à 9, et les groupes vont du plus petit au plus grand, reliés par `sy`. En dessous de 10 000, les deux systèmes donnent les mêmes mots, et les décimales suivent le système choisi.
+Le malgache possède aussi un nom pour chaque puissance de dix. Ce système n’est pas utilisé dans la langue courante, mais les manuels d’apprentissage le présentent. Passez `system: 'traditional'` pour l’employer : chaque nom est précédé d’un seul chiffre, de 1 à 9, et les groupes vont du plus petit au plus grand, reliés par `sy`. En dessous de 10 000, les deux systèmes donnent les mêmes mots, et les décimales suivent le système choisi.
 
 | Puissance | Nom | Puissance | Nom | Puissance | Nom |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ Le malgache possède aussi un nom pour chaque puissance de dix. Ce système n'es
 
 ## Nombres décimaux
 
-On écrit d'abord la partie entière, puis `faingo` (la virgule), puis les chiffres après la virgule, lus comme un nombre entier. Chaque zéro placé juste après la virgule se dit `aotra`.
+On écrit d’abord la partie entière, puis `faingo` (la virgule), puis les chiffres après la virgule, lus comme un nombre entier. Chaque zéro placé juste après la virgule se dit `aotra`.
 
 <TryItBox module="words" input="3.14" examples={['3.14', '0.5', '2.5', '12.75']} />
 
@@ -213,7 +213,7 @@ On écrit d'abord la partie entière, puis `faingo` (la virgule), puis les chiff
 
 <TryItBox module="words" variant="readOrdinal" examples={['voalohany', 'fahatelo', 'fahefatra']} />
 
-`parseOrdinal` retrouve le nombre à partir d'un ordinal : c'est l'inverse de `spellOrdinal`. `safeParseOrdinal` renvoie l'erreur, et `tryParseOrdinal` ne renvoie rien, au lieu de lever une exception.
+`parseOrdinal` retrouve le nombre à partir d’un ordinal : c’est l’inverse de `spellOrdinal`. `safeParseOrdinal` renvoie l’erreur, et `tryParseOrdinal` ne renvoie rien, au lieu de lever une exception.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -235,10 +235,10 @@ On écrit d'abord la partie entière, puis `faingo` (la virgule), puis les chiff
 
 ## Erreurs
 
-| Entrée | Code d'erreur |
+| Entrée | Code d’erreur |
 | --- | --- |
 | Ni un nombre fini, ni un texte (`null`, `NaN`, `Infinity`) | `INVALID_TYPE` |
-| Texte qui n'est pas un nombre décimal simple (`'1 500'`, `'-1'`, `'1e5'`) | `INVALID_FORMAT` |
+| Texte qui n’est pas un nombre décimal simple (`'1 500'`, `'-1'`, `'1e5'`) | `INVALID_FORMAT` |
 | Nombre inférieur à 0 | `OUT_OF_RANGE` |
 | Nombre supérieur au plus grand nombre exact du langage | `OUT_OF_RANGE` |
 | `parseWords` : texte que `spell` ne peut pas produire | `INVALID_FORMAT` |
@@ -260,9 +260,9 @@ On écrit d'abord la partie entière, puis `faingo` (la virgule), puis les chiff
   </TabItem>
 </Tabs>
 
-## Ce qui n'est pas géré
+## Ce qui n’est pas géré
 
-Les nombres négatifs ne sont pas écrits en lettres, car aucune source n'explique comment le faire.
+Les nombres négatifs ne sont pas écrits en lettres, car aucune source n’explique comment le faire.
 
 ## Règles et sources
 
