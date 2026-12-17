@@ -61,9 +61,7 @@ test('the language tab choice is shared across code blocks', async ({ page }) =>
 
 test('translated pages are written in their language', async ({ page }) => {
   await page.goto('fr/docs/intl/installation/using-composer/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Premiers pas avec malagasy-intl pour PHP',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Installer avec Composer (PHP)');
   await expect(page.getByRole('link', { name: /Avec Composer/ })).toHaveAttribute(
     'aria-current',
     'page',

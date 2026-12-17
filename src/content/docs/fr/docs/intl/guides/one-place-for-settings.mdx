@@ -1,10 +1,10 @@
 ---
-title: Choisir ses réglages une fois
-description: Un objet avec toutes les fonctions d’écriture de la bibliothèque et vos choix intégrés, en TypeScript et en PHP.
+title: Définir ses paramètres une seule fois
+description: Un seul objet qui regroupe toutes les fonctions d'écriture de la bibliothèque, avec vos choix déjà appliqués, en TypeScript et en PHP.
 kicker: Guides
 ---
 
-Chaque fonction d’écriture a des options : le système de nombres, la présentation de l’argent, le format du téléphone, le style de date. Les passer à chaque appel est du bruit. Choisissez-les une fois, puis appelez des fonctions simples partout.
+Chaque fonction d'écriture a ses options : le système de numération, l'affichage de l'argent, le format du téléphone, le style de date. Les répéter à chaque appel alourdit le code. Choisissez-les une seule fois, puis appelez ensuite des fonctions sans options.
 
 ## TypeScript
 
@@ -19,7 +19,7 @@ mg.money(1500); // '1 500 Ar'
 mg.phone('0341234567'); // '+261 34 12 345 67'
 mg.date('2026-11-23'); // '23 Novambra 2026'
 mg.time('14:30'); // "amin'ny roa ora sy telopolo minitra tolakandro"
-mg.error('INVALID_FORMAT', 'fr'); // un message pour l’utilisateur, en français
+mg.error('INVALID_FORMAT', 'fr'); // un message à afficher à l'utilisateur, en français
 ```
 
 ## PHP
@@ -35,17 +35,17 @@ $mg->phone('0341234567'); // '+261 34 12 345 67'
 $mg->date('2026-11-23');  // '23 Novambra 2026'
 ```
 
-## Réglages
+## Paramètres
 
-| Réglage       | Valeurs                                          | Par défaut                    |
+| Paramètre     | Valeurs                                          | Par défaut                    |
 | ------------- | ------------------------------------------------ | ----------------------------- |
-| `system`      | mots `standard` ou `traditional`                 | `standard`                    |
-| `ariary`      | les options de présentation de `formatAriary`    | `1 500 Ar`                    |
+| `system`      | `standard` ou `traditional` (système de numération) | `standard`                 |
+| `ariary`      | les options de mise en forme de `formatAriary`   | `1 500 Ar`                    |
 | `phoneFormat` | `national`, `international` ou `e164`            | `national`                    |
-| `dateStyle`   | `long`, `full`, `medium`, `short` ou `numeric`   | le défaut de la bibliothèque (long) |
+| `dateStyle`   | `long`, `full`, `medium`, `short` ou `numeric`   | le style par défaut de la bibliothèque (long) |
 
-En TypeScript, un réglage qui n’existe pas donne `INVALID_TYPE`. En PHP le constructeur est typé : impossible de se tromper de nom.
+En TypeScript, un paramètre inconnu renvoie l'erreur `INVALID_TYPE`. En PHP, le constructeur est typé : une faute de nom est détectée dès l'écriture du code.
 
-## Dates depuis `Date.now()`
+## Dates à partir de `Date.now()`
 
-`date`, `time` et `dateTime` acceptent aussi des millisecondes Unix, comme `Date.now()`, et un objet date PHP. Un nombre est lu comme des millisecondes seulement entre 2001 et 2200 ; tout autre nombre donne `INVALID_TYPE`, car ce sont probablement des secondes.
+`date`, `time` et `dateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, ou un objet date PHP. Un nombre n'est lu comme des millisecondes que s'il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s'agit probablement de secondes.

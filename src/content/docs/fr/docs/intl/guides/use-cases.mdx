@@ -1,40 +1,40 @@
 ---
-title: Cas d’usage
-description: Quand utiliser chaque fonction, pour de vrais écrans ; chaque résultat affiché est calculé par la bibliothèque.
+title: Cas d'usage
+description: Quelle fonction utiliser selon la situation, avec de vrais écrans en tête. Chaque résultat affiché est calculé par la bibliothèque.
 kicker: Guides
 ---
 
 import UseCase from '../../../../../../components/guides/UseCase.astro';
 
-Chaque cas montre le TypeScript à écrire et, en commentaire, ce que la bibliothèque renvoie. Les résultats sont calculés à la construction de cette page, par le même code que vous installez. En PHP, les appels portent les mêmes noms sur les objets valeur (`PhoneNumber::safeParse()`, `Ariary::spellText()`, …).
+Chaque cas montre le code TypeScript à écrire et, en commentaire, ce que la bibliothèque renvoie. Les résultats sont calculés à la construction de la page, par le même code que celui que vous installez. En PHP, les appels portent les mêmes noms, sur les objets (`PhoneNumber::safeParse()`, `Ariary::spellText()`, etc.).
 
-## Formulaires d’inscription
+## Formulaire d'inscription
 
-Vérifier un numéro +261 pendant la saisie, afficher la raison d’un refus, et l’enregistrer en E.164 avec son opérateur.
+Vérifier un numéro +261 pendant la saisie, expliquer pourquoi il est refusé, puis l'enregistrer au format E.164 avec son opérateur.
 
 <UseCase id="signup" />
 
 ## Chèques et contrats
 
-Écrire le montant en lettres, comme un chèque ou un contrat le demande.
+Écrire le montant en toutes lettres, comme l'exigent un chèque ou un contrat.
 
 <UseCase id="cheque" />
 
-## Montants saisis
+## Montants saisis par l'utilisateur
 
-Lire un montant écrit à la malgache (`Ar 1.500,50`), puis l’afficher comme votre écran le demande.
+Lire un montant écrit à la malgache (`Ar 1.500,50`), puis l'afficher dans le format de votre écran.
 
 <UseCase id="form" />
 
 ## Anciens prix en francs
 
-Afficher et convertir les anciens francs malgaches (FMG) en ariary, exactement en décimal.
+Afficher les anciens francs malgaches (FMG) et les convertir en ariary, avec un calcul décimal exact.
 
 <UseCase id="francs" />
 
 ## Numération traditionnelle
 
-Un nom par puissance de dix, pour les textes qui demandent le système traditionnel.
+Un mot pour chaque puissance de dix, pour les textes qui demandent la numération traditionnelle.
 
 <UseCase id="traditional" />
 
