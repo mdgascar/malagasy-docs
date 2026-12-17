@@ -1,6 +1,6 @@
 ---
-title: Premiers pas avec malagasy-intl pour Laravel
-description: mdgascar/malagasy-intl-laravel ajoute des règles de validation, des casts Eloquent et des directives Blade au paquet PHP. Laravel 12 et 13, PHP 8.3+.
+title: Installer avec Laravel
+description: mdgascar/malagasy-intl-laravel ajoute au package PHP des règles de validation, des casts Eloquent et des directives Blade. Laravel 12 et 13, PHP 8.3 ou plus récent.
 kicker: Installation
 ---
 
@@ -13,18 +13,18 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 <Steps>
 
-1. ### Ajouter le paquet
+1. ### Ajouter le package
 
    ```sh title="Terminal"
    composer require mdgascar/malagasy-intl-laravel
    ```
 
-   Laravel découvre le service provider tout seul. Le paquet installe aussi
-   `mdgascar/malagasy-intl`, donc toutes les classes de [Avec Composer](/malagasy-docs/fr/docs/intl/installation/using-composer/) fonctionnent aussi.
+   Laravel détecte automatiquement le service provider. Le package installe aussi
+   `mdgascar/malagasy-intl` : toutes les classes présentées dans [Installer avec Composer](/malagasy-docs/fr/docs/intl/installation/using-composer/) sont donc disponibles.
 
 2. ### Valider les saisies
 
-   Utilisez les règles en texte, ou les objets règle si vous préférez les classes.
+   Utilisez les règles sous forme de chaînes, ou les objets règle si vous préférez les classes.
 
    ```php title="app/Http/Controllers/OrderController.php"
    $request->validate([
@@ -33,9 +33,9 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    ]);
    ```
 
-   `mg_phone` accepte `034 12 345 67` ou `+261 34 12 345 67` et refuse `031 12 345 67`.
-   `mg_ariary` accepte `Ar 1 500`, `1 500,50` ou `1500` venant de JSON, à partir de 0 ; `mg_ariary:negative` accepte aussi les montants négatifs, comme les remboursements. Les messages existent
-   en anglais et en français. `mg_words`, `mg_ordinal`, `mg_date`, `mg_time` et `mg_datetime` acceptent le texte que la bibliothèque lit, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`, `fahatelo`). Dans Blade, `@mgPhoneInput($old)` et `@mgAmountInput($old)` groupent un champ pendant la saisie.
+   `mg_phone` accepte `034 12 345 67` et `+261 34 12 345 67`, et refuse `031 12 345 67`.
+   `mg_ariary` accepte `Ar 1 500`, `1 500,50` ou `1500` venant d’un JSON, à partir de 0. `mg_ariary:negative` accepte aussi les montants négatifs, par exemple pour les remboursements. Les messages d’erreur existent
+   en anglais et en français. `mg_words`, `mg_ordinal`, `mg_date`, `mg_time` et `mg_datetime` acceptent tout texte que la bibliothèque sait lire, en chiffres ou en mots malgaches (`2026-11-23`, `23 Novambra 2026`, `fahatelo`). Dans Blade, `@mgPhoneInput($old)` et `@mgAmountInput($old)` regroupent les chiffres d’un champ pendant la saisie.
 
 3. ### Typer les attributs du modèle
 
@@ -68,22 +68,22 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
    @mgDate($order->created_at) {{-- 27 Novambra 2026 --}}
    ```
 
-   Chaque directive échappe sa sortie et n’affiche rien pour `null`.
+   Chaque directive échappe sa sortie et n’affiche rien si la valeur est `null`.
 
 </Steps>
 
 ## Configuration
 
-Seuls les montants en ariary ont des options. Publiez `config/malagasy-intl.php` avec
+Seuls les montants en ariary ont des options. Publiez le fichier `config/malagasy-intl.php` avec
 `php artisan vendor:publish --tag=malagasy-intl`, ou définissez les variables d’environnement.
 
-| Clé | Env | Valeurs | Défaut |
+| Clé | Variable d’environnement | Valeurs | Par défaut |
 | --- | --- | --- | --- |
 | `ariary.grouping` | `MALAGASY_INTL_ARIARY_GROUPING` | `space`, `dot`, `comma` | `space` |
 | `ariary.symbol_position` | `MALAGASY_INTL_ARIARY_SYMBOL_POSITION` | `before`, `after` | `before` |
 | `ariary.decimal` | `MALAGASY_INTL_ARIARY_DECIMAL` | `comma`, `dot` | `comma` |
 
-<Aside type="tip" title="Envie d’aller plus loin ?">
-  L’API complète, y compris comment changer les messages de validation, se trouve dans le
-  [README du paquet](https://github.com/mdgascar/malagasy-intl-laravel#readme).
+<Aside type="tip" title="Pour aller plus loin">
+  L’API complète, y compris la façon de changer les messages de validation, est décrite dans le
+  [README du package](https://github.com/mdgascar/malagasy-intl-laravel#readme).
 </Aside>

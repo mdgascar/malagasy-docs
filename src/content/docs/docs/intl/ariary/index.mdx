@@ -75,11 +75,11 @@ How amounts are written and read, in one place:
 | Currency | `Ar` before the amount by default, or after it, or the code `MGA` | `Ar`, `MGA` or `Ariary`, before or after, or none |
 | No grouping | Opt-in: `{ grouping: 'none' }` writes `1500,50 Ar` | The same option reads only plain numbers: `1500,50` |
 | English style | Opt-in: `{ grouping: 'comma', decimal: 'dot' }` writes `1,500.50 Ar` | The same options read `1,500.50` |
-| Rejected | | Signs, leading zeros, other currencies, mixed separators, groups of the wrong size |
+| Rejected | | A plus sign or a minus sign anywhere but right before the digits, leading zeros, other currencies, mixed separators, groups of the wrong size |
 
 ## Reading amounts typed by users
 
-`Ar 1 500`, `1.500 Ar`, `MGA 1500` and `1 500` all read as 1500, and `1 500,50 Ar` as 1500.5. Signs are rejected, and so is a dot used as a decimal point.
+`Ar 1 500`, `1.500 Ar`, `MGA 1500` and `1 500` all read as 1500, and `1 500,50 Ar` as 1500.5. A minus sign right before the digits is read as a negative amount (`-1 500 Ar`, see below). Any other sign, and a dot used as a decimal point, are rejected.
 
 ### How typed text is read
 
@@ -273,7 +273,7 @@ Reading and converting never round. When a number cannot hold the amount exactly
 | Input | Error code |
 | --- | --- |
 | Not a finite number, bad options, or the same character for grouping and decimal | `INVALID_TYPE` |
-| Text with signs, a dot as decimal point (by default) or another currency | `INVALID_FORMAT` |
+| Text with a misplaced sign or a plus sign, a dot as decimal point (by default) or another currency | `INVALID_FORMAT` |
 | Below 0 | `OUT_OF_RANGE` |
 | A number that cannot hold the amount exactly | `PRECISION_LOSS` |
 

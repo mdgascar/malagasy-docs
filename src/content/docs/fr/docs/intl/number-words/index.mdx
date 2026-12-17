@@ -1,6 +1,6 @@
 ---
 title: Nombres en lettres
-description: Écrire tout nombre en lettres malgaches, entier ou décimal, selon la langue officielle, de la plus petite unité à la plus grande.
+description: Écrire un nombre entier ou décimal en toutes lettres malgaches, en suivant les règles de la langue officielle, et relire ces lettres pour retrouver le nombre.
 kicker: Malagasy Intl
 ---
 
@@ -15,7 +15,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 <Results fn="spell" calls={[[21], [2026], [1000000]]} />
 
-## Essayer
+## Essayer en direct
 
 <TryItBox module="words" examples={['0', '11', '21', '101', '205', '1960', '2026', '280000']} />
 
@@ -25,7 +25,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Utilisation de base
 
-Le malgache lit les nombres de la plus petite unité à la plus grande. La partie la plus petite se relie à 10 par `ambin'ny`, à 20–90 et à 100 exactement par `amby`, à 200–900 et aux groupes plus grands par `sy`.
+En malgache, un nombre s’énonce en commençant par la plus petite unité et en finissant par la plus grande. Le dernier chiffre se rattache à la dizaine par `ambin'ny` après 10, par `amby` après 20 à 90 et après 100, et par `sy` après 200 à 900 et après les groupes plus grands.
 
 <NumberParts value={2026} parts={[6, 20, 2000]} />
 
@@ -70,11 +70,11 @@ Le malgache lit les nombres de la plus petite unité à la plus grande. La parti
 
 ## Ordinaux
 
-`spellOrdinal` écrit le rang : `faha` devant le nombre en lettres, `fah` devant une voyelle, et `voalohany` pour 1.
+`spellOrdinal` écrit le rang : le préfixe `faha` se place devant le nombre en lettres, `fah` devant une voyelle, et 1 se dit `voalohany`.
 
-<Breakdown fn="spellOrdinal" args={[3]} parts={[{ text: 'faha', label: 'préfixe de l’ordinal' }, { text: 'telo', label: 'trois' }]} caption="Un ordinal est le préfixe et le nombre" />
+<Breakdown fn="spellOrdinal" args={[3]} parts={[{ text: 'faha', label: 'préfixe de l\'ordinal' }, { text: 'telo', label: 'trois' }]} caption="Un ordinal se compose du préfixe et du nombre" />
 
-<Breakdown fn="spellOrdinal" args={[4]} parts={[{ text: 'fah', label: 'préfixe devant une voyelle' }, { text: 'efatra', label: 'quatre' }]} caption="Devant une voyelle, le préfixe est raccourci" />
+<Breakdown fn="spellOrdinal" args={[4]} parts={[{ text: 'fah', label: 'préfixe devant une voyelle' }, { text: 'efatra', label: 'quatre' }]} caption="Devant une voyelle, le préfixe s’abrège" />
 
 <TryItBox module="words" variant="ordinal" examples={['1', '2', '3', '4', '10', '11', '21', '100']} />
 
@@ -101,9 +101,9 @@ Le malgache lit les nombres de la plus petite unité à la plus grande. La parti
   </TabItem>
 </Tabs>
 
-## Relire des lettres
+## Relire un nombre écrit en lettres
 
-`parseWords` retrouve le nombre à partir des lettres. La casse et les espaces en trop ne comptent pas. `safeParseWords` renvoie l'erreur au lieu de la lever, et `tryParseWords` renvoie `undefined` (PHP : `safeParse`, `tryParse`).
+`parseWords` retrouve le nombre à partir du texte. Les majuscules et les espaces en trop sont ignorés. `safeParseWords` renvoie l’erreur au lieu de la lever, et `tryParseWords` renvoie `undefined` (en PHP : `safeParse` et `tryParse`).
 
 <TryItBox module="words" variant="readWords" examples={['roa arivo', 'iraika amby roapolo', 'valo amby efapolo sy telonjato', 'telo faingo dimy']} />
 
@@ -126,11 +126,11 @@ Le malgache lit les nombres de la plus petite unité à la plus grande. La parti
   </TabItem>
 </Tabs>
 
-<Aside>La lecture n'arrondit jamais. Un nombre trop grand pour le langage lève `PRECISION_LOSS` ; demandez `{ as: 'text' }` (PHP : `->digits`) pour obtenir chaque chiffre en texte.</Aside>
+<Aside>La lecture n’arrondit jamais. Si le nombre est trop grand pour le langage, l’erreur `PRECISION_LOSS` est levée. Utilisez alors `{ as: 'text' }` (en PHP : `->digits`) pour obtenir tous les chiffres sous forme de texte.</Aside>
 
 ## Grands nombres
 
-Les règles n’ont pas de limite haute : `lavitrisa` (10⁹), le plus grand mot de groupe, prend un multiplicateur de toute taille. Un multiplicateur devant un mot de groupe forme une seule expression, reliée par `amby`. Chaque langage s’arrête seulement là où ses nombres cessent d’être exacts : `Number.MAX_SAFE_INTEGER` en JavaScript, `PHP_INT_MAX` en PHP.
+Les règles ne fixent pas de limite : `lavitrisa` (10⁹), le plus grand mot de groupe, accepte un multiplicateur de n’importe quelle taille. Le multiplicateur et le mot de groupe forment une seule expression, reliée par `amby`. Chaque langage s’arrête seulement là où ses nombres cessent d’être exacts : `Number.MAX_SAFE_INTEGER` en JavaScript, `PHP_INT_MAX` en PHP.
 
 <TryItBox module="words" input="1000000" examples={['1000000', '25000000', '280000000']} />
 
@@ -151,7 +151,7 @@ Les règles n’ont pas de limite haute : `lavitrisa` (10⁹), le plus grand mot
 
 ## Système traditionnel
 
-Le malgache a aussi un nom pour chaque puissance de dix. Il ne sert pas dans l’écriture courante, mais les manuels d’apprentissage le donnent. Passez `system: 'traditional'` pour l’utiliser : chaque nom prend un seul chiffre, de 1 à 9, du plus petit au plus grand, reliés par `sy`. Sous 10 000, les deux systèmes écrivent les mêmes mots, et les décimales suivent le système choisi.
+Le malgache possède aussi un nom pour chaque puissance de dix. Ce système n’est pas utilisé dans la langue courante, mais les manuels d’apprentissage le présentent. Passez `system: 'traditional'` pour l’employer : chaque nom est précédé d’un seul chiffre, de 1 à 9, et les groupes vont du plus petit au plus grand, reliés par `sy`. En dessous de 10 000, les deux systèmes donnent les mêmes mots, et les décimales suivent le système choisi.
 
 | Puissance | Nom | Puissance | Nom | Puissance | Nom |
 | --- | --- | --- | --- | --- | --- |
@@ -161,7 +161,7 @@ Le malgache a aussi un nom pour chaque puissance de dix. Il ne sert pas dans l�
 | 10⁷ | `safatsiroa` | 10¹² | `tsitokotsiforohana` | 10¹⁷ | `alinkisafaharoa`\* |
 | 10⁸ | `tsitamboisa` | 10¹³ | `tsihitanoanoa` | 10¹⁸ | `tsipesimpeseninafaharoa`\* |
 
-\* Déduits de la règle de la source : `<nom>faharoa` (« le deuxième ») vaut ce nom × 10⁷.
+\* Déduits de la règle donnée par la source : `<nom>faharoa` (« le deuxième ») vaut ce nom × 10⁷.
 
 <Results fn="spell" layout="table" labels={['standard', 'traditionnel']} calls={[[30000000], [30000000, { system: 'traditional' }]]} />
 
@@ -184,9 +184,9 @@ Le malgache a aussi un nom pour chaque puissance de dix. Il ne sert pas dans l�
   </TabItem>
 </Tabs>
 
-## Décimales
+## Nombres décimaux
 
-La partie entière vient d’abord, puis `faingo` (la virgule), puis les chiffres après la virgule lus comme un nombre entier. Chaque zéro juste après la virgule se dit `aotra`.
+On écrit d’abord la partie entière, puis `faingo` (la virgule), puis les chiffres après la virgule, lus comme un nombre entier. Chaque zéro placé juste après la virgule se dit `aotra`.
 
 <TryItBox module="words" input="3.14" examples={['3.14', '0.5', '2.5', '12.75']} />
 
@@ -207,13 +207,13 @@ La partie entière vient d’abord, puis `faingo` (la virgule), puis les chiffre
   </TabItem>
 </Tabs>
 
-<Aside title="PHP : declare(strict_types=1)">`NumberWords::spell()` garde chaque type tel quel : `spell(2.5)` donne `roa faingo dimy`. Déclarez tout de même `strict_types=1` dans vos fichiers : sans cela, PHP transforme sans prévenir un flottant passé à un paramètre `int` en entier, et `2.5` devient `2` avant que la bibliothèque le voie.</Aside>
+<Aside title="PHP : declare(strict_types=1)">`NumberWords::spell()` respecte le type de chaque valeur : `spell(2.5)` donne `roa faingo dimy`. Déclarez quand même `strict_types=1` dans vos fichiers. Sans cela, PHP convertit silencieusement un flottant passé à un paramètre `int`, et `2.5` devient `2` avant même que la bibliothèque le reçoive.</Aside>
 
-## Relire les ordinaux
+## Relire un ordinal
 
 <TryItBox module="words" variant="readOrdinal" examples={['voalohany', 'fahatelo', 'fahefatra']} />
 
-`parseOrdinal` retrouve le nombre à partir d’un ordinal, l’inverse de `spellOrdinal`. `safeParseOrdinal` renvoie l’erreur et `tryParseOrdinal` ne renvoie rien au lieu de lever une exception.
+`parseOrdinal` retrouve le nombre à partir d’un ordinal : c’est l’inverse de `spellOrdinal`. `safeParseOrdinal` renvoie l’erreur, et `tryParseOrdinal` ne renvoie rien, au lieu de lever une exception.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -237,12 +237,12 @@ La partie entière vient d’abord, puis `faingo` (la virgule), puis les chiffre
 
 | Entrée | Code d’erreur |
 | --- | --- |
-| Ni un nombre fini ni du texte (`null`, `NaN`, `Infinity`) | `INVALID_TYPE` |
-| Texte qui n’est pas décimal simple (`'1 500'`, `'-1'`, `'1e5'`) | `INVALID_FORMAT` |
-| Inférieur à 0 | `OUT_OF_RANGE` |
-| Au-delà du plus grand nombre exact du langage | `OUT_OF_RANGE` |
-| `parseWords` : des lettres que `spell` n’écrit pas | `INVALID_FORMAT` |
-| `parseWords` : un nombre trop grand pour le langage | `PRECISION_LOSS` |
+| Ni un nombre fini, ni un texte (`null`, `NaN`, `Infinity`) | `INVALID_TYPE` |
+| Texte qui n’est pas un nombre décimal simple (`'1 500'`, `'-1'`, `'1e5'`) | `INVALID_FORMAT` |
+| Nombre inférieur à 0 | `OUT_OF_RANGE` |
+| Nombre supérieur au plus grand nombre exact du langage | `OUT_OF_RANGE` |
+| `parseWords` : texte que `spell` ne peut pas produire | `INVALID_FORMAT` |
+| `parseWords` : nombre trop grand pour le langage | `PRECISION_LOSS` |
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -260,10 +260,10 @@ La partie entière vient d’abord, puis `faingo` (la virgule), puis les chiffre
   </TabItem>
 </Tabs>
 
-## Non pris en charge
+## Ce qui n’est pas géré
 
-Les nombres négatifs ne sont pas écrits en lettres : aucune source n'en épelle un.
+Les nombres négatifs ne sont pas écrits en lettres, car aucune source n’explique comment le faire.
 
 ## Règles et sources
 
-<LinkCard title="Nombres en lettres : règles et sources" description="Comment les nombres sont construits, les sources officielles et les désaccords consignés." href="/malagasy-docs/fr/docs/intl/number-words/rules/" />
+<LinkCard title="Nombres en lettres : règles et sources" description="Comment les nombres sont construits, sources officielles et désaccords entre les sources" href="/malagasy-docs/fr/docs/intl/number-words/rules/" />

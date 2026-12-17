@@ -1,37 +1,37 @@
 ---
-title: Une spécification, tous les langages
-description: "Chaque paquet Malagasy Intl implémente la même spécification, avec des sources officielles et des vecteurs de test communs : chaque langage donne la même réponse."
+title: Une spécification pour tous les langages
+description: "Tous les packages Malagasy Intl suivent la même spécification : des sources officielles et des vecteurs de test communs. Le résultat est donc identique d’un langage à l’autre."
 kicker: À propos
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-## Comment ça marche
+## Comment ça fonctionne
 
-Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-intl-spec) réunit, pour chaque module, les règles en langage courant, les données avec leur source officielle et la date de vérification, et les **vecteurs de test** : des entrées accompagnées du résultat exact, ou du code d’erreur, que chaque portage doit produire.
+Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-intl-spec) contient, pour chaque module, trois choses : les règles expliquées en langage courant, les données avec leur source officielle et la date de vérification, et les **vecteurs de test**. Un vecteur de test est une entrée associée au résultat exact (ou au code d’erreur) que toute implémentation doit produire.
 
 ```text
-malagasy-intl-spec           données, règles, tableaux d’API publique, vecteurs de test
-  ├─ malagasy-intl-js        embarque la spécification, génère ses tables, exécute chaque vecteur
-  └─ malagasy-intl-php       embarque la spécification, génère ses tables, exécute chaque vecteur
+malagasy-intl-spec           données, règles, tableaux d'API publique, vecteurs de test
+  ├─ malagasy-intl-js        intègre la spécification, génère ses tables, exécute chaque vecteur
+  └─ malagasy-intl-php       intègre la spécification, génère ses tables, exécute chaque vecteur
 ```
 
 <CardGrid>
-  <Card title="Les tests font foi" icon="approve-check">
-    Un portage est complet quand il réussit tous les vecteurs et fournit chaque fonction du tableau d’API publique de chaque module.
+  <Card title="Les tests font référence" icon="approve-check">
+    Une implémentation est terminée quand elle réussit tous les vecteurs de test et propose toutes les fonctions du tableau d’API publique de chaque module.
   </Card>
   <Card title="Les mêmes codes d’erreur" icon="warning">
-    `INVALID_TYPE`, `OUT_OF_RANGE`, `INVALID_FORMAT` et `UNKNOWN_OPERATOR` ont le même sens dans tous les langages.
+    `INVALID_TYPE`, `OUT_OF_RANGE`, `INVALID_FORMAT` et `UNKNOWN_OPERATOR` signifient la même chose dans tous les langages.
   </Card>
-  <Card title="Trois façons de lire" icon="list-format">
+  <Card title="Trois façons de lire une valeur" icon="list-format">
     `parse` lève une erreur, `safeParse` renvoie la valeur ou le code d’erreur, `tryParse` renvoie la valeur ou rien.
   </Card>
-  <Card title="Une source pour chaque valeur" icon="open-book">
-    Pas de source, pas de fusion : les données viennent de textes de loi, d’autorités de régulation ou de dictionnaires reconnus.
+  <Card title="Une source pour chaque donnée" icon="open-book">
+    Aucune donnée n’est ajoutée sans source. Elles viennent de textes officiels, d’autorités de régulation ou de dictionnaires reconnus.
   </Card>
 </CardGrid>
 
 ## Implémentations
 
-<LinkCard title="malagasy-intl-js" description="Paquets npm @mdgascar/*, ESM, CommonJS et types" href="https://github.com/mdgascar/malagasy-intl-js" />
-<LinkCard title="malagasy-intl-php" description="Paquet Composer mdgascar/malagasy-intl, PHP 8.3+" href="https://github.com/mdgascar/malagasy-intl-php" />
+<LinkCard title="malagasy-intl-js" description="Packages npm @mdgascar/*, ESM, CommonJS et types TypeScript" href="https://github.com/mdgascar/malagasy-intl-js" />
+<LinkCard title="malagasy-intl-php" description="Package Composer mdgascar/malagasy-intl, PHP 8.3 ou plus récent" href="https://github.com/mdgascar/malagasy-intl-php" />

@@ -1,7 +1,7 @@
 ---
-title: Analyse et erreurs
-description: "Chaque fonction de Malagasy Intl rejette une mauvaise entrée avec les mêmes codes d’erreur dans tous les langages. Trois formes de lecture : exception, résultat ou rien."
-kicker: Démarrer
+title: Parsing et erreurs
+description: "Toute fonction de Malagasy Intl rejette une entrée invalide avec les mêmes codes d’erreur dans tous les langages. Les fonctions de lecture existent en trois formes : exception, résultat ou rien."
+kicker: Prise en main
 ---
 
 import ParseForms from '../../../../../components/docs/ParseForms.astro';
@@ -13,19 +13,19 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 | Code               | Signification                                                  |
 | ------------------ | -------------------------------------------------------------- |
-| `INVALID_TYPE`     | L’entrée a un mauvais type, par exemple un nombre à la place d’un texte |
-| `OUT_OF_RANGE`     | La valeur sort de ce que le module gère                  |
-| `INVALID_FORMAT`   | Texte illisible, par exemple `1.5` comme montant (le point n’est pas une virgule décimale par défaut) |
-| `UNKNOWN_OPERATOR` | Un préfixe de téléphone attribué à aucun opérateur malgache           |
-| `PRECISION_LOSS`   | Le texte est exact, mais un nombre ne peut pas le contenir : demandez les chiffres exacts en texte |
+| `INVALID_TYPE`     | L’entrée n’a pas le bon type, par exemple un nombre là où un texte est attendu |
+| `OUT_OF_RANGE`     | La valeur est en dehors de ce que le module accepte            |
+| `INVALID_FORMAT`   | Le texte n’est pas lisible, par exemple `1.5` pour un montant (par défaut, le point n’est pas un séparateur décimal) |
+| `UNKNOWN_OPERATOR` | Le préfixe de téléphone n’est attribué à aucun opérateur malgache |
+| `PRECISION_LOSS`   | Le texte est exact, mais un nombre ne peut pas le contenir : demandez les chiffres exacts sous forme de texte |
 
-Les codes sont définis une seule fois dans la spécification : un navigateur et un serveur PHP rejettent la même entrée avec le même code.
+Ces codes sont définis une seule fois, dans la spécification. Un navigateur et un serveur PHP rejettent donc la même entrée avec le même code.
 
-## Gérer les erreurs
+## Intercepter les erreurs
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
-    Chaque paquet lève `MalagasyIntlError`. Vérifiez `error.code`.
+    Chaque package lève une `MalagasyIntlError`. Lisez sa propriété `error.code`.
 
     ```ts
     import { MalagasyIntlError, parseAriary } from '@mdgascar/ariary';
@@ -37,10 +37,10 @@ Les codes sont définis une seule fois dans la spécification : un navigateur et
     }
     ```
 
-    `instanceof MalagasyIntlError` fonctionne entre paquets et entre copies dupliquées d’un paquet.
+    `instanceof MalagasyIntlError` fonctionne d’un package à l’autre, même si un package est présent en double dans votre projet.
   </TabItem>
   <TabItem label="PHP">
-    Chaque classe lève `MalagasyIntlException` (une `InvalidArgumentException`). Vérifiez `errorCode`.
+    Chaque classe lève une `MalagasyIntlException` (une `InvalidArgumentException`). Lisez sa propriété `errorCode`.
 
     ```php
     use Mdgascar\MalagasyIntl\Ariary\Ariary;
@@ -56,24 +56,24 @@ Les codes sont définis une seule fois dans la spécification : un navigateur et
   </TabItem>
 </Tabs>
 
-## Trois façons de lire
+## Trois façons de lire une valeur
 
 Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de téléphone, montants en ariary) existent en trois formes.
 
 <ParseForms good="1 500 Ar" bad="abc" />
 
-| Forme       | Sur une mauvaise entrée          | À utiliser quand                          |
-| ----------- | -------------------------------- | ----------------------------------------- |
-| `parse`     | lève une exception               | une mauvaise entrée est un bug du code    |
-| `safeParse` | renvoie `{ success: false, error }` | vous montrez à l’utilisateur pourquoi l’entrée est rejetée |
-| `tryParse`  | ne renvoie rien (`undefined` / `null`) | vous voulez seulement savoir si cela a marché |
+| Forme       | Avec une entrée invalide                | À utiliser quand                                          |
+| ----------- | --------------------------------------- | --------------------------------------------------------- |
+| `parse`     | lève une exception                      | une entrée invalide est un bug de votre code              |
+| `safeParse` | renvoie `{ success: false, error }`     | vous voulez expliquer à l’utilisateur pourquoi sa saisie est refusée |
+| `tryParse`  | ne renvoie rien (`undefined` ou `null`) | vous voulez seulement savoir si la lecture a réussi       |
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
     ```ts
     import { parsePhone, safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
 
-    parsePhone('031 12 345 67'); // lève MalagasyIntlError UNKNOWN_OPERATOR
+    parsePhone('031 12 345 67'); // lève une MalagasyIntlError UNKNOWN_OPERATOR
 
     const result = safeParsePhone('031 12 345 67');
     result.success; // false
@@ -86,7 +86,7 @@ Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de télé
     ```php
     use Mdgascar\MalagasyIntl\PhoneNumber\PhoneNumber;
 
-    PhoneNumber::parse('031 12 345 67'); // lève MalagasyIntlException UNKNOWN_OPERATOR
+    PhoneNumber::parse('031 12 345 67'); // lève une MalagasyIntlException UNKNOWN_OPERATOR
 
     $result = PhoneNumber::safeParse('031 12 345 67');
     $result->success;           // false
@@ -99,17 +99,17 @@ Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de télé
 
 ## Écrire sans exception
 
-Chaque fonction d’écriture a deux formes sûres, nommées comme les fonctions de lecture : `safe…` renvoie `{ success, data }` ou `{ success, error }`, et `try…` renvoie la valeur ou `undefined` (`null` en PHP). Utilisez-les pour des valeurs que vous ne maîtrisez pas, comme des lignes de base de données, afin qu’une mauvaise valeur ne casse pas une page.
+Chaque fonction d’écriture a deux formes « sûres », nommées comme les fonctions de lecture : `safe…` renvoie `{ success, data }` ou `{ success, error }`, et `try…` renvoie la valeur ou `undefined` (`null` en PHP). Utilisez-les pour des valeurs que vous ne maîtrisez pas, par exemple des lignes de base de données, afin qu’une valeur invalide ne fasse pas planter une page.
 
 <Results fn="tryFormatAriary" layout="table" calls={[[1500], ['abc']]} />
 
 <Results fn="safeFormatDate" layout="table" calls={[['2026-11-23'], ['2026-02-30']]} />
 
-En PHP, les formes sont `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Ariary::tryFromText()`, `MalagasyDate::tryFromString()`, `MalagasyTime::tryFromString()` et les autres, chacune avec sa jumelle `safe…()`.
+En PHP, ces formes sont `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Ariary::tryFromText()`, `MalagasyDate::tryFromString()`, `MalagasyTime::tryFromString()` et les autres, chacune avec sa jumelle `safe…()`.
 
-## Messages pour vos utilisateurs
+## Des messages pour vos utilisateurs
 
-Chaque code d’erreur a un message prêt en anglais et en français : un formulaire peut montrer pourquoi une entrée est rejetée sans que vous écriviez le texte.
+Chaque code d’erreur a un message prêt à l’emploi, en anglais et en français. Un formulaire peut ainsi expliquer pourquoi une saisie est refusée, sans que vous ayez à rédiger le texte.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -117,7 +117,7 @@ Chaque code d’erreur a un message prêt en anglais et en français : un formul
     import { describeError, safeParsePhone } from '@mdgascar/malagasy-intl';
 
     const result = safeParsePhone('031 12 345 67');
-    if (!result.success) describeError(result.error, 'fr'); // le message français de UNKNOWN_OPERATOR
+    if (!result.success) describeError(result.error, 'fr'); // le message en français pour UNKNOWN_OPERATOR
     describeError('INVALID_FORMAT'); // 'This value is not written in a format we can read.'
     ```
   </TabItem>
@@ -132,4 +132,4 @@ Chaque code d’erreur a un message prêt en anglais et en français : un formul
   </TabItem>
 </Tabs>
 
-Les messages sont écrits pour l’utilisateur final d’un formulaire, pas pour les développeurs. Pour un objet qui réunit toutes les fonctions d’écriture et les messages, voir [Choisir ses réglages une fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/).
+Ces messages s’adressent à l’utilisateur final d’un formulaire, pas aux développeurs. Pour un objet qui regroupe toutes les fonctions d’écriture et les messages, voir [Définir ses paramètres une seule fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/).

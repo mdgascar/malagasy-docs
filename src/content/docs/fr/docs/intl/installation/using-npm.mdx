@@ -1,6 +1,6 @@
 ---
-title: Premiers pas avec malagasy-intl
-description: Installez les paquets Malagasy Intl avec npm. Chaque module est un petit paquet sans dépendance, en ESM, CommonJS et avec types.
+title: Installer avec npm
+description: Installez les packages Malagasy Intl avec npm. Chaque module est un petit package sans dépendance, en ESM, CommonJS et avec ses types.
 kicker: Installation
 ---
 
@@ -13,21 +13,21 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 | | |
 | --- | --- |
-| Environnements | Node.js 22.18+, Bun, Deno, tous les navigateurs modernes |
+| Environnements | Node.js 22.18+, Bun, Deno, tous les navigateurs récents |
 | Formats de module | ESM et CommonJS |
-| Types | Déclarations TypeScript incluses, sans paquet `@types` |
+| Types | Déclarations TypeScript incluses, pas besoin de package `@types` |
 | Dépendances | Aucune |
-| Frameworks | Tous : React, Next.js, Vue, Nuxt, Angular, Svelte, Astro, Express, scripts simples |
+| Frameworks | Tous : React, Next.js, Vue, Nuxt, Angular, Svelte, Astro, Express, simples scripts |
 
 ## Installer un module avec npm
 
-Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/ariary` et `@mdgascar/date-time`. Ils fonctionnent avec Node.js 22.18+, Deno, Bun et tous les navigateurs modernes.
+Chaque module est un package à part : `@mdgascar/number-words`, `@mdgascar/phone-number`, `@mdgascar/ariary` et `@mdgascar/date-time`. Ils fonctionnent avec Node.js 22.18+, Deno, Bun et tous les navigateurs récents.
 
 <Steps>
 
-1. ### Installer le paquet
+1. ### Installer le package
 
-   Ajoutez le module voulu. Cet exemple utilise les numéros de téléphone.
+   Ajoutez le module dont vous avez besoin. Cet exemple utilise les numéros de téléphone.
 
    ```sh title="Terminal"
    npm install @mdgascar/phone-number
@@ -35,7 +35,7 @@ Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phon
 
 2. ### Importer une fonction
 
-   Chaque module exporte de simples fonctions. Lisez un numéro écrit de n’importe quelle façon courante et formatez-le.
+   Chaque module exporte de simples fonctions. Voici comment lire un numéro écrit de n’importe quelle façon courante, puis le mettre en forme.
 
    ```ts title="signup.ts"
    import { formatPhone, parsePhone } from '@mdgascar/phone-number';
@@ -48,7 +48,7 @@ Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phon
 
 3. ### Gérer les saisies invalides
 
-   Les fonctions `parse…` lèvent une `MalagasyIntlError`. Utilisez `safeParse…` pour obtenir le code d’erreur sans exception, ou `tryParse…` pour obtenir `undefined`.
+   Les fonctions `parse…` lèvent une `MalagasyIntlError`. Utilisez `safeParse…` pour récupérer le code d’erreur sans exception, ou `tryParse…` pour récupérer `undefined`.
 
    ```ts title="signup.ts"
    import { safeParsePhone, tryParsePhone } from '@mdgascar/phone-number';
@@ -59,9 +59,9 @@ Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phon
    tryParsePhone('not a number'); // undefined
    ```
 
-4. ### Vérifier le résultat
+4. ### Afficher le bon message d’erreur
 
-   Les codes d’erreur sont les mêmes dans tous les langages : un formulaire affiche le même message, que la vérification ait eu lieu dans le navigateur ou sur un serveur PHP.
+   Les codes d’erreur sont les mêmes dans tous les langages. Un formulaire peut donc afficher le même message, que la vérification ait lieu dans le navigateur ou sur un serveur PHP.
 
    ```ts title="signup.ts"
    import { MalagasyIntlError, parsePhone } from '@mdgascar/phone-number';
@@ -77,7 +77,7 @@ Chaque module est un paquet distinct : `@mdgascar/number-words`, `@mdgascar/phon
 
 ## TypeScript
 
-Chaque option, format et code d’erreur est un type : l’éditeur les complète, et une faute de frappe ne compile pas.
+Les options, les formats et les codes d’erreur sont tous typés : l’éditeur propose l’autocomplétion, et une faute de frappe ne compile pas.
 
 ```ts title="signup.ts"
 import { safeParsePhone, type PhoneNumber, type PhoneNumberFormat } from '@mdgascar/phone-number';
@@ -94,7 +94,6 @@ const options: SpellOptions = { system: 'traditional' }; // 'standard' | 'tradit
 spell(30_000_000, options); // 'telo safatsiroa'
 ```
 
-
-<Aside type="tip" title="Vous êtes bloqué ?">
-  Essayez chaque fonction en direct dans l’[éditeur en ligne](/malagasy-docs/fr/play/).
+<Aside type="tip" title="Un doute ?">
+  Testez chaque fonction directement dans le [playground](/malagasy-docs/fr/play/).
 </Aside>

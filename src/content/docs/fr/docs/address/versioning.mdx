@@ -1,16 +1,16 @@
 ---
-title: Versions
-description: La spécification et les paquets suivent le versionnage sémantique séparément. Chaque paquet indique sa version de la spécification, et tous les paquets partagent un même numéro.
+title: Gestion des versions
+description: La spécification et les packages ont chacun leur numéro de version, selon le versionnage sémantique. Tous les packages partagent le même numéro.
 kicker: À propos
 ---
 
 ## Ce que dit un numéro de version
 
-- **Version de la spécification** : le comportement, c'est-à-dire les données, les règles et les vecteurs de test. Chaque paquet indique la version de la spécification qu'il implémente.
-- **Version du paquet** : le code que vous installez. `@mdgascar/places` et `mdgascar/malagasy-address` partagent un même numéro : même version, même comportement. Les paquets Laravel et Symfony ont leurs propres numéros, et chacun indique avec quelles versions de `mdgascar/malagasy-address` il fonctionne.
+- **La version de la spécification** décrit le comportement : les données, les règles et les vecteurs de test. Chaque package indique la version de la spécification qu’il implémente.
+- **La version du package** est celle du code que vous installez. `@mdgascar/places` et `mdgascar/malagasy-address` ont le même numéro : même version, même comportement. Les packages Laravel et Symfony ont leur propre numérotation, et chacun précise avec quelles versions de `mdgascar/malagasy-address` il fonctionne.
 
-Les règles de version sont les mêmes que pour Malagasy Intl : voir le [tableau des changements et des versions](/malagasy-docs/fr/docs/intl/versioning/). Pour les lieux, de nouvelles données (un lieu ou un nom) sont un changement mineur.
+Les règles sont les mêmes que pour Malagasy Intl : voir le [tableau des changements et des versions](/malagasy-docs/fr/docs/intl/versioning/). Pour les lieux, l’ajout de données (un lieu ou un nom) est un changement mineur.
 
-Avant la 1.0.0, un changement majeur fait monter la version mineure.
+Tant que la version 1.0.0 n’est pas sortie, un changement majeur augmente le numéro de version mineure.
 
-La liste des lieux suit sa source. Quand une nouvelle version du COD-AB change un code ou un nom, le changement figure dans le [journal des modifications](/malagasy-docs/fr/docs/address/changelog/).
+La liste des lieux suit celle de sa source. Quand une nouvelle version du COD-AB modifie un code ou un nom, le changement est indiqué dans le [changelog](/malagasy-docs/fr/docs/address/changelog/).

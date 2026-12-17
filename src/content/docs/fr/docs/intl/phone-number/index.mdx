@@ -1,6 +1,6 @@
 ---
 title: Numéros de téléphone
-description: Lire, vérifier et formater les numéros mobiles malgaches (+261) écrits de toutes les façons courantes, et connaître leur opérateur.
+description: Lire, vérifier et mettre en forme les numéros de téléphone malgaches (+261), quelle que soit la façon dont ils sont écrits, et retrouver leur opérateur.
 kicker: Malagasy Intl
 ---
 
@@ -14,7 +14,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 <PhoneAnatomy number="0341234567" />
 
-## Essayer
+## Essayer en direct
 
 <TryItBox module="phone" />
 
@@ -24,7 +24,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Utilisation de base
 
-Espaces, tirets, points, parenthèses, `+261`, `00261` et le `0` initial sont tous acceptés.
+Les espaces, tirets, points et parenthèses sont acceptés, ainsi que `+261`, `00261` et le `0` du début.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -53,7 +53,7 @@ Espaces, tirets, points, parenthèses, `+261`, `00261` et le `0` initial sont to
 
 ## Lignes fixes
 
-Les numéros fixes sont lus aussi : `020` pour le réseau Yas (Telecom Malagasy) et `022` pour Gulfsat. Un numéro lu donne son `type`, et la ville d'un numéro géographique quand le plan national la cite.
+Les numéros de lignes fixes sont aussi reconnus : `020` pour le réseau Yas (Telecom Malagasy) et `022` pour Gulfsat. Le résultat indique le `type` de ligne et, pour un numéro géographique, la ville quand le plan de numérotation national la précise.
 
 <PhoneAnatomy number="020 22 421 19" />
 
@@ -74,9 +74,9 @@ Les numéros fixes sont lus aussi : `020` pour le réseau Yas (Telecom Malagasy)
   </TabItem>
 </Tabs>
 
-## Formatage
+## Mise en forme
 
-Trois formats : `e164` pour le stockage et les API, `international` pour l’étranger, `national` pour Madagascar.
+Il y a trois formats : `e164` pour le stockage et les API, `international` pour les appels depuis l’étranger, `national` pour un usage à Madagascar.
 
 <Results fn="formatPhone" layout="table" labels={['E.164', 'international', 'national']} calls={[['0341234567', 'e164'], ['0341234567', 'international'], ['0341234567', 'national']]} />
 
@@ -103,7 +103,7 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
-## Noms des opérateurs
+## Nom de l’opérateur
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -122,11 +122,11 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
-`parsePhone` lit un `(0)` écrit juste après l'indicatif (`+261 (0)34 12 345 67`) et un nombre entier (`341234567` : une colonne de base de données a perdu le `0` du début). Les autres types donnent `INVALID_TYPE`.
+`parsePhone` accepte aussi un `(0)` écrit juste après l’indicatif (`+261 (0)34 12 345 67`) et un nombre entier (`341234567`, quand une colonne de base de données a perdu le `0` du début). Tout autre type de valeur renvoie `INVALID_TYPE`.
 
 ## Vérifier une saisie
 
-`isValid` ne lève jamais d’erreur. `safeParse` indique pourquoi un numéro est refusé, `tryParse` renvoie le numéro ou rien.
+`isValid` ne lève jamais d’erreur. `safeParse` indique pourquoi un numéro est refusé, et `tryParse` renvoie le numéro ou rien.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -153,11 +153,11 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
   </TabItem>
 </Tabs>
 
-## Pendant la saisie
+## Mise en forme pendant la saisie
 
 <TryItBox module="phone" variant="typePhone" examples={['0341234', '+26134']} />
 
-`formatPhoneInput` groupe ce qui est déjà tapé, comme un numéro complet. Il garde seulement les chiffres et un `+` au début, et ne vérifie jamais le numéro : il ne lève donc jamais d’exception.
+`formatPhoneInput` regroupe les chiffres déjà saisis, comme pour un numéro complet. Il ne garde que les chiffres et un éventuel `+` au début, et ne vérifie pas le numéro : il ne lève donc jamais d’exception.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -178,12 +178,12 @@ Trois formats : `e164` pour le stockage et les API, `international` pour l’ét
 
 ## Erreurs
 
-| Entrée                                              | Code d’erreur         |
-| -------------------------------------------------- | ------------------ |
-| Pas une chaîne                                       | `INVALID_TYPE`     |
-| Pas un numéro mobile malgache (longueur, lettres) | `INVALID_FORMAT` |
-| Préfixe non attribué à un opérateur (`031`)  | `UNKNOWN_OPERATOR` |
+| Entrée                                                     | Code d’erreur      |
+| ---------------------------------------------------------- | ------------------ |
+| Ce n’est pas une chaîne de caractères                      | `INVALID_TYPE`     |
+| Ce n’est pas un numéro malgache (longueur, lettres)        | `INVALID_FORMAT`   |
+| Préfixe attribué à aucun opérateur (`031`)                 | `UNKNOWN_OPERATOR` |
 
 ## Règles et sources
 
-<LinkCard title="Numéros de téléphone : règles et sources" description="Écritures acceptées, préfixes des opérateurs et sources du régulateur." href="/malagasy-docs/fr/docs/intl/phone-number/rules/" />
+<LinkCard title="Numéros de téléphone : règles et sources" description="Écritures acceptées, préfixes des opérateurs et sources du régulateur" href="/malagasy-docs/fr/docs/intl/phone-number/rules/" />

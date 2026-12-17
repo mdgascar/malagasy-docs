@@ -1,6 +1,6 @@
 ---
-title: Dates
-description: Écrire les dates grégoriennes en malgache et obtenir les noms malgaches des mois et des jours, en cinq styles.
+title: Dates et heures
+description: Écrire les dates du calendrier grégorien et l’heure en malgache, retrouver les noms des mois et des jours, avec cinq styles de date.
 kicker: Malagasy Intl
 ---
 
@@ -17,7 +17,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 <Results fn="spellTime" calls={[['07:15'], ['14:30'], ['21:00']]} />
 
-## Essayer
+## Essayer en direct
 
 <TryItBox module="date" />
 
@@ -25,9 +25,9 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 <ApiTable module="date-time" />
 
-## Formater une date
+## Mettre une date en forme
 
-<Breakdown fn="formatDate" args={['2026-11-23', 'full']} parts={[{ text: 'Alatsinainy', label: 'jour de la semaine (EEEE)' }, { text: '23', label: 'jour (d)' }, { text: 'Novambra', label: 'mois (MMMM)' }, { text: '2026', label: 'année (y)' }]} caption="Le style full, partie par partie" />
+<Breakdown fn="formatDate" args={['2026-11-23', 'full']} parts={[{ text: 'Alatsinainy', label: 'jour de la semaine (EEEE)' }, { text: '23', label: 'jour (d)' }, { text: 'Novambra', label: 'mois (MMMM)' }, { text: '2026', label: 'année (y)' }]} caption="Le style full, élément par élément" />
 
 <Results fn="formatDate" layout="table" labels={['long', 'full', 'medium', 'short', 'numeric']} calls={[['2026-11-23', 'long'], ['2026-11-23', 'full'], ['2026-11-23', 'medium'], ['2026-11-23', 'short'], ['2026-11-23', 'numeric']]} />
 
@@ -55,9 +55,9 @@ import Results from '../../../../../../components/docs/Results.astro';
   </TabItem>
 </Tabs>
 
-## Lire une date
+## Relire une date
 
-`parseDate` relit chaque style écrit par `formatDate`. La casse et les espaces en trop ne comptent pas, et le jour et le mois peuvent n'avoir qu'un chiffre.
+`parseDate` relit tous les styles produits par `formatDate`. Les majuscules et les espaces en trop sont ignorés, et le jour et le mois peuvent s’écrire avec un seul chiffre.
 
 <TryItBox module="date" variant="readDate" examples={['23 Novambra 2026', 'Alatsinainy 23 Novambra 2026', '23/11/2026', '5/7/2026', '2026-11-23']} />
 
@@ -78,13 +78,13 @@ import Results from '../../../../../../components/docs/Results.astro';
   </TabItem>
 </Tabs>
 
-## Dire l'heure
+## Écrire l’heure en lettres
 
-`spellTime` dit une heure en malgache : l'heure sur 12 heures et `ora` (heure), puis `sy` et les minutes comptées avec `minitra`, puis le moment de la journée (`alina` 0–3 et 20–23, `maraina` 4–11, `atoandro` 12, `tolakandro` 13–17, `hariva` 18–19). `parseTime` la relit.
+`spellTime` énonce l’heure en malgache : l’heure sur 12 heures suivie de `ora` (heure), puis `sy` et les minutes suivies de `minitra`, puis le moment de la journée (`alina` de 0 h à 3 h et de 20 h à 23 h, `maraina` de 4 h à 11 h, `atoandro` à 12 h, `tolakandro` de 13 h à 17 h, `hariva` de 18 h à 19 h). `parseTime` fait l’inverse.
 
 <DayParts />
 
-<Breakdown fn="spellTime" args={['14:30']} parts={[{ text: 'amin\'ny', label: 'à' }, { text: 'roa', label: 'heure sur une horloge de 12 h' }, { text: 'ora', label: 'heure' }, { text: 'sy telopolo', label: 'et 30' }, { text: 'minitra', label: 'minutes' }, { text: 'tolakandro', label: 'moment de la journée' }]} caption="14:30, mot par mot" />
+<Breakdown fn="spellTime" args={['14:30']} parts={[{ text: 'amin\'ny', label: 'à' }, { text: 'roa', label: 'heure sur 12 h (2 h de l\'après-midi)' }, { text: 'ora', label: 'heure' }, { text: 'sy telopolo', label: 'et 30' }, { text: 'minitra', label: 'minutes' }, { text: 'tolakandro', label: 'moment de la journée (après-midi)' }]} caption="14:30, décomposé" />
 
 <TryItBox module="date" variant="spellTime" examples={['07:15', '12:00', '14:30', '17:45', '21:30']} />
 
@@ -112,7 +112,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Date et heure
 
-`spellDateTime` écrit la date dans un style, puis l'heure en lettres.
+`spellDateTime` écrit la date dans le style choisi, suivie de l’heure en lettres.
 
 <TryItBox module="date" variant="spellDateTime" examples={['2026-11-23T14:30', '2026-06-26T10:00', '2026-12-25T07:15']} />
 
@@ -138,7 +138,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Noms des mois et des jours
 
-Les jours utilisent la numérotation ISO : lundi vaut 1, dimanche 7.
+Les jours suivent la numérotation ISO : lundi = 1, dimanche = 7.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -164,29 +164,29 @@ Les jours utilisent la numérotation ISO : lundi vaut 1, dimanche 7.
   </TabItem>
 </Tabs>
 
-## Données issues de bases de données et d’API
+## Valeurs venant d’une base de données ou d’une API
 
-Inutile de nettoyer les valeurs avant d'appeler la bibliothèque. Les dates et les heures comme les écrivent les bases de données et les API sont lues directement :
+Pas besoin de nettoyer les valeurs avant d’appeler la bibliothèque : les dates et heures telles que les écrivent les bases de données et les API sont lues directement :
 
-- une **heure après une date** est ignorée par `formatDate` (`2026-11-23 14:30:45`) ;
-- un **mois ou un jour à un chiffre** (`2026-1-5`) est lu ;
-- les **secondes** sont retirées, jamais arrondies : `14:30:59` se dit 14:30 ;
-- `9h30` et `14h` valent `09:30` et `14:00` ;
-- les dates numériques acceptent `-` ou `.` comme `/` (`23-11-2026`, `23.11.2026`).
+- l'**heure placée après une date** est ignorée par `formatDate` (`2026-11-23 14:30:45`) ;
+- un **mois ou un jour à un seul chiffre** est accepté (`2026-1-5`) ;
+- les **secondes** sont supprimées, jamais arrondies : `14:30:59` se dit 14 h 30 ;
+- `9h30` et `14h` équivalent à `09:30` et `14:00` ;
+- dans les dates numériques, `-` et `.` sont acceptés à la place de `/` (`23-11-2026`, `23.11.2026`).
 
-<Results fn="formatDate" layout="table" labels={['mois et jour à un chiffre', 'une heure après la date', 'un fuseau horaire (UTC)', 'un fuseau qui change le jour']} calls={[['2026-1-5'], ['2026-11-23 14:30:45'], ['2026-11-23T14:30:00Z'], ['2026-11-23T22:30:00Z']]} />
+<Results fn="formatDate" layout="table" labels={['mois et jour à un chiffre', 'heure après la date', 'fuseau horaire (UTC)', 'fuseau qui change le jour']} calls={[['2026-1-5'], ['2026-11-23 14:30:45'], ['2026-11-23T14:30:00Z'], ['2026-11-23T22:30:00Z']]} />
 
-<Results fn="spellTime" layout="table" labels={['heures et minutes', 'avec des secondes', 'avec un h', 'avec un fuseau']} calls={[['14:30'], ['14:30:45'], ['9h30'], ['14:30Z']]} />
+<Results fn="spellTime" layout="table" labels={['heures et minutes', 'avec secondes', 'avec la lettre h', 'avec fuseau horaire']} calls={[['14:30'], ['14:30:45'], ['9h30'], ['14:30Z']]} />
 
 ### Fuseaux horaires
 
-Un texte avec un fuseau horaire (`Z`, `+03:00`, `-05:00`) est un instant, lu à **l'heure de Madagascar : UTC+3 toute l'année, sans heure d'été**. Une valeur de `new Date().toISOString()` n'a donc pas besoin de conversion, et le jour peut changer : `2026-11-23T22:30:00Z` est déjà le 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu dans ses propres champs locaux, comme avant.
+Un texte qui comporte un fuseau horaire (`Z`, `+03:00`, `-05:00`) désigne un instant précis, converti à **l’heure de Madagascar : UTC+3 toute l’année, sans heure d’été**. Une valeur issue de `new Date().toISOString()` n’a donc pas besoin d’être convertie, mais le jour peut changer : `2026-11-23T22:30:00Z` correspond déjà au 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu avec ses propres champs locaux.
 
 ## Relire une date et une heure
 
 <TryItBox module="date" variant="readDateTime" />
 
-`parseDateTime` relit ce que `spellDateTime` écrit : une date dans n’importe quel style, puis `amin'ny` et l’heure en mots. `safeParseDateTime` et `tryParseDateTime` ne lèvent pas d’exception.
+`parseDateTime` relit ce que `spellDateTime` écrit : une date dans n’importe quel style, puis `amin'ny` et l’heure en lettres. `safeParseDateTime` et `tryParseDateTime` ne lèvent pas d’exception.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -208,16 +208,16 @@ Un texte avec un fuseau horaire (`Z`, `+03:00`, `-05:00`) est un instant, lu à 
 
 ## Millisecondes Unix et dates PHP
 
-`formatDate`, `spellTime` et `spellDateTime` acceptent aussi des millisecondes Unix, comme `Date.now()`, lues en heure de Madagascar. Un nombre est lu comme des millisecondes seulement entre 2001 et 2200 ; tout autre nombre donne `INVALID_TYPE`, car ce sont probablement des secondes. En PHP, utilisez `fromMilliseconds()` ou `fromDateTime()`.
+`formatDate`, `spellTime` et `spellDateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, converti à l’heure de Madagascar. Un nombre n’est lu comme des millisecondes que s’il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s’agit probablement de secondes. En PHP, utilisez `fromMilliseconds()` ou `fromDateTime()`.
 
 ## Erreurs
 
-| Entrée                                         | Code d’erreur       |
-| --------------------------------------------- | ---------------- |
-| Une date qui n’est ni une chaîne, ni une `Date`, ni `{ year, month, day }` ; un mois ou un jour qui n’est pas un entier | `INVALID_TYPE` |
-| Pas une date réelle (`2026-02-30`)       | `INVALID_FORMAT` |
-| Mois hors de 1–12, jour hors de 1–7       | `OUT_OF_RANGE`   |
+| Entrée                                         | Code d’erreur    |
+| ---------------------------------------------- | ---------------- |
+| Une date qui n’est ni une chaîne, ni une `Date`, ni `{ year, month, day }`, ou un mois ou un jour qui n’est pas un entier | `INVALID_TYPE` |
+| Une date qui n’existe pas (`2026-02-30`)       | `INVALID_FORMAT` |
+| Mois hors de 1 à 12, jour de la semaine hors de 1 à 7 | `OUT_OF_RANGE` |
 
 ## Règles et sources
 
-<LinkCard title="Dates : règles et sources" description="Noms des mois et des jours, les cinq styles et les décisions consignées." href="/malagasy-docs/fr/docs/intl/date-time/rules/" />
+<LinkCard title="Dates et heures : règles et sources" description="Noms des mois et des jours, les cinq styles et les décisions prises" href="/malagasy-docs/fr/docs/intl/date-time/rules/" />

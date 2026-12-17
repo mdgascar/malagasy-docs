@@ -1,23 +1,23 @@
 ---
-title: Une spécification, tous les langages
-description: "Chaque paquet de Malagasy Address implémente la même spécification, avec des données sourcées et des vecteurs de test communs : chaque langage donne la même réponse."
+title: Une spécification pour tous les langages
+description: "Tous les packages Malagasy Address suivent la même spécification : des données sourcées et des vecteurs de test communs. Le résultat est identique d’un langage à l’autre."
 kicker: À propos
 ---
 
-Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-address-spec) contient, pour chaque module, les règles en langage clair, les données avec leur source et la date de vérification, et les **vecteurs de test** : des entrées avec le résultat exact ou le code d'erreur que chaque portage doit produire.
+Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-address-spec) contient, pour chaque module, les règles expliquées simplement, les données avec leur source et la date de vérification, et les **vecteurs de test**. Un vecteur de test est une entrée associée au résultat exact (ou au code d’erreur) que toute implémentation doit produire.
 
 ```text
 malagasy-address-spec           données, règles, tableaux d'API publique, vecteurs de test
-  ├─ malagasy-address-js        inclut la spécification, génère ses tables, exécute chaque vecteur
-  └─ malagasy-address-php       inclut la spécification, génère ses tables, exécute chaque vecteur
+  ├─ malagasy-address-js        intègre la spécification, génère ses tables, exécute chaque vecteur
+  └─ malagasy-address-php       intègre la spécification, génère ses tables, exécute chaque vecteur
 ```
 
-- **Les tests font foi.** Un portage est complet quand il passe tous les vecteurs et fournit toutes les fonctions du tableau d'API publique.
-- **Mêmes codes d'erreur.** `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` et `OUT_OF_RANGE` ont le même sens dans tous les langages.
-- **Une source pour chaque valeur.** Les données viennent de la liste COD-AB d'OCHA. Voir [Règles et sources](/malagasy-docs/fr/docs/address/places/rules/).
+- **Les tests font référence.** Une implémentation est terminée quand elle réussit tous les vecteurs de test et propose toutes les fonctions du tableau d’API publique.
+- **Les mêmes codes d’erreur.** `INVALID_TYPE`, `INVALID_FORMAT`, `UNKNOWN_PLACE` et `OUT_OF_RANGE` signifient la même chose dans tous les langages.
+- **Une source pour chaque donnée.** Les données viennent de la liste COD-AB d’OCHA. Voir [Règles et sources](/malagasy-docs/fr/docs/address/places/rules/).
 
 ## Implémentations
 
-- [malagasy-address-js](https://github.com/mdgascar/malagasy-address-js) : paquet npm `@mdgascar/places`
-- [malagasy-address-php](https://github.com/mdgascar/malagasy-address-php) : paquet Composer `mdgascar/malagasy-address`, PHP 8.3+
-- [malagasy-address-laravel](https://github.com/mdgascar/malagasy-address-laravel) et [malagasy-address-symfony](https://github.com/mdgascar/malagasy-address-symfony) : paquets pour les frameworks
+- [malagasy-address-js](https://github.com/mdgascar/malagasy-address-js) : package npm `@mdgascar/places`
+- [malagasy-address-php](https://github.com/mdgascar/malagasy-address-php) : package Composer `mdgascar/malagasy-address`, PHP 8.3 ou plus récent
+- [malagasy-address-laravel](https://github.com/mdgascar/malagasy-address-laravel) et [malagasy-address-symfony](https://github.com/mdgascar/malagasy-address-symfony) : packages pour les frameworks

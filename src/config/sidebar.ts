@@ -28,7 +28,7 @@ function featureGroup(project: Project, feature: Feature, apiLink: string): Grou
     items: [
       item('Usage', 'Utilisation', `${base}/`),
       ...(feature.slug === 'places'
-        ? [item('Check on a map', 'Vérifier sur la carte', `${base}/map/`)]
+        ? [item('Check on a map', 'Voir sur la carte', `${base}/map/`)]
         : []),
       item('API reference', 'Référence de l’API', apiLink),
       item('Rules and sources', 'Règles et sources', `${base}/rules/`),
@@ -44,12 +44,12 @@ function projectPages(project: Project, extra: Group[] = []): Group {
       ...extra,
       item(
         'One spec, every language',
-        'Une spécification, tous les langages',
+        'Une spécification pour tous les langages',
         page(project, 'spec/'),
       ),
-      item('Supported versions', 'Versions prises en charge', page(project, 'supported-versions/')),
-      item('Versioning', 'Versions', page(project, 'versioning/')),
-      item('Changelog', 'Journal des modifications', page(project, 'changelog/')),
+      item('Supported versions', 'Versions compatibles', page(project, 'supported-versions/')),
+      item('Versioning', 'Gestion des versions', page(project, 'versioning/')),
+      item('Changelog', 'Changelog', page(project, 'changelog/')),
       item('Contribute', 'Contribuer', CONTRIBUTING_URL),
     ],
   };
@@ -64,7 +64,7 @@ const intl: Group = {
       items: [
         item('Overview', 'Vue d’ensemble', page('intl', '')),
         item('Installation', 'Installation', page('intl', 'installation/using-npm/')),
-        item('Parsing and errors', 'Analyse et erreurs', page('intl', 'parsing-and-errors/')),
+        item('Parsing and errors', 'Parsing et erreurs', page('intl', 'parsing-and-errors/')),
       ],
     },
     ...MODULES.map((module) =>
@@ -80,7 +80,7 @@ const intl: Group = {
         item('Glossary', 'Glossaire', page('intl', 'guides/glossary/')),
         item(
           'Choose your settings once',
-          'Choisir ses réglages une fois',
+          'Définir ses paramètres une seule fois',
           page('intl', 'guides/one-place-for-settings/'),
         ),
         item(

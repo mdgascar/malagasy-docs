@@ -1,6 +1,6 @@
 ---
-title: Premiers pas avec malagasy-intl pour PHP
-description: Un seul paquet Composer, mdgascar/malagasy-intl, avec tous les modules. PHP 8.3+, sans dépendance, mêmes résultats que tous les autres langages.
+title: Installer avec Composer (PHP)
+description: Un seul package Composer, mdgascar/malagasy-intl, avec tous les modules. PHP 8.3 ou plus récent, aucune dépendance, mêmes résultats que dans tous les autres langages.
 kicker: Installation
 ---
 
@@ -15,13 +15,13 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 | --- | --- |
 | PHP | 8.3, 8.4, 8.5 |
 | Dépendances | Aucune |
-| Projets | Tout projet Composer : PHP simple, WordPress, Slim, Laminas… Pour Laravel et Symfony, ajoutez [malagasy-intl-laravel](/malagasy-docs/fr/docs/intl/installation/using-laravel/) ou [malagasy-intl-symfony](/malagasy-docs/fr/docs/intl/installation/using-symfony/) pour la validation, les gabarits et les types de base de données. |
+| Projets | Tout projet Composer : PHP seul, WordPress, Slim, Laminas… Pour Laravel et Symfony, ajoutez [malagasy-intl-laravel](/malagasy-docs/fr/docs/intl/installation/using-laravel/) ou [malagasy-intl-symfony](/malagasy-docs/fr/docs/intl/installation/using-symfony/), qui apportent la validation, les templates et les types de base de données. |
 
 ## Installer avec Composer
 
 <Steps>
 
-1. ### Ajouter le paquet
+1. ### Ajouter le package
 
    ```sh title="Terminal"
    composer require mdgascar/malagasy-intl
@@ -29,7 +29,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 2. ### Utiliser un module
 
-   Chaque module est une classe sous `Mdgascar\MalagasyIntl`. Lisez un numéro écrit de n’importe quelle façon courante et formatez-le.
+   Chaque module est une classe sous `Mdgascar\MalagasyIntl`. Voici comment lire un numéro écrit de n’importe quelle façon courante, puis le mettre en forme.
 
    ```php title="signup.php"
    <?php
@@ -46,7 +46,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 3. ### Gérer les saisies invalides
 
-   `parse()` lève une `MalagasyIntlException`. `safeParse()` renvoie le code d’erreur sans exception, `tryParse()` renvoie `null`.
+   `parse()` lève une `MalagasyIntlException`. `safeParse()` renvoie le code d’erreur sans exception, et `tryParse()` renvoie `null`.
 
    ```php title="signup.php"
    use Mdgascar\MalagasyIntl\ErrorCode;
@@ -61,7 +61,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 4. ### Intercepter les erreurs de tous les modules de la même façon
 
-   Tous les modules lèvent `MalagasyIntlException` ; son `errorCode` est le même code que celui de JavaScript.
+   Tous les modules lèvent `MalagasyIntlException`, et son `errorCode` est le même code qu’en JavaScript.
 
    ```php title="signup.php"
    use Mdgascar\MalagasyIntl\MalagasyIntlException;
@@ -75,6 +75,6 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 </Steps>
 
-<Aside type="tip" title="Vous êtes bloqué ?">
-  Essayez chaque fonction en direct dans l’[éditeur en ligne](/malagasy-docs/fr/play/).
+<Aside type="tip" title="Un doute ?">
+  Testez chaque fonction directement dans le [playground](/malagasy-docs/fr/play/).
 </Aside>
