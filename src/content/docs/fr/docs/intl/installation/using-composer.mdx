@@ -29,7 +29,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 2. ### Utiliser un module
 
-   Chaque module est une classe sous `Mdgascar\MalagasyIntl`. Voici comment lire un numéro écrit de n'importe quelle façon courante, puis le mettre en forme.
+   Chaque module est une classe sous `Mdgascar\MalagasyIntl`. Voici comment lire un numéro écrit de n’importe quelle façon courante, puis le mettre en forme.
 
    ```php title="signup.php"
    <?php
@@ -46,7 +46,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 3. ### Gérer les saisies invalides
 
-   `parse()` lève une `MalagasyIntlException`. `safeParse()` renvoie le code d'erreur sans exception, et `tryParse()` renvoie `null`.
+   `parse()` lève une `MalagasyIntlException`. `safeParse()` renvoie le code d’erreur sans exception, et `tryParse()` renvoie `null`.
 
    ```php title="signup.php"
    use Mdgascar\MalagasyIntl\ErrorCode;
@@ -61,7 +61,7 @@ import InstallMethods from '../../../../../../components/InstallMethods.astro';
 
 4. ### Intercepter les erreurs de tous les modules de la même façon
 
-   Tous les modules lèvent `MalagasyIntlException`, et son `errorCode` est le même code qu'en JavaScript.
+   Tous les modules lèvent `MalagasyIntlException`, et son `errorCode` est le même code qu’en JavaScript.
 
    ```php title="signup.php"
    use Mdgascar\MalagasyIntl\MalagasyIntlException;

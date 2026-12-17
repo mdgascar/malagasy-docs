@@ -1,6 +1,6 @@
 ---
 title: Dates et heures
-description: Écrire les dates du calendrier grégorien et l'heure en malgache, retrouver les noms des mois et des jours, avec cinq styles de date.
+description: Écrire les dates du calendrier grégorien et l’heure en malgache, retrouver les noms des mois et des jours, avec cinq styles de date.
 kicker: Malagasy Intl
 ---
 
@@ -57,7 +57,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Relire une date
 
-`parseDate` relit tous les styles produits par `formatDate`. Les majuscules et les espaces en trop sont ignorés, et le jour et le mois peuvent s'écrire avec un seul chiffre.
+`parseDate` relit tous les styles produits par `formatDate`. Les majuscules et les espaces en trop sont ignorés, et le jour et le mois peuvent s’écrire avec un seul chiffre.
 
 <TryItBox module="date" variant="readDate" examples={['23 Novambra 2026', 'Alatsinainy 23 Novambra 2026', '23/11/2026', '5/7/2026', '2026-11-23']} />
 
@@ -78,9 +78,9 @@ import Results from '../../../../../../components/docs/Results.astro';
   </TabItem>
 </Tabs>
 
-## Écrire l'heure en lettres
+## Écrire l’heure en lettres
 
-`spellTime` énonce l'heure en malgache : l'heure sur 12 heures suivie de `ora` (heure), puis `sy` et les minutes suivies de `minitra`, puis le moment de la journée (`alina` de 0 h à 3 h et de 20 h à 23 h, `maraina` de 4 h à 11 h, `atoandro` à 12 h, `tolakandro` de 13 h à 17 h, `hariva` de 18 h à 19 h). `parseTime` fait l'inverse.
+`spellTime` énonce l’heure en malgache : l’heure sur 12 heures suivie de `ora` (heure), puis `sy` et les minutes suivies de `minitra`, puis le moment de la journée (`alina` de 0 h à 3 h et de 20 h à 23 h, `maraina` de 4 h à 11 h, `atoandro` à 12 h, `tolakandro` de 13 h à 17 h, `hariva` de 18 h à 19 h). `parseTime` fait l’inverse.
 
 <DayParts />
 
@@ -112,7 +112,7 @@ import Results from '../../../../../../components/docs/Results.astro';
 
 ## Date et heure
 
-`spellDateTime` écrit la date dans le style choisi, suivie de l'heure en lettres.
+`spellDateTime` écrit la date dans le style choisi, suivie de l’heure en lettres.
 
 <TryItBox module="date" variant="spellDateTime" examples={['2026-11-23T14:30', '2026-06-26T10:00', '2026-12-25T07:15']} />
 
@@ -164,9 +164,9 @@ Les jours suivent la numérotation ISO : lundi = 1, dimanche = 7.
   </TabItem>
 </Tabs>
 
-## Valeurs venant d'une base de données ou d'une API
+## Valeurs venant d’une base de données ou d’une API
 
-Pas besoin de nettoyer les valeurs avant d'appeler la bibliothèque : les dates et heures telles que les écrivent les bases de données et les API sont lues directement :
+Pas besoin de nettoyer les valeurs avant d’appeler la bibliothèque : les dates et heures telles que les écrivent les bases de données et les API sont lues directement :
 
 - l'**heure placée après une date** est ignorée par `formatDate` (`2026-11-23 14:30:45`) ;
 - un **mois ou un jour à un seul chiffre** est accepté (`2026-1-5`) ;
@@ -180,13 +180,13 @@ Pas besoin de nettoyer les valeurs avant d'appeler la bibliothèque : les dates 
 
 ### Fuseaux horaires
 
-Un texte qui comporte un fuseau horaire (`Z`, `+03:00`, `-05:00`) désigne un instant précis, converti à **l'heure de Madagascar : UTC+3 toute l'année, sans heure d'été**. Une valeur issue de `new Date().toISOString()` n'a donc pas besoin d'être convertie, mais le jour peut changer : `2026-11-23T22:30:00Z` correspond déjà au 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu avec ses propres champs locaux.
+Un texte qui comporte un fuseau horaire (`Z`, `+03:00`, `-05:00`) désigne un instant précis, converti à **l’heure de Madagascar : UTC+3 toute l’année, sans heure d’été**. Une valeur issue de `new Date().toISOString()` n’a donc pas besoin d’être convertie, mais le jour peut changer : `2026-11-23T22:30:00Z` correspond déjà au 24 novembre, 01:30, à Madagascar. Un objet `Date` ou `DateTime` est lu avec ses propres champs locaux.
 
 ## Relire une date et une heure
 
 <TryItBox module="date" variant="readDateTime" />
 
-`parseDateTime` relit ce que `spellDateTime` écrit : une date dans n'importe quel style, puis `amin'ny` et l'heure en lettres. `safeParseDateTime` et `tryParseDateTime` ne lèvent pas d'exception.
+`parseDateTime` relit ce que `spellDateTime` écrit : une date dans n’importe quel style, puis `amin'ny` et l’heure en lettres. `safeParseDateTime` et `tryParseDateTime` ne lèvent pas d’exception.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -208,14 +208,14 @@ Un texte qui comporte un fuseau horaire (`Z`, `+03:00`, `-05:00`) désigne un in
 
 ## Millisecondes Unix et dates PHP
 
-`formatDate`, `spellTime` et `spellDateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, converti à l'heure de Madagascar. Un nombre n'est lu comme des millisecondes que s'il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s'agit probablement de secondes. En PHP, utilisez `fromMilliseconds()` ou `fromDateTime()`.
+`formatDate`, `spellTime` et `spellDateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, converti à l’heure de Madagascar. Un nombre n’est lu comme des millisecondes que s’il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s’agit probablement de secondes. En PHP, utilisez `fromMilliseconds()` ou `fromDateTime()`.
 
 ## Erreurs
 
-| Entrée                                         | Code d'erreur    |
+| Entrée                                         | Code d’erreur    |
 | ---------------------------------------------- | ---------------- |
-| Une date qui n'est ni une chaîne, ni une `Date`, ni `{ year, month, day }`, ou un mois ou un jour qui n'est pas un entier | `INVALID_TYPE` |
-| Une date qui n'existe pas (`2026-02-30`)       | `INVALID_FORMAT` |
+| Une date qui n’est ni une chaîne, ni une `Date`, ni `{ year, month, day }`, ou un mois ou un jour qui n’est pas un entier | `INVALID_TYPE` |
+| Une date qui n’existe pas (`2026-02-30`)       | `INVALID_FORMAT` |
 | Mois hors de 1 à 12, jour de la semaine hors de 1 à 7 | `OUT_OF_RANGE` |
 
 ## Règles et sources

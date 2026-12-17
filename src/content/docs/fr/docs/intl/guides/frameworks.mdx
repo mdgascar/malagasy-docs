@@ -1,20 +1,20 @@
 ---
 title: Utiliser Malagasy Intl avec votre framework
-description: Afficher des valeurs, construire un formulaire avec validation et définir ses paramètres une seule fois, avec React, Vue, Angular, Svelte, Node.js, Laravel, Symfony et d'autres.
+description: Afficher des valeurs, construire un formulaire avec validation et définir ses paramètres une seule fois, avec React, Vue, Angular, Svelte, Node.js, Laravel, Symfony et d’autres.
 kicker: Guides
 ---
 
 import { Aside, LinkCard } from '@astrojs/starlight/components';
 import FrameworkCode from '../../../../../../components/guides/FrameworkCode.astro';
 
-Les fonctions sont de simples appels sans dépendance : elles s'utilisent de la même façon dans tous les frameworks, sans plugin, sans provider et sans configuration. Chaque exemple produit le même reçu : `Ar 150 000`, le montant en lettres, le numéro du payeur au format international et la date en malgache.
+Les fonctions sont de simples appels sans dépendance : elles s’utilisent de la même façon dans tous les frameworks, sans plugin, sans provider et sans configuration. Chaque exemple produit le même reçu : `Ar 150 000`, le montant en lettres, le numéro du payeur au format international et la date en malgache.
 
 ## Ce que contient chaque section
 
 Chaque framework suit les mêmes trois étapes. Lisez uniquement celle qui vous concerne :
 
 1. **Afficher des valeurs** : le même reçu partout, avec `Ar 150 000`, le montant en lettres, le numéro du payeur au format international et la date en malgache.
-2. **Construire un formulaire** : regrouper les chiffres d'un champ de téléphone ou de montant pendant la saisie, vérifier la valeur, et afficher un message d'erreur en français ou en anglais, déjà rédigé par la bibliothèque.
+2. **Construire un formulaire** : regrouper les chiffres d’un champ de téléphone ou de montant pendant la saisie, vérifier la valeur, et afficher un message d’erreur en français ou en anglais, déjà rédigé par la bibliothèque.
 3. **Définir ses paramètres une seule fois** : dans un objet ou un fichier de configuration, pour ne plus répéter les options à chaque appel.
 
 ## JavaScript et TypeScript
@@ -33,23 +33,23 @@ Ensuite, `mg.money(order.total)`, `mg.phone(order.phone)` et `mg.date(order.paid
 
 ### TypeScript
 
-Des fonctions simples, avec des options et des résultats typés. `satisfies` vérifie le type de l'objet sans l'élargir.
+Des fonctions simples, avec des options et des résultats typés. `satisfies` vérifie le type de l’objet sans l’élargir.
 
 <FrameworkCode id="ts" />
 
 ### React
 
-Appelez les fonctions directement dans le rendu : elles sont pures et rapides, il n'y a rien à mémoïser. C'est pareil dans Next.js, Remix et React Native.
+Appelez les fonctions directement dans le rendu : elles sont pures et rapides, il n’y a rien à mémoïser. C’est pareil dans Next.js, Remix et React Native.
 
 <FrameworkCode id="react" />
 
-Pour un formulaire, regroupez les chiffres dans le gestionnaire de changement et vérifiez la valeur pendant le rendu. `safeParsePhone` ne lève jamais d'exception, et `describeError` fournit le message d'erreur.
+Pour un formulaire, regroupez les chiffres dans le gestionnaire de changement et vérifiez la valeur pendant le rendu. `safeParsePhone` ne lève jamais d’exception, et `describeError` fournit le message d’erreur.
 
 <FrameworkCode id="react-form" />
 
 ### Vue
 
-Utilisez-les directement dans le template, avec `<script setup lang="ts">`. C'est pareil dans Nuxt.
+Utilisez-les directement dans le template, avec `<script setup lang="ts">`. C’est pareil dans Nuxt.
 
 <FrameworkCode id="vue" />
 
@@ -59,7 +59,7 @@ Dans un formulaire, une propriété `computed` calcule le message.
 
 ### Angular
 
-Placez les appels dans des signaux `computed()` d'un composant standalone, ou dans un pipe pur si vous préférez travailler dans les templates.
+Placez les appels dans des signaux `computed()` d’un composant standalone, ou dans un pipe pur si vous préférez travailler dans les templates.
 
 <FrameworkCode id="angular" />
 
@@ -69,7 +69,7 @@ Dans un formulaire, un signal contient le texte regroupé et un `computed()` cal
 
 ### Svelte
 
-Appelez-les dans le balisage, avec les runes de Svelte 5. C'est pareil dans SvelteKit.
+Appelez-les dans le balisage, avec les runes de Svelte 5. C’est pareil dans SvelteKit.
 
 <FrameworkCode id="svelte" />
 
@@ -79,17 +79,17 @@ Dans un formulaire, `$state` contient le texte et `$derived` calcule le résulta
 
 ### Node, Bun et Deno
 
-Côté serveur, renvoyez les valeurs depuis n'importe quel handler. Cet export `fetch` fonctionne tel quel avec Bun et Deno, et avec Node derrière un adaptateur (Hono, Express…).
+Côté serveur, renvoyez les valeurs depuis n’importe quel handler. Cet export `fetch` fonctionne tel quel avec Bun et Deno, et avec Node derrière un adaptateur (Hono, Express…).
 
 <FrameworkCode id="node" />
 
-Pour vérifier le corps d'une requête, répondez `422` avec le code d'erreur commun et son message.
+Pour vérifier le corps d’une requête, répondez `422` avec le code d’erreur commun et son message.
 
 <FrameworkCode id="node-form" />
 
 ### Zod et Valibot
 
-Toute bibliothèque de validation de schémas s'utilise de la même façon, via son mécanisme de vérification personnalisée. Les deux mêmes fonctions, `safeParsePhone` et `describeError`, suffisent.
+Toute bibliothèque de validation de schémas s’utilise de la même façon, via son mécanisme de vérification personnalisée. Les deux mêmes fonctions, `safeParsePhone` et `describeError`, suffisent.
 
 <FrameworkCode id="schema" />
 
@@ -99,11 +99,11 @@ PHP 8.3 ou plus récent. Le package principal fonctionne dans tout projet Compos
 
 ### PHP seul
 
-`composer require mdgascar/malagasy-intl`, puis des objets et des enums. C'est pareil dans WordPress, Slim, Laminas ou n'importe quel script.
+`composer require mdgascar/malagasy-intl`, puis des objets et des enums. C’est pareil dans WordPress, Slim, Laminas ou n’importe quel script.
 
 <FrameworkCode id="php" />
 
-Pour traiter un formulaire envoyé, regroupez les chiffres du champ pour l'affichage et lisez le résultat sans exception.
+Pour traiter un formulaire envoyé, regroupez les chiffres du champ pour l’affichage et lisez le résultat sans exception.
 
 <FrameworkCode id="php-form" />
 
@@ -115,7 +115,7 @@ Pour les paramètres, créez un objet `Malagasy` et passez-le au code qui en a b
 
 <FrameworkCode id="laravel" />
 
-Dans une requête de formulaire, utilisez les règles de validation. Les messages existent en anglais et en français, et suivent la langue de l'application.
+Dans une requête de formulaire, utilisez les règles de validation. Les messages existent en anglais et en français, et suivent la langue de l’application.
 
 <FrameworkCode id="laravel-form" />
 
@@ -123,7 +123,7 @@ Dans la vue, `@mgPhoneInput` et `@mgAmountInput` conservent le regroupement des 
 
 <FrameworkCode id="laravel-view" />
 
-Pour les paramètres, publiez la configuration avec `php artisan vendor:publish --tag=malagasy-intl` et réglez les options `ariary` (`grouping`, `symbol_position`, `decimal`, `currency_display`), ou utilisez les variables d'environnement `MALAGASY_INTL_ARIARY_*`. Le conteneur de services fournit aussi un objet `Malagasy` qui les applique :
+Pour les paramètres, publiez la configuration avec `php artisan vendor:publish --tag=malagasy-intl` et réglez les options `ariary` (`grouping`, `symbol_position`, `decimal`, `currency_display`), ou utilisez les variables d’environnement `MALAGASY_INTL_ARIARY_*`. Le conteneur de services fournit aussi un objet `Malagasy` qui les applique :
 
 <FrameworkCode id="laravel-settings" />
 
@@ -153,6 +153,6 @@ Pour les paramètres, définissez les options `ariary` dans `config/packages/mal
 
 - [Définir ses paramètres une seule fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/) : tous les paramètres de `createMalagasy` et de `Malagasy`.
 - [Quelle fonction choisir ?](/malagasy-docs/fr/docs/intl/guides/cheat-sheet/) : de ce que vous voulez faire à la fonction à appeler.
-- [Parsing et erreurs](/malagasy-docs/fr/docs/intl/parsing-and-errors/) : les codes d'erreur communs et leurs messages.
+- [Parsing et erreurs](/malagasy-docs/fr/docs/intl/parsing-and-errors/) : les codes d’erreur communs et leurs messages.
 
 <Aside type="tip">Chaque exemple donne le même résultat, car tous les langages suivent la même spécification. Testez-les directement dans le [playground](/malagasy-docs/fr/play/).</Aside>

@@ -1,6 +1,6 @@
 ---
 title: Une spécification pour tous les langages
-description: "Tous les packages Malagasy Intl suivent la même spécification : des sources officielles et des vecteurs de test communs. Le résultat est donc identique d'un langage à l'autre."
+description: "Tous les packages Malagasy Intl suivent la même spécification : des sources officielles et des vecteurs de test communs. Le résultat est donc identique d’un langage à l’autre."
 kicker: À propos
 ---
 
@@ -8,7 +8,7 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ## Comment ça fonctionne
 
-Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-intl-spec) contient, pour chaque module, trois choses : les règles expliquées en langage courant, les données avec leur source officielle et la date de vérification, et les **vecteurs de test**. Un vecteur de test est une entrée associée au résultat exact (ou au code d'erreur) que toute implémentation doit produire.
+Le [dépôt de la spécification](https://github.com/mdgascar/malagasy-intl-spec) contient, pour chaque module, trois choses : les règles expliquées en langage courant, les données avec leur source officielle et la date de vérification, et les **vecteurs de test**. Un vecteur de test est une entrée associée au résultat exact (ou au code d’erreur) que toute implémentation doit produire.
 
 ```text
 malagasy-intl-spec           données, règles, tableaux d'API publique, vecteurs de test
@@ -18,16 +18,16 @@ malagasy-intl-spec           données, règles, tableaux d'API publique, vecteur
 
 <CardGrid>
   <Card title="Les tests font référence" icon="approve-check">
-    Une implémentation est terminée quand elle réussit tous les vecteurs de test et propose toutes les fonctions du tableau d'API publique de chaque module.
+    Une implémentation est terminée quand elle réussit tous les vecteurs de test et propose toutes les fonctions du tableau d’API publique de chaque module.
   </Card>
-  <Card title="Les mêmes codes d'erreur" icon="warning">
+  <Card title="Les mêmes codes d’erreur" icon="warning">
     `INVALID_TYPE`, `OUT_OF_RANGE`, `INVALID_FORMAT` et `UNKNOWN_OPERATOR` signifient la même chose dans tous les langages.
   </Card>
   <Card title="Trois façons de lire une valeur" icon="list-format">
-    `parse` lève une erreur, `safeParse` renvoie la valeur ou le code d'erreur, `tryParse` renvoie la valeur ou rien.
+    `parse` lève une erreur, `safeParse` renvoie la valeur ou le code d’erreur, `tryParse` renvoie la valeur ou rien.
   </Card>
   <Card title="Une source pour chaque donnée" icon="open-book">
-    Aucune donnée n'est ajoutée sans source. Elles viennent de textes officiels, d'autorités de régulation ou de dictionnaires reconnus.
+    Aucune donnée n’est ajoutée sans source. Elles viennent de textes officiels, d’autorités de régulation ou de dictionnaires reconnus.
   </Card>
 </CardGrid>
 

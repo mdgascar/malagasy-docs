@@ -1,6 +1,6 @@
 ---
 title: Parsing et erreurs
-description: "Toute fonction de Malagasy Intl rejette une entrée invalide avec les mêmes codes d'erreur dans tous les langages. Les fonctions de lecture existent en trois formes : exception, résultat ou rien."
+description: "Toute fonction de Malagasy Intl rejette une entrée invalide avec les mêmes codes d’erreur dans tous les langages. Les fonctions de lecture existent en trois formes : exception, résultat ou rien."
 kicker: Prise en main
 ---
 
@@ -9,14 +9,14 @@ import Results from '../../../../../components/docs/Results.astro';
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Codes d'erreur
+## Codes d’erreur
 
 | Code               | Signification                                                  |
 | ------------------ | -------------------------------------------------------------- |
-| `INVALID_TYPE`     | L'entrée n'a pas le bon type, par exemple un nombre là où un texte est attendu |
+| `INVALID_TYPE`     | L’entrée n’a pas le bon type, par exemple un nombre là où un texte est attendu |
 | `OUT_OF_RANGE`     | La valeur est en dehors de ce que le module accepte            |
-| `INVALID_FORMAT`   | Le texte n'est pas lisible, par exemple `1.5` pour un montant (par défaut, le point n'est pas un séparateur décimal) |
-| `UNKNOWN_OPERATOR` | Le préfixe de téléphone n'est attribué à aucun opérateur malgache |
+| `INVALID_FORMAT`   | Le texte n’est pas lisible, par exemple `1.5` pour un montant (par défaut, le point n’est pas un séparateur décimal) |
+| `UNKNOWN_OPERATOR` | Le préfixe de téléphone n’est attribué à aucun opérateur malgache |
 | `PRECISION_LOSS`   | Le texte est exact, mais un nombre ne peut pas le contenir : demandez les chiffres exacts sous forme de texte |
 
 Ces codes sont définis une seule fois, dans la spécification. Un navigateur et un serveur PHP rejettent donc la même entrée avec le même code.
@@ -37,7 +37,7 @@ Ces codes sont définis une seule fois, dans la spécification. Un navigateur et
     }
     ```
 
-    `instanceof MalagasyIntlError` fonctionne d'un package à l'autre, même si un package est présent en double dans votre projet.
+    `instanceof MalagasyIntlError` fonctionne d’un package à l’autre, même si un package est présent en double dans votre projet.
   </TabItem>
   <TabItem label="PHP">
     Chaque classe lève une `MalagasyIntlException` (une `InvalidArgumentException`). Lisez sa propriété `errorCode`.
@@ -65,7 +65,7 @@ Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de télé
 | Forme       | Avec une entrée invalide                | À utiliser quand                                          |
 | ----------- | --------------------------------------- | --------------------------------------------------------- |
 | `parse`     | lève une exception                      | une entrée invalide est un bug de votre code              |
-| `safeParse` | renvoie `{ success: false, error }`     | vous voulez expliquer à l'utilisateur pourquoi sa saisie est refusée |
+| `safeParse` | renvoie `{ success: false, error }`     | vous voulez expliquer à l’utilisateur pourquoi sa saisie est refusée |
 | `tryParse`  | ne renvoie rien (`undefined` ou `null`) | vous voulez seulement savoir si la lecture a réussi       |
 
 <Tabs syncKey="language">
@@ -99,7 +99,7 @@ Les fonctions qui lisent un texte saisi par les utilisateurs (numéros de télé
 
 ## Écrire sans exception
 
-Chaque fonction d'écriture a deux formes « sûres », nommées comme les fonctions de lecture : `safe…` renvoie `{ success, data }` ou `{ success, error }`, et `try…` renvoie la valeur ou `undefined` (`null` en PHP). Utilisez-les pour des valeurs que vous ne maîtrisez pas, par exemple des lignes de base de données, afin qu'une valeur invalide ne fasse pas planter une page.
+Chaque fonction d’écriture a deux formes « sûres », nommées comme les fonctions de lecture : `safe…` renvoie `{ success, data }` ou `{ success, error }`, et `try…` renvoie la valeur ou `undefined` (`null` en PHP). Utilisez-les pour des valeurs que vous ne maîtrisez pas, par exemple des lignes de base de données, afin qu’une valeur invalide ne fasse pas planter une page.
 
 <Results fn="tryFormatAriary" layout="table" calls={[[1500], ['abc']]} />
 
@@ -109,7 +109,7 @@ En PHP, ces formes sont `NumberWords::trySpell()`, `Ariary::tryFromInt()`, `Aria
 
 ## Des messages pour vos utilisateurs
 
-Chaque code d'erreur a un message prêt à l'emploi, en anglais et en français. Un formulaire peut ainsi expliquer pourquoi une saisie est refusée, sans que vous ayez à rédiger le texte.
+Chaque code d’erreur a un message prêt à l’emploi, en anglais et en français. Un formulaire peut ainsi expliquer pourquoi une saisie est refusée, sans que vous ayez à rédiger le texte.
 
 <Tabs syncKey="language">
   <TabItem label="JavaScript">
@@ -132,4 +132,4 @@ Chaque code d'erreur a un message prêt à l'emploi, en anglais et en français.
   </TabItem>
 </Tabs>
 
-Ces messages s'adressent à l'utilisateur final d'un formulaire, pas aux développeurs. Pour un objet qui regroupe toutes les fonctions d'écriture et les messages, voir [Définir ses paramètres une seule fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/).
+Ces messages s’adressent à l’utilisateur final d’un formulaire, pas aux développeurs. Pour un objet qui regroupe toutes les fonctions d’écriture et les messages, voir [Définir ses paramètres une seule fois](/malagasy-docs/fr/docs/intl/guides/one-place-for-settings/).

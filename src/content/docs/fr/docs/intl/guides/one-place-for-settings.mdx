@@ -1,10 +1,10 @@
 ---
 title: Définir ses paramètres une seule fois
-description: Un seul objet qui regroupe toutes les fonctions d'écriture de la bibliothèque, avec vos choix déjà appliqués, en TypeScript et en PHP.
+description: Un seul objet qui regroupe toutes les fonctions d’écriture de la bibliothèque, avec vos choix déjà appliqués, en TypeScript et en PHP.
 kicker: Guides
 ---
 
-Chaque fonction d'écriture a ses options : le système de numération, l'affichage de l'argent, le format du téléphone, le style de date. Les répéter à chaque appel alourdit le code. Choisissez-les une seule fois, puis appelez ensuite des fonctions sans options.
+Chaque fonction d’écriture a ses options : le système de numération, l’affichage de l’argent, le format du téléphone, le style de date. Les répéter à chaque appel alourdit le code. Choisissez-les une seule fois, puis appelez ensuite des fonctions sans options.
 
 ## TypeScript
 
@@ -44,8 +44,8 @@ $mg->date('2026-11-23');  // '23 Novambra 2026'
 | `phoneFormat` | `national`, `international` ou `e164`            | `national`                    |
 | `dateStyle`   | `long`, `full`, `medium`, `short` ou `numeric`   | le style par défaut de la bibliothèque (long) |
 
-En TypeScript, un paramètre inconnu renvoie l'erreur `INVALID_TYPE`. En PHP, le constructeur est typé : une faute de nom est détectée dès l'écriture du code.
+En TypeScript, un paramètre inconnu renvoie l’erreur `INVALID_TYPE`. En PHP, le constructeur est typé : une faute de nom est détectée dès l’écriture du code.
 
 ## Dates à partir de `Date.now()`
 
-`date`, `time` et `dateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, ou un objet date PHP. Un nombre n'est lu comme des millisecondes que s'il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s'agit probablement de secondes.
+`date`, `time` et `dateTime` acceptent aussi un nombre de millisecondes Unix, comme `Date.now()`, ou un objet date PHP. Un nombre n’est lu comme des millisecondes que s’il correspond à une date entre 2001 et 2200. Tout autre nombre renvoie `INVALID_TYPE`, car il s’agit probablement de secondes.

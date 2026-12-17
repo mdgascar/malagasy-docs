@@ -9,11 +9,11 @@ kicker: Guides
 | Vous avez                | Vous voulez                    | TypeScript                      | PHP                                          |
 | ------------------------ | ------------------------------ | ------------------------------- | -------------------------------------------- |
 | `21`                     | le nombre en lettres : `iraika amby roapolo` | `spell(21)`       | `NumberWords::spell(21)`                     |
-| `3`                      | l'ordinal : `fahatelo`         | `spellOrdinal(3)`               | `NumberWords::spellOrdinal(3)`               |
+| `3`                      | l’ordinal : `fahatelo`         | `spellOrdinal(3)`               | `NumberWords::spellOrdinal(3)`               |
 | `1500`                   | un montant : `1 500 Ar`        | `formatAriary(1500)`            | `$settings->format(Ariary::fromInt(1500))`   |
 | `0341234567`             | un téléphone : `034 12 345 67` | `formatPhone(text, 'national')` | `PhoneNumber::parse($text)->format(...)`     |
 | `2026-11-23`             | une date : `23 Novambra 2026`  | `formatDate('2026-11-23')`      | `MalagasyDate::fromString($text)->format()`  |
-| `14:30`                  | l'heure en lettres             | `spellTime('14:30')`            | `MalagasyTime::fromString($text)->spell()`   |
+| `14:30`                  | l’heure en lettres             | `spellTime('14:30')`            | `MalagasyTime::fromString($text)->spell()`   |
 | une date et une heure    | les deux en lettres            | `spellDateTime(text)`           | `MalagasyDateTime::fromString($text)->spell()` |
 
 ## Je veux relire une valeur
@@ -27,25 +27,25 @@ kicker: Guides
 | `23 Novambra 2026`               | `parseDate(text)`     | `tryParseDate`       |
 | une date et une heure en lettres | `parseDateTime(text)` | `tryParseDateTime`   |
 
-Chaque fonction `parse` lève une `MalagasyIntlError` avec un code d'erreur commun, `safeParse` renvoie un résultat, et `tryParse` renvoie `undefined`.
+Chaque fonction `parse` lève une `MalagasyIntlError` avec un code d’erreur commun, `safeParse` renvoie un résultat, et `tryParse` renvoie `undefined`.
 
 ## Je construis un formulaire
 
 | Besoin                                                  | TypeScript                  |
 | ------------------------------------------------------- | --------------------------- |
-| Regrouper les chiffres d'un numéro pendant la saisie    | `formatPhoneInput(text)`    |
-| Regrouper les chiffres d'un montant pendant la saisie   | `formatAmountInput(text)`   |
-| Un message pour l'utilisateur, en anglais ou en français | `describeError(code, 'fr')` |
+| Regrouper les chiffres d’un numéro pendant la saisie    | `formatPhoneInput(text)`    |
+| Regrouper les chiffres d’un montant pendant la saisie   | `formatAmountInput(text)`   |
+| Un message pour l’utilisateur, en anglais ou en français | `describeError(code, 'fr')` |
 | Toutes les fonctions, avec vos paramètres déjà appliqués | `createMalagasy(settings)`  |
 
 ## Comparaison avec `Intl`
 
-`Intl` ne sait ni écrire les nombres en lettres malgaches, ni gérer le plan de numérotation téléphonique de Madagascar, ni relire un texte saisi. Cette bibliothèque couvre tout cela, et s'appuie sur CLDR pour les noms des mois et des jours et pour les formats de date.
+`Intl` ne sait ni écrire les nombres en lettres malgaches, ni gérer le plan de numérotation téléphonique de Madagascar, ni relire un texte saisi. Cette bibliothèque couvre tout cela, et s’appuie sur CLDR pour les noms des mois et des jours et pour les formats de date.
 
 | Tâche                     | `Intl`                          | Malagasy Intl                 |
 | ------------------------- | ------------------------------- | ----------------------------- |
 | Date en malgache          | `Intl.DateTimeFormat('mg')`     | `formatDate(date)`            |
-| Montant d'argent          | `Intl.NumberFormat('mg', ...)`  | `formatAriary(amount)`        |
+| Montant d’argent          | `Intl.NumberFormat('mg', ...)`  | `formatAriary(amount)`        |
 | Nombre en lettres         | non disponible                  | `spell(number)`               |
 | Numéro de téléphone       | non disponible                  | `formatPhone(text, format)`   |
 | Relire un texte saisi     | non disponible                  | `parseDate`, `parseAriary`... |
